@@ -1,4 +1,8 @@
-/** The frosted-glass card holding the sign-in, register, forgot-password, and OTP panels. */
+/**
+ * The card holding the sign-in, register, forgot-password, and OTP panels. The register,
+ * forgot-password, and OTP panels sit in a frosted-glass box; the sign-in panel has no box
+ * and sits directly on the background video.
+ */
 
 import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
@@ -10,6 +14,16 @@ import { RegisterForm } from "./RegisterForm";
 import { SignInForm } from "./SignInForm";
 
 type AuthMode = "signin" | "register" | "forgot" | "otp";
+
+/** The visible box: rounded corners, green border, translucent white fill, shadow and blur. */
+const FROSTED_GLASS_CLASSES =
+  "rounded-[22px] border-mint bg-white/40 shadow-[0_24px_50px_-22px_rgba(0,0,0,0.35)] backdrop-blur-2xl";
+
+/**
+ * The sign-in panel's "no box". The border stays, transparent, only so the form keeps exactly
+ * the width and position it had inside the box (the 1px border takes layout space).
+ */
+const NO_BOX_CLASSES = "border-transparent";
 
 function preventSubmit(mode: AuthMode) {
   return (event: FormEvent<HTMLFormElement>): void => {
@@ -28,10 +42,11 @@ export function AuthCard(): ReactElement {
   }
 
   const cardWidthClass = mode === "register" ? "max-w-[720px]" : "max-w-[448px]";
+  const boxClasses = mode === "signin" ? NO_BOX_CLASSES : FROSTED_GLASS_CLASSES;
 
   return (
     <div
-      className={`relative w-full rounded-[22px] border border-mint bg-white/40 px-5 py-6 shadow-[0_24px_50px_-22px_rgba(0,0,0,0.35)] backdrop-blur-2xl transition-[max-width] duration-300 sm:px-8 sm:py-8 ${cardWidthClass}`}
+      className={`relative w-full border px-5 py-6 transition-[max-width] duration-300 sm:px-8 sm:py-8 ${boxClasses} ${cardWidthClass}`}
     >
       <div key={mode}>
         {mode === "signin" && (

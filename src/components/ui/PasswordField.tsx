@@ -8,6 +8,8 @@ import { useTranslation } from "react-i18next";
 interface PasswordFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "id"> {
   label: string;
   theme?: "light" | "dark";
+  /** Hide the label visually but keep it for screen readers (the input stays labelled). */
+  hideLabel?: boolean;
 }
 
 const THEME_CLASSES: Record<"light" | "dark", { label: string; input: string; toggle: string }> = {
@@ -25,7 +27,12 @@ const THEME_CLASSES: Record<"light" | "dark", { label: string; input: string; to
   },
 };
 
-export function PasswordField({ label, theme = "light", ...inputProps }: PasswordFieldProps): ReactElement {
+export function PasswordField({
+  label,
+  theme = "light",
+  hideLabel = false,
+  ...inputProps
+}: PasswordFieldProps): ReactElement {
   const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
   const id = useId();
@@ -33,7 +40,10 @@ export function PasswordField({ label, theme = "light", ...inputProps }: Passwor
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className={`text-xs font-bold uppercase tracking-wider ${classes.label}`}>
+      <label
+        htmlFor={id}
+        className={`text-xs font-bold uppercase tracking-wider ${classes.label} ${hideLabel ? "sr-only" : ""}`}
+      >
         {label}
       </label>
       <div className="relative">
