@@ -1,7 +1,8 @@
 /**
  * The card holding the sign-in, register, forgot-password, and OTP panels. The register,
  * forgot-password, and OTP panels sit in a frosted-glass box; the sign-in panel has no box
- * and sits directly on the background video.
+ * and sits directly on the background video. The page owns which panel is showing (`mode`),
+ * because its top bar shows the "Sign up" button only for the sign-in panel.
  */
 
 import { useState } from "react";
@@ -13,7 +14,15 @@ import { OtpForm } from "./OtpForm";
 import { RegisterForm } from "./RegisterForm";
 import { SignInForm } from "./SignInForm";
 
-type AuthMode = "signin" | "register" | "forgot" | "otp";
+/** The panel the card is showing. */
+export type AuthMode = "signin" | "register" | "forgot" | "otp";
+
+interface AuthCardProps {
+  /** The panel to show. */
+  mode: AuthMode;
+  /** Called when a panel asks to move to another one (back links, registered, forgot password). */
+  onModeChange: (mode: AuthMode) => void;
+}
 
 /** The visible box: rounded corners, green border, translucent white fill, shadow and blur. */
 const FROSTED_GLASS_CLASSES =
@@ -32,13 +41,12 @@ function preventSubmit(mode: AuthMode) {
   };
 }
 
-export function AuthCard(): ReactElement {
-  const [mode, setMode] = useState<AuthMode>("signin");
+export function AuthCard({ mode, onModeChange }: AuthCardProps): ReactElement {
   const [pendingEmail, setPendingEmail] = useState("");
 
   function handleRegistered(email: string): void {
     setPendingEmail(email);
-    setMode("otp");
+    onModeChange("otp");
   }
 
   const cardWidthClass = mode === "register" ? "max-w-[720px]" : "max-w-[448px]";
@@ -49,22 +57,17 @@ export function AuthCard(): ReactElement {
       className={`relative w-full border px-5 py-6 transition-[max-width] duration-300 sm:px-8 sm:py-8 ${boxClasses} ${cardWidthClass}`}
     >
       <div key={mode}>
-        {mode === "signin" && (
-          <SignInForm
-            onForgotPassword={() => setMode("forgot")}
-            onSwitchToRegister={() => setMode("register")}
-          />
-        )}
+        {mode === "signin" && <SignInForm onForgotPassword={() => onModeChange("forgot")} />}
         {mode === "register" && (
-          <RegisterForm onRegistered={handleRegistered} onSwitchToSignIn={() => setMode("signin")} />
+          <RegisterForm onRegistered={handleRegistered} onSwitchToSignIn={() => onModeChange("signin")} />
         )}
         {mode === "forgot" && (
           <ForgotPasswordForm
             onSubmit={preventSubmit("forgot")}
-            onBackToSignIn={() => setMode("signin")}
+            onBackToSignIn={() => onModeChange("signin")}
           />
         )}
-        {mode === "otp" && <OtpForm email={pendingEmail} onBack={() => setMode("register")} />}
+        {mode === "otp" && <OtpForm email={pendingEmail} onBack={() => onModeChange("register")} />}
       </div>
     </div>
   );
