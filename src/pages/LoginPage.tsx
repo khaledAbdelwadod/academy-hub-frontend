@@ -13,8 +13,9 @@ import type { ReactElement } from "react";
 import type { PublicAcademyBranding } from "../api/publicAcademyApi";
 import { fetchAcademyBranding } from "../api/publicAcademyApi";
 import { AuthCard } from "../components/auth/AuthCard";
+import type { AuthMode } from "../components/auth/AuthCard";
+import { AuthTopBar } from "../components/auth/AuthTopBar";
 import { VideoBackdrop } from "../components/auth/VideoBackdrop";
-import { LanguageSwitcher } from "../components/ui/LanguageSwitcher";
 import { getAcademySubdomain } from "../utils/subdomain";
 
 type BrandingState =
@@ -26,6 +27,7 @@ export function LoginPage(): ReactElement {
   const [branding, setBranding] = useState<BrandingState>(() =>
     getAcademySubdomain() ? { status: "loading" } : { status: "generic" },
   );
+  const [authMode, setAuthMode] = useState<AuthMode>("signin");
 
   useEffect(() => {
     const subdomain = getAcademySubdomain();
@@ -49,9 +51,7 @@ export function LoginPage(): ReactElement {
     <div className="flex min-h-screen items-center justify-center px-5 py-10">
       <VideoBackdrop sources={academy?.login_background_video ? [academy.login_background_video] : undefined} />
 
-      <div className="fixed top-4 end-4 z-10">
-        <LanguageSwitcher />
-      </div>
+      <AuthTopBar isSignUpVisible={authMode === "signin"} onSignUp={() => setAuthMode("register")} />
 
       <div className="flex w-full max-w-[760px] flex-col items-center">
         {academy ? (
@@ -74,7 +74,7 @@ export function LoginPage(): ReactElement {
           </p>
         )}
 
-        <AuthCard />
+        <AuthCard mode={authMode} onModeChange={setAuthMode} />
       </div>
     </div>
   );
