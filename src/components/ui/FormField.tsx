@@ -8,6 +8,8 @@ interface FormFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
   optional?: boolean;
   theme?: "light" | "dark";
+  /** Hide the label visually but keep it for screen readers (the input stays labelled). */
+  hideLabel?: boolean;
 }
 
 const THEME_CLASSES: Record<"light" | "dark", { label: string; optional: string; input: string }> = {
@@ -25,13 +27,23 @@ const THEME_CLASSES: Record<"light" | "dark", { label: string; optional: string;
   },
 };
 
-export function FormField({ label, optional, id, theme = "light", ...inputProps }: FormFieldProps): ReactElement {
+export function FormField({
+  label,
+  optional,
+  id,
+  theme = "light",
+  hideLabel = false,
+  ...inputProps
+}: FormFieldProps): ReactElement {
   const { t } = useTranslation();
   const classes = THEME_CLASSES[theme];
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className={`text-xs font-bold uppercase tracking-wider ${classes.label}`}>
+      <label
+        htmlFor={id}
+        className={`text-xs font-bold uppercase tracking-wider ${classes.label} ${hideLabel ? "sr-only" : ""}`}
+      >
         {label}
         {optional && (
           <span className={`ms-1 font-medium normal-case tracking-normal ${classes.optional}`}>
