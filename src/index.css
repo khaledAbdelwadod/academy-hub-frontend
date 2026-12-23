@@ -120,6 +120,28 @@
   }
 }
 
+/* Cards grow and shrink as the row moves (decision 0014). A card far from the middle is shown at
+   --card-min-scale (set on the row, in CardRow.tsx); while the row scrolls, useCardFocusAmount writes
+   --card-focus on each slot (0 = a card or more away from the middle, 1 = exactly in the middle) and the
+   slot is scaled between the two. A transform, so nothing reflows. It is set on the slot (not the card):
+   the card keeps its own hover lift, shadow and edge. With reduced motion the scroll-driven value is
+   ignored: the card in focus is full size, the others small, and the sizes switch without animation. */
+.card-slot {
+  transform: scale(
+    calc(var(--card-min-scale) + (1 - var(--card-min-scale)) * var(--card-focus, 0))
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-slot {
+    transform: scale(var(--card-min-scale));
+  }
+
+  .card-slot[data-current="true"] {
+    transform: none;
+  }
+}
+
 @keyframes rise {
   from {
     opacity: 0;

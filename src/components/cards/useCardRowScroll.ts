@@ -1,14 +1,12 @@
-/** Scroll position of the card row: centring a card, finding the card in focus, and whether all cards fit. */
+/** Scroll position of the card row: centring a card and finding the card in focus. */
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
-import { flushSync } from "react-dom";
 
-/** Space kept free beside the cards before the row counts as "everything fits" (see the design notes, 4.1). */
-const FIT_MARGIN_PX = 32;
+import { distanceFromMiddle, listSlots } from "./rowGeometry";
+
 /** Moves smaller than this many pixels are not worth scrolling for. */
 const MIN_SCROLL_DELTA_PX = 1;
-const FIT_TOLERANCE_PX = 0.5;
 /** A glide that has not produced any scrolling after this long is treated as over (nothing to scroll, or no motion). */
 const GLIDE_START_TIMEOUT_MS = 300;
 /** A glide is over once the row has stopped scrolling for this long. */
@@ -23,26 +21,10 @@ interface CardRowScroll {
   rowRef: RefObject<HTMLUListElement | null>;
   /** Index of the card nearest the middle of the row. */
   current: number;
-  /** True when every card fits on screen: the group is centred, nothing scrolls, the arrows are hidden. */
-  fits: boolean;
   /** Scroll so the card at `index` sits in the middle of the row. */
   centerOn: (index: number, smooth: boolean) => void;
   /** Mark a card as the one in focus without scrolling. */
   setCurrent: (index: number) => void;
-}
-
-/** The slots (`li`) of the row, as an array. */
-function listSlots(row: HTMLUListElement): HTMLElement[] {
-  return Array.from(row.children).filter(
-    (child): child is HTMLElement => child instanceof HTMLElement,
-  );
-}
-
-/** Horizontal distance from a slot's centre to the row's centre; works left-to-right and right-to-left. */
-function distanceFromMiddle(slot: HTMLElement, row: HTMLUListElement): number {
-  const slotBox = slot.getBoundingClientRect();
-  const rowBox = row.getBoundingClientRect();
-  return slotBox.left + slotBox.width / 2 - (rowBox.left + rowBox.width / 2);
 }
 
 /** Index of the slot whose centre is closest to the row's centre. */
@@ -72,36 +54,23 @@ function setSnapEnabled(row: HTMLUListElement, enabled: boolean): void {
   row.style.scrollSnapType = enabled ? "" : "none";
 }
 
-/** Whether all slots, with their gaps and a little margin, fit inside the row's width. */
-function allSlotsFit(row: HTMLUListElement): boolean {
-  const slots = listSlots(row);
-  const first = slots[0];
-  if (!first) return true;
-  const gap = Number.parseFloat(window.getComputedStyle(row).columnGap) || 0;
-  const needed =
-    slots.length * first.getBoundingClientRect().width + (slots.length - 1) * gap + FIT_MARGIN_PX;
-  return needed <= row.clientWidth + FIT_TOLERANCE_PX;
-}
-
 /**
  * Manage the scroll position of the card row.
  *
  * The row opens centred on `initialIndex`. While the user scrolls, `current` follows the card nearest
- * the middle. While the row glides to a card on its own (arrows, keys, wheel), `current` is already
- * the destination and the scroll position is ignored until the row has stopped moving, so the card
- * in focus does not flicker back to the card the glide started from. When the row is resized (or a
- * phone turned) the same card is kept in the middle.
+ * the middle. While the row glides to a card on its own (arrows, keys), `current` is already the
+ * destination and the scroll position is ignored until the row has stopped moving, so the card in
+ * focus does not flicker back to the card the glide started from. When the row is resized (or a phone
+ * turned) the same card is kept in the middle.
  *
  * @param initialIndex - The card to centre when the row first appears.
- * @returns The row's ref, the card in focus, the "all cards fit" flag and the centring function.
+ * @returns The row's ref, the card in focus and the centring function.
  */
 export function useCardRowScroll(initialIndex: number): CardRowScroll {
   const rowRef = useRef<HTMLUListElement>(null);
   const [startIndex] = useState(initialIndex);
   const [current, setCurrentState] = useState(initialIndex);
-  const [fits, setFits] = useState(false);
   const currentRef = useRef(initialIndex);
-  const fitsRef = useRef(false);
   const widthRef = useRef(0);
   const isGlidingRef = useRef(false);
   const settleTimerRef = useRef(0);
@@ -114,7 +83,7 @@ export function useCardRowScroll(initialIndex: number): CardRowScroll {
   /** Make `current` match whichever card is nearest the middle right now. */
   const syncCurrentWithScroll = useCallback(() => {
     const row = rowRef.current;
-    if (!row || fitsRef.current) return;
+    if (!row) return;
     const nearest = findNearestSlot(row);
     if (nearest !== currentRef.current) setCurrent(nearest);
   }, [setCurrent]);
@@ -159,7 +128,7 @@ export function useCardRowScroll(initialIndex: number): CardRowScroll {
     centerOn(startIndex, false);
   }, [centerOn, startIndex]);
 
-  // Follow the user's own scrolling (swipe, trackpad): the card nearest the middle is the one in focus.
+  // Follow the user's own scrolling (swipe): the card nearest the middle is the one in focus.
   useEffect(() => {
     const row = rowRef.current;
     if (!row) return undefined;
@@ -191,21 +160,13 @@ export function useCardRowScroll(initialIndex: number): CardRowScroll {
     if (!row) return undefined;
 
     const observer = new ResizeObserver(() => {
-      const nextFits = allSlotsFit(row);
-      if (nextFits !== fitsRef.current) {
-        fitsRef.current = nextFits;
-        // Flushed at once: this runs just before the browser paints, so the centred layout of
-        // "everything fits" appears in the first frame instead of one frame later.
-        flushSync(() => setFits(nextFits));
-      }
-      if (row.clientWidth !== widthRef.current) {
-        widthRef.current = row.clientWidth;
-        centerOn(currentRef.current, false);
-      }
+      if (row.clientWidth === widthRef.current) return;
+      widthRef.current = row.clientWidth;
+      centerOn(currentRef.current, false);
     });
     observer.observe(row);
     return () => observer.disconnect();
   }, [centerOn]);
 
-  return { rowRef, current, fits, centerOn, setCurrent };
+  return { rowRef, current, centerOn, setCurrent };
 }

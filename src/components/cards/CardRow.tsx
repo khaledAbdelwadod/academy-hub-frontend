@@ -1,14 +1,15 @@
-/** The sideways row of cards: slots, centring, the card in focus, edge arrows, wheel and key control. */
+/** The sideways row of cards: slots, centring, the card in focus, edge arrows and key control. */
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 
 import { CARD_FOCUS_SELECTOR } from "./cardStyles";
 import { RowArrows } from "./RowArrows";
+import { useBlockRowWheel } from "./useBlockRowWheel";
+import { useCardFocusAmount } from "./useCardFocusAmount";
 import { useCardRowScroll } from "./useCardRowScroll";
 import { useRowKeys } from "./useRowKeys";
 import type { RowKeyMove } from "./useRowKeys";
-import { useRowWheel } from "./useRowWheel";
 
 /** One card in the row. */
 export interface RowCard {
@@ -36,24 +37,30 @@ interface CardRowProps {
 }
 
 /**
- * Card sizes and gaps (see the design notes, 4.1): phone size under 900 px wide, then 30 % of the
- * screen width, capped at 600 px from 2000 px wide. The row and its slots read these variables.
+ * Card sizes and gaps (decision 0014): the card in focus is 80 % of the screen width on every screen,
+ * and the cards beside it are shown at `--card-min-scale` of that size (the stylesheet scales them, see
+ * `index.css`). The row and its slots read these variables.
+ *
+ * - `--gap`: the space between the card in focus and its smaller neighbours; 14 px, and 24 px from 640 px wide.
+ * - `--card-pull`: a scaled-down card leaves empty space around it, so each slot is pulled this far (a
+ *   negative margin) toward its neighbours. That keeps the neighbours peeking in at the screen edges with
+ *   exactly `--gap` between them and the card in focus. It is a quarter of the width the card loses.
  */
 const ROW_SIZE_CLASS =
-  "[--gap:14px] min-[640px]:[--gap:24px] [--card-w:clamp(260px,78vw,340px)] min-[900px]:[--card-w:30vw] min-[2000px]:[--card-w:600px]";
+  "[--gap:14px] min-[640px]:[--gap:24px] [--card-w:80vw] [--card-min-scale:0.85] " +
+  "[--card-pull:calc(var(--card-w)_*_(1_-_var(--card-min-scale))_/_4)]";
 
 /**
- * The row itself. Spacers before and after the cards let the first and last card sit in the middle;
- * when every card fits (`data-fits`) the spacers grow instead, which centres the whole group.
+ * The row itself. Spacers before and after the cards let the first and last card sit in the middle:
+ * each is half the free width, less the gap and plus the pull of the slot next to it.
  */
 const ROW_CLASS =
   "absolute inset-0 flex snap-x snap-mandatory gap-[var(--gap)] overflow-x-auto overflow-y-hidden overscroll-x-contain pb-7 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden " +
-  "before:shrink-0 before:basis-[max(0px,calc((100%_-_var(--card-w))_/_2_-_var(--gap)))] before:content-[''] " +
-  "after:shrink-0 after:basis-[max(0px,calc((100%_-_var(--card-w))_/_2_-_var(--gap)))] after:content-[''] " +
-  "data-[fits=true]:before:grow data-[fits=true]:before:basis-0 data-[fits=true]:after:grow data-[fits=true]:after:basis-0";
+  "before:shrink-0 before:basis-[max(0px,calc((100%_-_var(--card-w))_/_2_-_var(--gap)_+_var(--card-pull)))] before:content-[''] " +
+  "after:shrink-0 after:basis-[max(0px,calc((100%_-_var(--card-w))_/_2_-_var(--gap)_+_var(--card-pull)))] after:content-['']";
 
 const SLOT_CLASS =
-  "card-slot group/slot flex shrink-0 basis-[var(--card-w)] snap-center snap-always";
+  "card-slot group/slot -mx-[var(--card-pull)] flex shrink-0 basis-[var(--card-w)] snap-center snap-always";
 
 /** Move keyboard focus to the main control of the card in a slot. */
 function focusSlot(row: HTMLUListElement, index: number): void {
@@ -62,8 +69,9 @@ function focusSlot(row: HTMLUListElement, index: number): void {
 }
 
 /**
- * The row of cards: centres the card in focus, moves by arrows, keys, wheel and swipe, and keeps
- * the card in focus marked (`data-current`) on its slot.
+ * The row of cards: centres the card in focus, moves by arrows, keys and swipe (never by the mouse
+ * wheel or trackpad), grows the card arriving in the middle and shrinks the one leaving, and keeps the
+ * card in focus marked (`data-current`) on its slot.
  *
  * @param props - The cards, where to start, whether to focus the start card, and an optional slide request.
  * @returns The row with its edge arrows and a screen-reader announcement area.
@@ -75,7 +83,7 @@ export function CardRow({
   slideTo,
 }: CardRowProps): ReactElement {
   const regionRef = useRef<HTMLDivElement>(null);
-  const { rowRef, current, fits, centerOn, setCurrent } = useCardRowScroll(initialIndex);
+  const { rowRef, current, centerOn, setCurrent } = useCardRowScroll(initialIndex);
   const [announcedIndex, setAnnouncedIndex] = useState<number | null>(null);
   const [start] = useState({ index: initialIndex, shouldFocus: focusStartCard });
   const lastIndex = cards.length - 1;
@@ -91,7 +99,9 @@ export function CardRow({
     [lastIndex, rowRef, centerOn, setCurrent],
   );
 
-  useRowWheel(rowRef, (direction) => moveTo(current + direction, false));
+  // The sizes are written after the row has centred itself, so the first paint is already right.
+  useCardFocusAmount(rowRef);
+  useBlockRowWheel(rowRef);
   useRowKeys(regionRef, rowRef, ({ direction, fromIndex }: RowKeyMove) =>
     moveTo((fromIndex ?? current) + direction, fromIndex !== null),
   );
@@ -109,40 +119,22 @@ export function CardRow({
     if (slideToken !== null && slideIndex !== null) centerOn(slideIndex, true);
   }, [slideToken, slideIndex, centerOn]);
 
-  // In "all cards fit" mode nothing scrolls, so the card that receives focus becomes the one in focus.
-  function handleFocus(index: number): void {
-    if (fits) setCurrent(index);
-  }
-
   return (
     <div ref={regionRef} className={`relative h-full ${ROW_SIZE_CLASS}`}>
-      <ul
-        ref={rowRef}
-        role="list"
-        aria-label="Navigation cards"
-        data-fits={fits}
-        className={ROW_CLASS}
-      >
+      <ul ref={rowRef} role="list" aria-label="Navigation cards" className={ROW_CLASS}>
         {cards.map((card, index) => (
-          <li
-            key={card.id}
-            className={SLOT_CLASS}
-            data-current={index === current}
-            onFocus={() => handleFocus(index)}
-          >
+          <li key={card.id} className={SLOT_CLASS} data-current={index === current}>
             {card.content}
           </li>
         ))}
       </ul>
 
-      {!fits && (
-        <RowArrows
-          canGoPrevious={current > 0}
-          canGoNext={current < lastIndex}
-          onPrevious={() => moveTo(current - 1, false)}
-          onNext={() => moveTo(current + 1, false)}
-        />
-      )}
+      <RowArrows
+        canGoPrevious={current > 0}
+        canGoNext={current < lastIndex}
+        onPrevious={() => moveTo(current - 1, false)}
+        onNext={() => moveTo(current + 1, false)}
+      />
 
       <p className="sr-only" role="status" aria-live="polite">
         {announcedIndex !== null &&

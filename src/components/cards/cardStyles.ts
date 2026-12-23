@@ -5,8 +5,9 @@
  *
  * The card must sit directly inside a row slot (`<li>` with the classes `card-slot group/slot`): the
  * slot's `data-current` attribute marks the card in focus, which drives the deeper shadow here and the
- * stronger moving edge in `index.css`. The scrolling part of a card is an inner element, never the
- * card itself, so the moving edge stays put.
+ * stronger moving edge in `index.css`. The slot is also what grows and shrinks as the row moves
+ * (`index.css`), so the card needs no size classes of its own. The scrolling part of a card is an inner
+ * element, never the card itself, so the moving edge stays put.
  */
 export const CARD_SURFACE_CLASS =
   "card-edge relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-[22px] border border-mint bg-white/75 text-black backdrop-blur-2xl " +

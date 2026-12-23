@@ -1,13 +1,20 @@
-/** A card that opens one page (Members, Teams, ...): icon, name and a round "go" button. The whole card is one link. */
+/** A card that opens one page (Members, Teams, ...): icon, name and a green "Open" button. The whole card is one link. */
 
 import type { ReactElement } from "react";
 import { Link } from "react-router-dom";
 
-import { ChevronEndIcon } from "../ui/DirectionIcons";
 import { PAGE_CARDS } from "./cardCatalog";
 import type { PageCardId } from "./cardCatalog";
 import { CARD_FOCUS_RING_CLASS, CARD_SURFACE_CLASS } from "./cardStyles";
 import { PageCardIcon } from "./pageCardIcons";
+
+/**
+ * The green pill at the bottom of the card. It only looks like a button: the whole card is the link, and
+ * the word "Open" is part of that link's name. The text is 20 px bold, which counts as large text, so
+ * white on `mint` (about 3.2:1) meets the 3:1 that large text needs.
+ */
+const OPEN_BUTTON_CLASS =
+  "flex h-11 shrink-0 items-center justify-center rounded-full bg-mint px-8 text-xl text-white";
 
 interface PageCardProps {
   id: PageCardId;
@@ -39,12 +46,7 @@ export function PageCard({ id }: PageCardProps): ReactElement {
           {label}
         </span>
       </span>
-      <span
-        aria-hidden="true"
-        className="flex size-11 shrink-0 items-center justify-center rounded-full bg-mint text-white"
-      >
-        <ChevronEndIcon />
-      </span>
+      <span className={OPEN_BUTTON_CLASS}>Open</span>
     </Link>
   );
 }
