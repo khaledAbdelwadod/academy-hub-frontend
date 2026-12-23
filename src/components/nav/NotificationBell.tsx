@@ -1,12 +1,13 @@
-/** The nav's bell: an unread badge and a dropdown of the member's latest notifications. */
+/** The top bar's bell: an unread badge and a dropdown of the member's latest notifications. */
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { ReactElement } from "react";
 
 import type { AppNotification, NotificationKind, NotificationList } from "../../api/notificationApi";
 import { listNotifications, markAllNotificationsRead, markNotificationRead } from "../../api/notificationApi";
 import { formatDateTime } from "../../utils/calendarDates";
 import { logger } from "../../utils/logger";
+import { ROUND_ICON_BUTTON_CLASS } from "../ui/roundIconButton";
 
 const POLL_INTERVAL_MS = 60_000;
 /** Largest unread count shown as a number; anything above reads "9+". */
@@ -46,7 +47,7 @@ function NotificationRow({
     <button
       type="button"
       onClick={onClick}
-      className="flex w-full items-start gap-3 border-b border-mint/30 px-4 py-3 text-left transition-colors last:border-b-0 hover:bg-mint/15"
+      className="flex min-h-14 w-full items-start gap-3 border-b border-mint/30 px-4 py-3 text-start transition-colors last:border-b-0 hover:bg-mint/15"
     >
       <span className={`mt-1.5 size-2 shrink-0 rounded-full ${notification.is_read ? "bg-transparent" : "bg-mint"}`} />
       <span className="flex min-w-0 flex-col gap-0.5">
@@ -59,10 +60,18 @@ function NotificationRow({
   );
 }
 
+/**
+ * The bell button with its unread badge and dropdown list.
+ *
+ * @param props - The academy's subdomain and what to do when a notification is opened.
+ * @returns The bell.
+ */
 export function NotificationBell({ subdomain, onOpenNotification }: NotificationBellProps): ReactElement {
   const [list, setList] = useState<NotificationList | null>(null);
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const panelId = useId();
 
   const refresh = useCallback(() => {
     listNotifications(subdomain)
@@ -81,14 +90,19 @@ export function NotificationBell({ subdomain, onOpenNotification }: Notification
     function closeOnOutsideClick(event: MouseEvent): void {
       if (!containerRef.current?.contains(event.target as Node)) setOpen(false);
     }
+    // Esc closes the list and gives focus back to the bell. It runs in the capture phase and marks the
+    // key as handled, so the page's own "Esc goes back to the cards" shortcut does not also fire.
     function closeOnEscape(event: KeyboardEvent): void {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      setOpen(false);
+      buttonRef.current?.focus();
     }
     document.addEventListener("mousedown", closeOnOutsideClick);
-    document.addEventListener("keydown", closeOnEscape);
+    document.addEventListener("keydown", closeOnEscape, true);
     return () => {
       document.removeEventListener("mousedown", closeOnOutsideClick);
-      document.removeEventListener("keydown", closeOnEscape);
+      document.removeEventListener("keydown", closeOnEscape, true);
     };
   }, [open]);
 
@@ -127,30 +141,41 @@ export function NotificationBell({ subdomain, onOpenNotification }: Notification
   const unreadCount = list?.unread_count ?? 0;
 
   return (
-    <div ref={containerRef} className="sm:relative">
+    <div ref={containerRef} className="relative">
       <button
+        ref={buttonRef}
         type="button"
         aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
+        aria-expanded={open}
+        aria-controls={panelId}
         onClick={toggleOpen}
-        className="relative flex size-9 items-center justify-center rounded-full text-black/80 transition-colors hover:bg-mint/15 hover:text-black"
+        className={`${ROUND_ICON_BUTTON_CLASS} relative`}
       >
         <BellIcon />
         {unreadCount > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 flex min-w-4 items-center justify-center rounded-full bg-coral px-1 text-[10px] font-bold leading-4 text-white">
+          <span
+            aria-hidden="true"
+            className="absolute -end-0.5 -top-0.5 flex min-w-[18px] items-center justify-center rounded-full bg-coral px-1 text-[10px] font-bold leading-[18px] text-black"
+          >
             {unreadCount > MAX_BADGE_COUNT ? `${MAX_BADGE_COUNT}+` : unreadCount}
           </span>
         )}
       </button>
 
       {open && (
-        <div className="absolute inset-x-0 top-[calc(100%+10px)] z-20 overflow-hidden rounded-xl border border-mint bg-white/95 shadow-[0_24px_50px_-22px_rgba(0,0,0,0.35)] sm:inset-x-auto sm:right-0 sm:w-96">
-          <div className="flex items-center justify-between border-b border-mint px-4 py-3">
+        <div
+          id={panelId}
+          role="region"
+          aria-label="Notifications"
+          className="absolute end-0 top-[calc(100%+8px)] z-20 w-[min(24rem,calc(100vw-1.5rem))] overflow-hidden rounded-xl border border-mint bg-white/95 shadow-[0_24px_50px_-22px_rgba(0,0,0,0.35)]"
+        >
+          <div className="flex items-center justify-between border-b border-mint px-4 py-1">
             <span className="text-sm font-bold text-black">Notifications</span>
             {unreadCount > 0 && (
               <button
                 type="button"
                 onClick={handleMarkAllRead}
-                className="text-xs font-bold uppercase tracking-wide text-mint hover:text-pine"
+                className="min-h-11 px-1 text-xs font-bold uppercase tracking-wide text-pine underline hover:text-mint"
               >
                 Mark all read
               </button>

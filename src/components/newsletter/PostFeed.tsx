@@ -7,15 +7,12 @@ import type { Post, PostList } from "../../api/newsletterApi";
 import { createPost, listPosts, uploadPostMedia } from "../../api/newsletterApi";
 import { logger } from "../../utils/logger";
 import { SmallButton } from "../ui/SmallButton";
+import { EmojiPickerButton } from "./EmojiPickerButton";
+import type { FeedSurface } from "./FeedStatusMessage";
+import { FeedStatusMessage } from "./FeedStatusMessage";
 import { PostCard } from "./PostCard";
 
 type LoadState = { status: "loading" } | { status: "error"; message: string } | { status: "ready"; page: PostList };
-
-const EMOJI_OPTIONS = [
-  "😊", "😂", "😍", "🤩", "🥳", "😢", "😮", "🙏",
-  "👍", "👏", "🙌", "💪", "❤️", "🔥", "✨", "💯",
-  "⚽", "🏆", "🥇", "🏅", "🎯", "📣", "📅", "✅",
-];
 
 interface PostFeedProps {
   subdomain: string;
@@ -23,15 +20,25 @@ interface PostFeedProps {
   isManager: boolean;
   /** Whether the current viewer may create new posts (manager or admin). */
   canPost: boolean;
+  /** What the feed sits on, which decides how its loading/error/empty messages are coloured. Defaults to "video". */
+  surface?: FeedSurface;
+  /** Called after Previous/Next has loaded another page, so the host can scroll back to the top. */
+  onPageChange?: () => void;
 }
 
-export function PostFeed({ subdomain, currentUserId, isManager, canPost }: PostFeedProps): ReactElement {
+export function PostFeed({
+  subdomain,
+  currentUserId,
+  isManager,
+  canPost,
+  surface = "video",
+  onPageChange,
+}: PostFeedProps): ReactElement {
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const [composerBody, setComposerBody] = useState("");
   const [composerFiles, setComposerFiles] = useState<File[]>([]);
   const [posting, setPosting] = useState(false);
   const [composerError, setComposerError] = useState<string | null>(null);
-  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -61,7 +68,6 @@ export function PostFeed({ subdomain, currentUserId, isManager, canPost }: PostF
     const end = textarea?.selectionEnd ?? composerBody.length;
     const next = `${composerBody.slice(0, start)}${emoji}${composerBody.slice(end)}`;
     setComposerBody(next);
-    setShowEmojiPicker(false);
     requestAnimationFrame(() => {
       textarea?.focus();
       const cursor = start + emoji.length;
@@ -71,7 +77,10 @@ export function PostFeed({ subdomain, currentUserId, isManager, canPost }: PostF
 
   function load(url?: string): void {
     listPosts(subdomain, url)
-      .then((page) => setState({ status: "ready", page }))
+      .then((page) => {
+        setState({ status: "ready", page });
+        if (url) onPageChange?.();
+      })
       .catch((error: unknown) => {
         const message = error instanceof Error ? error.message : "Could not load posts.";
         setState({ status: "error", message });
@@ -127,7 +136,10 @@ export function PostFeed({ subdomain, currentUserId, isManager, canPost }: PostF
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div
+      aria-busy={state.status === "loading"}
+      className={`flex flex-col gap-4 ${surface === "card" ? "flex-1" : ""}`}
+    >
       {canPost && (
         <div className="rounded-[22px] border border-mint bg-white/40 p-5 shadow-[0_24px_50px_-22px_rgba(0,0,0,0.15)] backdrop-blur-2xl sm:p-6">
           <form onSubmit={handlePost} className="flex flex-col gap-3">
@@ -159,39 +171,7 @@ export function PostFeed({ subdomain, currentUserId, isManager, canPost }: PostF
               >
                 I
               </button>
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => setShowEmojiPicker((current) => !current)}
-                  aria-label="Add emoji"
-                  title="Add emoji"
-                  className="rounded-lg border border-mint bg-white px-2.5 py-1.5 text-sm transition-colors hover:bg-mint/15"
-                >
-                  🙂
-                </button>
-                {showEmojiPicker && (
-                  <>
-                    <button
-                      type="button"
-                      aria-label="Close emoji picker"
-                      onClick={() => setShowEmojiPicker(false)}
-                      className="fixed inset-0 z-10 cursor-default"
-                    />
-                    <div className="absolute left-0 top-[calc(100%+6px)] z-20 grid w-64 grid-cols-8 gap-1 rounded-xl border border-mint bg-white p-2 shadow-[0_24px_50px_-22px_rgba(0,0,0,0.35)]">
-                      {EMOJI_OPTIONS.map((emoji) => (
-                        <button
-                          key={emoji}
-                          type="button"
-                          onClick={() => insertEmoji(emoji)}
-                          className="rounded-md p-1 text-base transition-colors hover:bg-mint/15"
-                        >
-                          {emoji}
-                        </button>
-                      ))}
-                    </div>
-                  </>
-                )}
-              </div>
+              <EmojiPickerButton onPick={insertEmoji} />
             </div>
 
             <div className="flex flex-col gap-2">
@@ -247,14 +227,12 @@ export function PostFeed({ subdomain, currentUserId, isManager, canPost }: PostF
         </div>
       )}
 
-      {state.status === "loading" && (
-        <p className="text-center text-sm text-white [text-shadow:0_1px_6px_rgba(0,0,0,0.6)]">Loading…</p>
-      )}
+      {state.status === "loading" && <FeedStatusMessage surface={surface} status="loading" />}
       {state.status === "error" && (
-        <p className="text-center text-sm text-red-400 [text-shadow:0_1px_6px_rgba(0,0,0,0.6)]">{state.message}</p>
+        <FeedStatusMessage surface={surface} status="error" message={state.message} />
       )}
       {state.status === "ready" && state.page.results.length === 0 && (
-        <p className="text-center text-sm text-white [text-shadow:0_1px_6px_rgba(0,0,0,0.6)]">No posts yet.</p>
+        <FeedStatusMessage surface={surface} status="empty" />
       )}
 
       {state.status === "ready" &&

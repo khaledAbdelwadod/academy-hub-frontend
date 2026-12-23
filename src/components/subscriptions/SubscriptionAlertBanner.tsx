@@ -1,4 +1,4 @@
-/** A strip under the nav warning that a subscription is about to end (or has lapsed). */
+/** A strip under the top bar warning that a subscription is about to end (or has lapsed). */
 
 import type { ReactElement } from "react";
 
@@ -7,13 +7,19 @@ import { alertMessage } from "../../utils/subscriptionFormat";
 
 interface SubscriptionAlertBannerProps {
   alerts: Subscription[];
-  /** Takes the member to where they can act on it (their Home, with the subscriptions card). */
+  /** Takes the member to where they can act on it (the Home card, with the subscriptions block first). */
   onView: () => void;
 }
 
+/**
+ * The warning strip.
+ *
+ * @param props - The subscriptions to warn about and what "View" does.
+ * @returns The strip.
+ */
 export function SubscriptionAlertBanner({ alerts, onView }: SubscriptionAlertBannerProps): ReactElement {
   return (
-    <div className="relative z-10 mx-auto mt-3 w-full max-w-[900px] px-4 sm:px-8" role="status">
+    <div className="relative z-10 mx-auto mb-1 w-full max-w-[900px] shrink-0 px-4 sm:px-8" role="status">
       <div className="flex items-start gap-3 rounded-2xl border border-sun bg-white/70 px-4 py-3 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.3)] backdrop-blur-2xl">
         <svg viewBox="0 0 24 24" className="mt-0.5 size-5 shrink-0 text-coral" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v4m0 4h.01M10.3 3.9 2.6 17.2A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z" />

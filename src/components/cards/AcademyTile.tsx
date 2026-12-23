@@ -1,0 +1,56 @@
+/** One academy in the www Home card: its video, logo and name. Tapping it goes to that academy's address. */
+
+import type { ReactElement } from "react";
+
+import type { MyAcademy } from "../../api/membershipApi";
+
+interface AcademyTileProps {
+  academy: MyAcademy;
+}
+
+/**
+ * One academy as a tile; tapping it leaves www for that academy's own address.
+ *
+ * @param props - The academy to show.
+ * @returns The tile button.
+ */
+export function AcademyTile({ academy }: AcademyTileProps): ReactElement {
+  function handlePick(): void {
+    window.location.href = `https://${academy.subdomain}.academy-hub.net/myaccount/home`;
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={handlePick}
+      className="group relative aspect-video w-full shrink-0 overflow-hidden rounded-[18px] border border-mint focus-visible:outline-3 focus-visible:-outline-offset-4 focus-visible:outline-pine"
+    >
+      {academy.login_background_video ? (
+        <video
+          src={academy.login_background_video}
+          autoPlay
+          muted
+          loop
+          playsInline
+          className="absolute inset-0 size-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105"
+        />
+      ) : (
+        <div className="absolute inset-0 bg-gradient-to-br from-ink to-teal" />
+      )}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/10" />
+
+      <div className="relative flex h-full flex-col items-center justify-center gap-2 p-4 text-center">
+        {academy.logo && (
+          <img
+            src={academy.logo}
+            alt=""
+            className="max-h-12 max-w-[65%] object-contain drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)]"
+          />
+        )}
+        <p className="text-lg text-white [text-shadow:0_2px_10px_rgba(0,0,0,0.7)]">
+          {academy.name}
+        </p>
+      </div>
+    </button>
+  );
+}

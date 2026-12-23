@@ -1,6 +1,7 @@
-/** The member's "Your subscriptions" card on their academy Home: status of each, and how to act on the platform fee. */
+/** The member's "Your subscriptions" block, first in the news list of their Home card: status of each, and how to act on the platform fee. */
 
-import type { ReactElement } from "react";
+import { useId } from "react";
+import type { ReactElement, Ref } from "react";
 
 import type { MySubscriptions, Subscription } from "../../api/subscriptionApi";
 import { useMySubscriptions } from "../../hooks/useMySubscriptions";
@@ -10,6 +11,8 @@ import { SubscriptionStatusBadge } from "./SubscriptionStatusBadge";
 
 interface MySubscriptionsCardProps {
   subdomain: string;
+  /** Lets the Home card move keyboard focus here when the warning strip's "View" is pressed. */
+  ref?: Ref<HTMLElement>;
 }
 
 interface SubscriptionRowProps {
@@ -50,13 +53,27 @@ function SubscriptionRow({ subdomain, data, subscription, onChanged }: Subscript
   );
 }
 
-export function MySubscriptionsCard({ subdomain }: MySubscriptionsCardProps): ReactElement | null {
+/**
+ * The "Your subscriptions" block; renders nothing until there is something to show.
+ *
+ * @param props - The academy's subdomain and an optional ref to the block.
+ * @returns The block, or null.
+ */
+export function MySubscriptionsCard({ subdomain, ref }: MySubscriptionsCardProps): ReactElement | null {
+  const titleId = useId();
   const { state, reload } = useMySubscriptions(subdomain);
   if (state.status !== "ready" || state.data.subscriptions.length === 0) return null;
 
   return (
-    <section className="rounded-2xl border border-mint bg-white/40 px-5 py-5 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.25)] backdrop-blur-2xl">
-      <h2 className="mb-4 text-xl font-extrabold text-black">Your subscriptions</h2>
+    <section
+      ref={ref}
+      tabIndex={-1}
+      aria-labelledby={titleId}
+      className="shrink-0 rounded-2xl border border-mint bg-white/90 px-4 py-4 focus-visible:outline-3 focus-visible:outline-pine"
+    >
+      <h3 id={titleId} className="mb-3 text-lg font-extrabold text-black">
+        Your subscriptions
+      </h3>
       <ul className="flex flex-col">
         {state.data.subscriptions.map((subscription) => (
           <SubscriptionRow

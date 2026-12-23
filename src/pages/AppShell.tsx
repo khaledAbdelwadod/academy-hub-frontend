@@ -1,153 +1,115 @@
-/** Layout for signed-in pages: video backdrop + nav bar + the active page (via Outlet). */
+/** Layout for signed-in screens: video backdrop, top bar (back arrow and bell), alert strip, and the active screen. */
 
-import { useState } from "react";
+import { useEffect, useRef } from "react";
 import type { ReactElement } from "react";
 import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 
-import { logout } from "../api/authApi";
 import type { AppNotification } from "../api/notificationApi";
 import { VideoBackdrop } from "../components/auth/VideoBackdrop";
-import { NavBar } from "../components/nav/NavBar";
-import { AccountInfoModal } from "../components/profile/AccountInfoModal";
-import { ChangePasswordModal } from "../components/profile/ChangePasswordModal";
-import { ProfileModal } from "../components/profile/ProfileModal";
+import { HOME_PATH } from "../components/cards";
+import { AppTopBar } from "../components/nav/AppTopBar";
+import { NotificationBell } from "../components/nav/NotificationBell";
+import { AccountWindows } from "../components/profile/AccountWindows";
 import { SubscriptionAlertBanner } from "../components/subscriptions/SubscriptionAlertBanner";
-import { SubscriptionBlockedGate } from "../components/subscriptions/SubscriptionBlockedGate";
+import { useAccountWindow } from "../hooks/useAccountWindow";
 import { useAcademyMembership } from "../hooks/useAcademyMembership";
+import { useBackToCards } from "../hooks/useBackToCards";
+import { useLastPagePath } from "../hooks/useLastPagePath";
 import { useMySubscriptions } from "../hooks/useMySubscriptions";
 import { useAuth } from "../state/AuthContext";
 import { toDateKey } from "../utils/calendarDates";
-import { logger } from "../utils/logger";
 import { getAcademySubdomain } from "../utils/subdomain";
 import type { EventsRouteState } from "./EventsRoute";
+import type { HomeRouteState, ShellContext } from "./shellContext";
 
-type ModalName = "profile" | "account" | "password" | null;
-
+/**
+ * The signed-in layout: backdrop, top bar, warning strip, and the routed screen in `<main>`.
+ *
+ * @returns The layout, or a redirect to the login page when nobody is signed in.
+ */
 export function AppShell(): ReactElement {
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [modal, setModal] = useState<ModalName>(null);
   const membership = useAcademyMembership();
   const subdomain = getAcademySubdomain();
+  const accountWindow = useAccountWindow();
+  const mainRef = useRef<HTMLElement>(null);
+  const isOnPage = location.pathname !== HOME_PATH;
+  const goBackToCards = useBackToCards(isOnPage);
+  const lastPagePath = useLastPagePath(location.pathname, HOME_PATH);
   const isMember = membership.status === "ready" && membership.membership.is_member;
   // An unpaid platform fee (trial over, nothing paid for today) locks a player out of the academy.
   const isBlocked = isMember && membership.status === "ready" && membership.membership.subscription_blocked;
   const { state: subscriptions } = useMySubscriptions(user && isMember && !isBlocked ? subdomain : null);
 
+  // A page takes keyboard focus when it opens, so Tab starts from the page and not from behind it.
+  useEffect(() => {
+    if (isOnPage) mainRef.current?.focus({ preventScroll: true });
+  }, [isOnPage, location.pathname]);
+
   if (!user) {
     return <Navigate to="/login" replace />;
   }
 
-  // On an academy subdomain, the nav (and its Users/Academies/Memberships/profile
-  // tabs) only makes sense for someone who actually belongs there - hide it for
-  // everyone else, including a superadmin (who isn't a member of any academy).
-  const showNavBar =
-    membership.status === "not-applicable" ||
-    (membership.status === "ready" && membership.membership.is_member);
-
-  function handleLogout(): void {
-    logout()
-      .catch((error: unknown) => {
-        logger.error("Logout request failed", { error: error instanceof Error ? error.message : error });
-      })
-      .finally(() => {
-        signOut();
-        navigate("/login", { replace: true });
-      });
+  // A blocked player only has the card row (account and Home): every page leads back to it.
+  if (isBlocked && isOnPage) {
+    return <Navigate to={HOME_PATH} replace />;
   }
+
+  // On an academy address the top bar only makes sense for someone who actually belongs there - hide
+  // it for everyone else, including a superadmin (who isn't a member of any academy).
+  const showTopBar =
+    membership.status === "not-applicable" || (membership.status === "ready" && membership.membership.is_member);
+  // The bell shows for academy members who are not blocked.
+  const showBell = isMember && !isBlocked && subdomain !== null;
 
   /** Opening a notification lands on that event's day in the calendar, with the event open. */
   function handleOpenNotification(notification: AppNotification): void {
     const target: EventsRouteState = { day: toDateKey(new Date(notification.event_start)) };
     if (notification.event !== null) target.eventId = notification.event;
-    navigate("/events", { state: target });
+    // From a page the Events page takes that page's place, so Back still leads to the card row.
+    navigate("/events", { state: target, replace: isOnPage });
   }
 
-  const activeView = location.pathname.startsWith("/users")
-    ? "users"
-    : location.pathname.startsWith("/academies")
-      ? "academies"
-      : location.pathname.startsWith("/memberships")
-        ? "memberships"
-        : location.pathname.startsWith("/academy-profile")
-          ? "academy-profile"
-          : location.pathname.startsWith("/academy-members")
-            ? "academy-members"
-            : location.pathname.startsWith("/membership-requests")
-              ? "membership-requests"
-              : location.pathname.startsWith("/newsletters")
-                ? "newsletters"
-                : location.pathname.startsWith("/teams")
-                  ? "teams"
-                  : location.pathname.startsWith("/subscriptions")
-                    ? "subscriptions"
-                    : location.pathname.startsWith("/events")
-                      ? "events"
-                      : location.pathname.startsWith("/fees")
-                        ? "fees"
-                        : "home";
+  /** The warning strip's "View": slide the row to Home, where "Your subscriptions" comes first. */
+  function handleViewSubscriptions(): void {
+    const state: HomeRouteState = { showSubscriptions: true };
+    navigate(HOME_PATH, { state, replace: true });
+  }
 
-  const academyRoles = membership.status === "ready" ? membership.membership.roles : [];
   const alerts = subscriptions.status === "ready" ? subscriptions.data.subscriptions.filter((item) => item.is_alert) : [];
-  const blockedGate =
-    isBlocked && subdomain && membership.status === "ready" ? (
-      <SubscriptionBlockedGate
-        subdomain={subdomain}
-        academyName={membership.membership.academy_name}
-        academyLogo={membership.membership.academy_logo}
-        reason={membership.membership.subscription_block_reason}
-      />
-    ) : null;
+  const shellContext: ShellContext = { membership, lastPagePath, onOpenAccountWindow: accountWindow.open };
 
-  // Every signed-in page keeps the login video behind it - the academy's own
-  // video on its subdomain, the generic pool on www - with the white nav/cards
-  // floating on top. Login/register/forgot already do the same thing.
+  // Every signed-in screen keeps the login video behind it - the academy's own video on its
+  // subdomain, the generic pool on www - with the white cards floating on top.
   const academyVideo = membership.status === "ready" ? membership.membership.academy_login_background_video : null;
 
   return (
-    <div className="relative flex h-screen flex-col overflow-hidden">
+    <div className="relative flex h-dvh flex-col overflow-hidden">
       <VideoBackdrop sources={academyVideo ? [academyVideo] : undefined} />
-      {showNavBar && (
-        <NavBar
-          user={user}
-          activeView={activeView}
-          // A blocked player only gets Home and the account menu: no tabs, no bell.
-          academyRoles={isBlocked ? [] : academyRoles}
-          academySubdomain={isBlocked ? null : subdomain}
-          onNavigateHome={() => navigate("/myaccount/home")}
-          onNavigateUsers={() => navigate("/users")}
-          onNavigateAcademies={() => navigate("/academies")}
-          onNavigateMemberships={() => navigate("/memberships")}
-          onNavigateFees={() => navigate("/fees")}
-          onNavigateAcademyProfile={() => navigate("/academy-profile")}
-          onNavigateAcademyMembers={() => navigate("/academy-members")}
-          onNavigateMembershipRequests={() => navigate("/membership-requests")}
-          onNavigateNewsletters={() => navigate("/newsletters")}
-          onNavigateTeams={() => navigate("/teams")}
-          onNavigateSubscriptions={() => navigate("/subscriptions")}
-          onNavigateEvents={() => navigate("/events")}
-          onOpenNotification={handleOpenNotification}
-          onOpenProfile={() => setModal("profile")}
-          onOpenAccountInfo={() => setModal("account")}
-          onOpenChangePassword={() => setModal("password")}
-          onLogout={handleLogout}
-        />
-      )}
-      {showNavBar && alerts.length > 0 && (
-        <SubscriptionAlertBanner alerts={alerts} onView={() => navigate("/myaccount/home")} />
-      )}
 
-      {/* Pages (Home, Users) get the exact remaining viewport height here, so a
-          page like Users can size its table to fill it and scroll internally
-          instead of growing the whole document taller. */}
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        {blockedGate ?? <Outlet />}
+      {/* While an account window is open, everything behind it is inert: no focus, no clicks. */}
+      <div inert={accountWindow.name !== null} className="flex min-h-0 flex-1 flex-col">
+        {showTopBar && (
+          <AppTopBar onBack={isOnPage ? goBackToCards : undefined}>
+            {showBell && subdomain && (
+              <NotificationBell subdomain={subdomain} onOpenNotification={handleOpenNotification} />
+            )}
+          </AppTopBar>
+        )}
+        {showTopBar && alerts.length > 0 && (
+          <SubscriptionAlertBanner alerts={alerts} onView={handleViewSubscriptions} />
+        )}
+
+        {/* The screens get the exact remaining viewport height here, so a page like Users can size its
+            table to fill it and scroll internally instead of growing the whole document taller. */}
+        <main ref={mainRef} tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto outline-none">
+          <Outlet context={shellContext} />
+        </main>
       </div>
 
-      {modal === "profile" && <ProfileModal onClose={() => setModal(null)} />}
-      {modal === "account" && <AccountInfoModal onClose={() => setModal(null)} />}
-      {modal === "password" && <ChangePasswordModal onClose={() => setModal(null)} />}
+      <AccountWindows name={accountWindow.name} onClose={accountWindow.close} />
     </div>
   );
 }

@@ -53,6 +53,73 @@
   animation: panel-in 0.42s ease both;
 }
 
+/* Moving edge of the nav cards (decision 0011): a soft light (mint, then sun, then coral, fading out at
+   both ends) travels slowly round each card's rounded border. It is a 3 px ring drawn just inside the
+   card's 1 px border, so it needs no extra space. Tailwind cannot express it (it needs @property, a
+   conic gradient and a ring cut-out). Put `card-edge` on the card; its parent slot (`card-slot`)
+   carries data-current="true" while the card is in focus, which makes the light strong and quicker.
+   In a browser without @property the angle cannot animate and the ring simply stays still. */
+@property --edge-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes edge-spin {
+  to {
+    --edge-angle: 360deg;
+  }
+}
+
+.card-edge::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 3px; /* ring width */
+  border-radius: 21px; /* card radius (22 px) minus its 1 px border */
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--edge-angle),
+    transparent 0deg,
+    var(--color-mint) 40deg,
+    var(--color-sun) 90deg,
+    var(--color-coral) 130deg,
+    transparent 190deg 360deg
+  );
+  /* cut the middle out so only the ring shows */
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0.3;
+  animation: edge-spin 20s linear infinite;
+}
+
+/* Start the calm cards at different points of their turn, so they do not move in step. */
+.card-slot:nth-child(3n + 1) > .card-edge::before {
+  animation-delay: -6s;
+}
+
+.card-slot:nth-child(3n + 2) > .card-edge::before {
+  animation-delay: -13s;
+}
+
+.card-slot[data-current="true"] > .card-edge::before {
+  opacity: 1;
+  animation-duration: 8s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-edge::before {
+    animation: none;
+  }
+}
+
 @keyframes rise {
   from {
     opacity: 0;
