@@ -60,7 +60,7 @@ export function AcademyHomeBody({
   return (
     <HomeScrollRegion label="Latest news" ref={scrollRef}>
       <MySubscriptionsCard subdomain={subdomain} ref={subscriptionsRef} />
-      <h3 className="shrink-0 text-base">Latest news</h3>
+      <h2 className="shrink-0 text-base">Latest news</h2>
       <PostFeed
         subdomain={subdomain}
         currentUserId={currentUserId}

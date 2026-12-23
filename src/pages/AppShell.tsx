@@ -1,4 +1,7 @@
-/** Layout for signed-in screens: video backdrop, top bar (back arrow and bell), alert strip, and the active screen. */
+/**
+ * Layout for signed-in screens: video backdrop, the top bar (on a page: back arrow and bell; on the card
+ * row: the academy's logo and name and the bell), alert strip, and the active screen.
+ */
 
 import { useEffect, useRef } from "react";
 import type { ReactElement } from "react";
@@ -8,6 +11,7 @@ import type { AppNotification } from "../api/notificationApi";
 import { VideoBackdrop } from "../components/auth/VideoBackdrop";
 import { HOME_PATH } from "../components/cards";
 import { AppTopBar } from "../components/nav/AppTopBar";
+import { CardRowTopBar } from "../components/nav/CardRowTopBar";
 import { NotificationBell } from "../components/nav/NotificationBell";
 import { AccountWindows } from "../components/profile/AccountWindows";
 import { SubscriptionAlertBanner } from "../components/subscriptions/SubscriptionAlertBanner";
@@ -24,6 +28,8 @@ import type { HomeRouteState, ShellContext } from "./shellContext";
 
 /**
  * The signed-in layout: backdrop, top bar, warning strip, and the routed screen in `<main>`.
+ * The top bar follows the screen: a page gets the back arrow, the card row gets the academy's logo and
+ * name. On www the card row has no top bar, because there is nothing to put in it.
  *
  * @returns The layout, or a redirect to the login page when nobody is signed in.
  */
@@ -78,6 +84,17 @@ export function AppShell(): ReactElement {
     navigate(HOME_PATH, { state, replace: true });
   }
 
+  const bell =
+    showBell && subdomain ? (
+      <NotificationBell subdomain={subdomain} onOpenNotification={handleOpenNotification} />
+    ) : null;
+  // The card row names the academy at its top start. Only an academy member has one (not www, not a
+  // non-member), and only the card row shows it.
+  const cardRowAcademy =
+    isMember && membership.status === "ready"
+      ? { name: membership.membership.academy_name, logo: membership.membership.academy_logo }
+      : null;
+
   const alerts = subscriptions.status === "ready" ? subscriptions.data.subscriptions.filter((item) => item.is_alert) : [];
   const shellContext: ShellContext = { membership, lastPagePath, onOpenAccountWindow: accountWindow.open };
 
@@ -91,12 +108,9 @@ export function AppShell(): ReactElement {
 
       {/* While an account window is open, everything behind it is inert: no focus, no clicks. */}
       <div inert={accountWindow.name !== null} className="flex min-h-0 flex-1 flex-col">
-        {showTopBar && (
-          <AppTopBar onBack={isOnPage ? goBackToCards : undefined}>
-            {showBell && subdomain && (
-              <NotificationBell subdomain={subdomain} onOpenNotification={handleOpenNotification} />
-            )}
-          </AppTopBar>
+        {showTopBar && isOnPage && <AppTopBar onBack={goBackToCards}>{bell}</AppTopBar>}
+        {!isOnPage && cardRowAcademy && (
+          <CardRowTopBar academy={cardRowAcademy}>{bell}</CardRowTopBar>
         )}
         {showTopBar && alerts.length > 0 && (
           <SubscriptionAlertBanner alerts={alerts} onView={handleViewSubscriptions} />

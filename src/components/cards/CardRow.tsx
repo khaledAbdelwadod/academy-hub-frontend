@@ -37,9 +37,9 @@ interface CardRowProps {
 }
 
 /**
- * Card sizes and gaps (decision 0014): the card in focus is 80 % of the screen width on every screen,
- * and the cards beside it are shown at `--card-min-scale` of that size (the stylesheet scales them, see
- * `index.css`). The row and its slots read these variables.
+ * Card sizes and gaps (decision 0014): the card in focus is `--card-w` wide (80 % of the screen, set once
+ * in `index.css` because the top strip needs it too), and the cards beside it are shown at
+ * `--card-min-scale` of that size (the stylesheet scales them). The row and its slots read these variables.
  *
  * - `--gap`: the space between the card in focus and its smaller neighbours; 14 px, and 24 px from 640 px wide.
  * - `--card-pull`: a scaled-down card leaves empty space around it, so each slot is pulled this far (a
@@ -47,15 +47,20 @@ interface CardRowProps {
  *   exactly `--gap` between them and the card in focus. It is a quarter of the width the card loses.
  */
 const ROW_SIZE_CLASS =
-  "[--gap:14px] min-[640px]:[--gap:24px] [--card-w:80vw] [--card-min-scale:0.85] " +
+  "[--gap:14px] min-[640px]:[--gap:24px] [--card-min-scale:0.85] " +
   "[--card-pull:calc(var(--card-w)_*_(1_-_var(--card-min-scale))_/_4)]";
 
 /**
  * The row itself. Spacers before and after the cards let the first and last card sit in the middle:
  * each is half the free width, less the gap and plus the pull of the slot next to it.
+ *
+ * The padding above and below is the card's margin from the screen (decision 0015). On a narrow screen the
+ * row sits under the top strip (when there is one), so the card starts 8 px under it; on a wide screen
+ * (`card-wide`) the strip lies over the screen beside the card, so the card in focus runs from 16 px under
+ * the top of the screen to 16 px above its bottom. The side cards are smaller, so they start lower.
  */
 const ROW_CLASS =
-  "absolute inset-0 flex snap-x snap-mandatory gap-[var(--gap)] overflow-x-auto overflow-y-hidden overscroll-x-contain pb-7 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden " +
+  "absolute inset-0 flex snap-x snap-mandatory gap-[var(--gap)] overflow-x-auto overflow-y-hidden overscroll-x-contain pb-7 pt-2 card-wide:py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden " +
   "before:shrink-0 before:basis-[max(0px,calc((100%_-_var(--card-w))_/_2_-_var(--gap)_+_var(--card-pull)))] before:content-[''] " +
   "after:shrink-0 after:basis-[max(0px,calc((100%_-_var(--card-w))_/_2_-_var(--gap)_+_var(--card-pull)))] after:content-['']";
 

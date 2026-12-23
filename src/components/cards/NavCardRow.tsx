@@ -37,16 +37,15 @@ function HomeCardForScope({
 }: HomeCardForScopeProps): ReactElement {
   if (scope.kind === "www") {
     return (
-      <HomeCard title="Your academies">
+      <HomeCard>
         <WwwHomeBody />
       </HomeCard>
     );
   }
 
   const { subdomain, membership } = scope;
-  const academy = { name: membership.academy_name, logo: membership.academy_logo };
   return (
-    <HomeCard title={membership.academy_name} academy={academy}>
+    <HomeCard>
       {membership.subscription_blocked ? (
         <BlockedHomeBody
           subdomain={subdomain}

@@ -120,6 +120,21 @@
   }
 }
 
+/* Layout of the card row (decisions 0014 and 0015), shared by the row (CardRow.tsx) and the strip that holds
+   the academy's logo, name and the bell (CardRowTopBar.tsx), so the two can never drift apart.
+   --card-w: the width of the card in focus; the rest of the screen is split evenly on both sides of it.
+   card-wide: from this size (a laptop) the card in focus runs the full height of the screen, and the logo, name
+   and bell sit in the free space beside it. Below it (a phone, a small tablet) they keep a top row and the card
+   starts under that row. The strip beside the card is (100vw - --card-w) / 2 = 10vw wide: 128 px at 1280 px, enough
+   for a 36 px logo and a name of about 60 px; below 1280 px it is too narrow for them. The height condition
+   keeps the bell clear of the top of the smaller side cards, which start 16 px + 7.5 % of the card height
+   down: at a height of 540 px that is 16 + 38 = 54 px, below the bell's bottom edge at 50 px. */
+:root {
+  --card-w: 80vw;
+}
+
+@custom-variant card-wide (@media (min-width: 1280px) and (min-height: 540px));
+
 /* Cards grow and shrink as the row moves (decision 0014). A card far from the middle is shown at
    --card-min-scale (set on the row, in CardRow.tsx); while the row scrolls, useCardFocusAmount writes
    --card-focus on each slot (0 = a card or more away from the middle, 1 = exactly in the middle) and the
