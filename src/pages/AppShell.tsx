@@ -1,6 +1,6 @@
 /**
  * Layout for signed-in screens: video backdrop, the top bar (on a page: back arrow and bell; on the card
- * row: the academy's logo and name and the bell), alert strip, and the active screen.
+ * row: the academy's logo and the bell, on the video beside the cards), alert strip, and the active screen.
  */
 
 import { useEffect, useRef } from "react";
@@ -28,8 +28,8 @@ import type { HomeRouteState, ShellContext } from "./shellContext";
 
 /**
  * The signed-in layout: backdrop, top bar, warning strip, and the routed screen in `<main>`.
- * The top bar follows the screen: a page gets the back arrow, the card row gets the academy's logo and
- * name. On www the card row has no top bar, because there is nothing to put in it.
+ * The top bar follows the screen: a page gets the back arrow, the card row gets the academy's logo, which
+ * sits beside the cards with the bell. On www the card row has no top bar, because there is nothing to put in it.
  *
  * @returns The layout, or a redirect to the login page when nobody is signed in.
  */
@@ -88,7 +88,7 @@ export function AppShell(): ReactElement {
     showBell && subdomain ? (
       <NotificationBell subdomain={subdomain} onOpenNotification={handleOpenNotification} />
     ) : null;
-  // The card row names the academy at its top start. Only an academy member has one (not www, not a
+  // The card row shows the academy's logo at its top start. Only an academy member has one (not www, not a
   // non-member), and only the card row shows it.
   const cardRowAcademy =
     isMember && membership.status === "ready"
@@ -109,18 +109,22 @@ export function AppShell(): ReactElement {
       {/* While an account window is open, everything behind it is inert: no focus, no clicks. */}
       <div inert={accountWindow.name !== null} className="flex min-h-0 flex-1 flex-col">
         {showTopBar && isOnPage && <AppTopBar onBack={goBackToCards}>{bell}</AppTopBar>}
-        {!isOnPage && cardRowAcademy && (
-          <CardRowTopBar academy={cardRowAcademy}>{bell}</CardRowTopBar>
-        )}
         {showTopBar && alerts.length > 0 && (
           <SubscriptionAlertBanner alerts={alerts} onView={handleViewSubscriptions} />
         )}
 
-        {/* The screens get the exact remaining viewport height here, so a page like Users can size its
-            table to fill it and scroll internally instead of growing the whole document taller. */}
-        <main ref={mainRef} tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto outline-none">
-          <Outlet context={shellContext} />
-        </main>
+        {/* The screen area. The card row's strip (logo and bell) lies over the video beside the cards, at
+            the top of this box (below the warning strip), so it moves with the cards; from `card-wide` it
+            is placed against the whole screen instead, so the box is then not positioned. */}
+        <div className="relative flex min-h-0 flex-1 flex-col card-wide:static">
+          {!isOnPage && cardRowAcademy && <CardRowTopBar academy={cardRowAcademy}>{bell}</CardRowTopBar>}
+
+          {/* The screens get the exact remaining viewport height here, so a page like Users can size its
+              table to fill it and scroll internally instead of growing the whole document taller. */}
+          <main ref={mainRef} tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto outline-none">
+            <Outlet context={shellContext} />
+          </main>
+        </div>
       </div>
 
       <AccountWindows name={accountWindow.name} onClose={accountWindow.close} />

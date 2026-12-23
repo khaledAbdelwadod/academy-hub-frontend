@@ -55,6 +55,7 @@ function HomeCardForScope({
       ) : (
         <AcademyHomeBody
           subdomain={subdomain}
+          academyName={membership.academy_name}
           currentUserId={userId}
           isManager={membership.roles.includes("manager")}
           revealSubscriptionsToken={showSubscriptionsToken}

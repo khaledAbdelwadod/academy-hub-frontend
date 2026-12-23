@@ -41,8 +41,8 @@ function GateContent({
 /**
  * The notice itself: why the player is blocked, the fee details and a "check again" button.
  *
- * It has no frame of its own, because it sits inside the Home card; the academy's logo and name show at
- * the top of the card row.
+ * It has no frame of its own, because it sits inside the Home card; the academy's logo shows at the top
+ * of the card row.
  *
  * @param props - The academy's subdomain and name, and why the player is blocked.
  * @returns The notice content.

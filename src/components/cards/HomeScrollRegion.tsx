@@ -5,7 +5,7 @@ import type { ReactElement, ReactNode, Ref } from "react";
 import { CARD_FOCUS_RING_CLASS } from "./cardStyles";
 
 interface HomeScrollRegionProps {
-  /** Names the region for screen readers, e.g. "Latest news". */
+  /** Names the region for screen readers, e.g. "Your academies". */
   label: string;
   /** Gives the host access to the scrolling element, e.g. to scroll it back to the top. */
   ref?: Ref<HTMLDivElement>;

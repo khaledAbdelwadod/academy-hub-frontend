@@ -6,7 +6,6 @@ import type { ReactElement, ReactNode } from "react";
 import { CARD_FOCUS_SELECTOR } from "./cardStyles";
 import { RowArrows } from "./RowArrows";
 import { useBlockRowWheel } from "./useBlockRowWheel";
-import { useCardFocusAmount } from "./useCardFocusAmount";
 import { useCardRowScroll } from "./useCardRowScroll";
 import { useRowKeys } from "./useRowKeys";
 import type { RowKeyMove } from "./useRowKeys";
@@ -39,7 +38,8 @@ interface CardRowProps {
 /**
  * Card sizes and gaps (decision 0014): the card in focus is `--card-w` wide (80 % of the screen, set once
  * in `index.css` because the top strip needs it too), and the cards beside it are shown at
- * `--card-min-scale` of that size (the stylesheet scales them). The row and its slots read these variables.
+ * `--card-min-scale` of that size (the stylesheet scales them, see `.card-slot`). The row and its slots
+ * read these variables.
  *
  * - `--gap`: the space between the card in focus and its smaller neighbours; 14 px, and 24 px from 640 px wide.
  * - `--card-pull`: a scaled-down card leaves empty space around it, so each slot is pulled this far (a
@@ -54,13 +54,13 @@ const ROW_SIZE_CLASS =
  * The row itself. Spacers before and after the cards let the first and last card sit in the middle:
  * each is half the free width, less the gap and plus the pull of the slot next to it.
  *
- * The padding above and below is the card's margin from the screen (decision 0015). On a narrow screen the
- * row sits under the top strip (when there is one), so the card starts 8 px under it; on a wide screen
- * (`card-wide`) the strip lies over the screen beside the card, so the card in focus runs from 16 px under
- * the top of the screen to 16 px above its bottom. The side cards are smaller, so they start lower.
+ * The padding above and below is the card's margin from the screen (decisions 0015, 0018 and 0020): on every
+ * screen size the card in focus runs from 16 px under the top of the row to 16 px above its bottom. The
+ * academy's logo and the bell sit on the video beside it, never over it (see `CardRowTopBar`). The side
+ * cards are smaller, so they start lower, below the logo and the bell.
  */
 const ROW_CLASS =
-  "absolute inset-0 flex snap-x snap-mandatory gap-[var(--gap)] overflow-x-auto overflow-y-hidden overscroll-x-contain pb-7 pt-2 card-wide:py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden " +
+  "absolute inset-0 flex snap-x snap-mandatory gap-[var(--gap)] overflow-x-auto overflow-y-hidden overscroll-x-contain py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden " +
   "before:shrink-0 before:basis-[max(0px,calc((100%_-_var(--card-w))_/_2_-_var(--gap)_+_var(--card-pull)))] before:content-[''] " +
   "after:shrink-0 after:basis-[max(0px,calc((100%_-_var(--card-w))_/_2_-_var(--gap)_+_var(--card-pull)))] after:content-['']";
 
@@ -75,8 +75,9 @@ function focusSlot(row: HTMLUListElement, index: number): void {
 
 /**
  * The row of cards: centres the card in focus, moves by arrows, keys and swipe (never by the mouse
- * wheel or trackpad), grows the card arriving in the middle and shrinks the one leaving, and keeps the
- * card in focus marked (`data-current`) on its slot.
+ * wheel or trackpad), and marks the card in focus (`data-current`) on its slot. The mark moves only when
+ * the row has come to rest; the stylesheet then eases the new card up to full size and the old one down,
+ * so nothing changes size while the row is moving.
  *
  * @param props - The cards, where to start, whether to focus the start card, and an optional slide request.
  * @returns The row with its edge arrows and a screen-reader announcement area.
@@ -88,7 +89,7 @@ export function CardRow({
   slideTo,
 }: CardRowProps): ReactElement {
   const regionRef = useRef<HTMLDivElement>(null);
-  const { rowRef, current, centerOn, setCurrent } = useCardRowScroll(initialIndex);
+  const { rowRef, current, focusedIndex, centerOn, setCurrent } = useCardRowScroll(initialIndex);
   const [announcedIndex, setAnnouncedIndex] = useState<number | null>(null);
   const [start] = useState({ index: initialIndex, shouldFocus: focusStartCard });
   const lastIndex = cards.length - 1;
@@ -104,8 +105,6 @@ export function CardRow({
     [lastIndex, rowRef, centerOn, setCurrent],
   );
 
-  // The sizes are written after the row has centred itself, so the first paint is already right.
-  useCardFocusAmount(rowRef);
   useBlockRowWheel(rowRef);
   useRowKeys(regionRef, rowRef, ({ direction, fromIndex }: RowKeyMove) =>
     moveTo((fromIndex ?? current) + direction, fromIndex !== null),
@@ -117,7 +116,7 @@ export function CardRow({
     if (start.shouldFocus && rowRef.current) focusSlot(rowRef.current, start.index);
   }, [start, rowRef]);
 
-  // A slide request only scrolls; the card in focus then follows the scroll position as usual.
+  // A slide request only scrolls; the card in focus then follows once the row has come to rest.
   const slideToken = slideTo?.token ?? null;
   const slideIndex = slideTo?.index ?? null;
   useEffect(() => {
@@ -128,7 +127,7 @@ export function CardRow({
     <div ref={regionRef} className={`relative h-full ${ROW_SIZE_CLASS}`}>
       <ul ref={rowRef} role="list" aria-label="Navigation cards" className={ROW_CLASS}>
         {cards.map((card, index) => (
-          <li key={card.id} className={SLOT_CLASS} data-current={index === current}>
+          <li key={card.id} className={SLOT_CLASS} data-current={index === focusedIndex}>
             {card.content}
           </li>
         ))}

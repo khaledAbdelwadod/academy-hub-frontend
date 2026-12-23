@@ -120,40 +120,42 @@
   }
 }
 
-/* Layout of the card row (decisions 0014 and 0015), shared by the row (CardRow.tsx) and the strip that holds
-   the academy's logo, name and the bell (CardRowTopBar.tsx), so the two can never drift apart.
+/* Layout of the card row (decisions 0014, 0015 and 0020), shared by the row (CardRow.tsx) and the strip that holds
+   the academy's logo and the bell (CardRowTopBar.tsx), so the two can never drift apart.
    --card-w: the width of the card in focus; the rest of the screen is split evenly on both sides of it.
-   card-wide: from this size (a laptop) the card in focus runs the full height of the screen, and the logo, name
-   and bell sit in the free space beside it. Below it (a phone, a small tablet) they keep a top row and the card
-   starts under that row. The strip beside the card is (100vw - --card-w) / 2 = 10vw wide: 128 px at 1280 px, enough
-   for a 36 px logo and a name of about 60 px; below 1280 px it is too narrow for them. The height condition
-   keeps the bell clear of the top of the smaller side cards, which start 16 px + 7.5 % of the card height
-   down: at a height of 540 px that is 16 + 38 = 54 px, below the bell's bottom edge at 50 px. */
+   On every screen the card in focus runs the full height (16 px margins), and the logo and the bell sit in the
+   free space beside it, never over it. That space is (100vw - --card-w) / 2 = 10vw wide: 36 px at 360 px,
+   128 px at 1280 px. card-wide: from this size (a laptop) there is room for the full size (a 36 px logo and a
+   44 px bell) against the top of the screen. Below it (a phone, a small tablet) the logo and the bell are 32 px
+   so that they fit the narrow space, and sit at the top of the card row. The height condition keeps the bell
+   clear of the top of the smaller side cards, which start 16 px + 7.5 % of the card height down: at a height
+   of 540 px that is 16 + 38 = 54 px, below the bell's bottom edge at 50 px. */
 :root {
   --card-w: 80vw;
+  /* How long a card takes to grow to full size or shrink back (see .card-slot below). */
+  --card-resize-time: 300ms;
 }
 
 @custom-variant card-wide (@media (min-width: 1280px) and (min-height: 540px));
 
-/* Cards grow and shrink as the row moves (decision 0014). A card far from the middle is shown at
-   --card-min-scale (set on the row, in CardRow.tsx); while the row scrolls, useCardFocusAmount writes
-   --card-focus on each slot (0 = a card or more away from the middle, 1 = exactly in the middle) and the
-   slot is scaled between the two. A transform, so nothing reflows. It is set on the slot (not the card):
-   the card keeps its own hover lift, shadow and edge. With reduced motion the scroll-driven value is
-   ignored: the card in focus is full size, the others small, and the sizes switch without animation. */
+/* Card sizes (decision 0014). The card in focus is full size and every other card is shown at
+   --card-min-scale (set on the row, in CardRow.tsx). The size follows data-current, which CardRow moves
+   only once the row has come to rest, and the slot eases between the two sizes in --card-resize-time. It
+   is a transform, so nothing reflows. It never follows the scroll position: scaling every card on each
+   frame of a swipe made the row shake. The transform is set on the slot (not the card): the card keeps its
+   own hover lift, shadow and edge. With reduced motion the sizes switch without the transition. */
 .card-slot {
-  transform: scale(
-    calc(var(--card-min-scale) + (1 - var(--card-min-scale)) * var(--card-focus, 0))
-  );
+  transform: scale(var(--card-min-scale));
+  transition: transform var(--card-resize-time) ease-out;
+}
+
+.card-slot[data-current="true"] {
+  transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .card-slot {
-    transform: scale(var(--card-min-scale));
-  }
-
-  .card-slot[data-current="true"] {
-    transform: none;
+    transition: none;
   }
 }
 

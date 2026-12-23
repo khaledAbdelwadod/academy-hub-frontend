@@ -7,7 +7,6 @@ import type { ChangeEvent, FormEvent, ReactElement } from "react";
 
 import type { Post, PostComment, ReactionType } from "../../api/newsletterApi";
 import {
-  REACTION_TYPES,
   createComment,
   deleteComment,
   deletePost,
@@ -19,15 +18,7 @@ import {
 import { formatPostBody } from "../../utils/postFormatting";
 import { SmallButton } from "../ui/SmallButton";
 import { PostActionsMenu } from "./PostActionsMenu";
-
-const REACTION_EMOJI: Record<ReactionType, string> = {
-  like: "👍",
-  love: "❤️",
-  laugh: "😂",
-  wow: "😮",
-  sad: "😢",
-  angry: "😠",
-};
+import { PostReactionBar } from "./PostReactionBar";
 
 function formatDateTime(value: string): string {
   return new Date(value).toLocaleString();
@@ -214,39 +205,12 @@ export function PostCard({ subdomain, post, currentUserId, isManager, onChanged,
 
       {error && <p className="mt-2 text-sm text-red-400">{error}</p>}
 
-      <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-mint pt-3">
-        <div className="flex flex-wrap gap-2">
-          {REACTION_TYPES.map((type) => (
-            <button
-              key={type}
-              type="button"
-              onClick={() => handleReact(type)}
-              title={type.charAt(0).toUpperCase() + type.slice(1)}
-              className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-sm font-bold transition-colors ${
-                post.my_reaction === type
-                  ? "border-mint bg-mint text-white"
-                  : "border-mint/40 bg-white text-black/60 hover:border-mint hover:bg-mint/15"
-              }`}
-            >
-              <span>{REACTION_EMOJI[type]}</span>
-              {post.reaction_counts[type] > 0 && (
-                <span className="text-xs">{post.reaction_counts[type]}</span>
-              )}
-            </button>
-          ))}
-        </div>
-
-        <button
-          type="button"
-          onClick={toggleComments}
-          className="ml-auto flex items-center gap-1.5 rounded-full border border-mint/40 bg-white px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-black/60 transition-colors hover:border-mint hover:bg-mint/15 hover:text-black"
-        >
-          <svg viewBox="0 0 24 24" fill="currentColor" className="size-3.5">
-            <path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9l-4.4 3.3A1 1 0 0 1 3 19.5V5a1 1 0 0 1 1-1Z" />
-          </svg>
-          {post.comment_count} comment{post.comment_count === 1 ? "" : "s"}
-        </button>
-      </div>
+      <PostReactionBar
+        post={post}
+        isCommentsOpen={showComments}
+        onReact={handleReact}
+        onToggleComments={toggleComments}
+      />
 
       {showComments && (
         <div className="mt-3 flex flex-col gap-2.5 border-t border-mint pt-3">
