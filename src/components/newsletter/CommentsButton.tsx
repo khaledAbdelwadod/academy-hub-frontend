@@ -6,26 +6,25 @@ import { LINE_BUTTON_CLASS, LINE_BUTTON_OFF_CLASS } from "./reactionDisplay";
 
 interface CommentsButtonProps {
   count: number;
-  /** Whether the comments are showing under the post. */
-  isOpen: boolean;
-  onToggle: () => void;
+  /** Called when the button is pressed, with the button itself so the host can give focus back to it later. */
+  onOpen: (button: HTMLButtonElement) => void;
 }
 
 /**
- * The comments toggle. It shows only the icon and the number; the label ("3 comments") is the accessible
- * name and the hover hint. `ms-auto` (a logical margin) pushes it to the end of the line, the left in Arabic.
+ * The comments button. It shows only the icon and the number; the label ("3 comments") is the accessible
+ * name and the hover hint. Pressing it takes the member to the post's comments (in the full-screen viewer).
+ * `ms-auto` (a logical margin) pushes it to the end of the line, the left in Arabic.
  *
- * @param props - The comment count, whether the comments are open, and the toggle action.
+ * @param props - The comment count and what to do when it is pressed.
  * @returns The button.
  */
-export function CommentsButton({ count, isOpen, onToggle }: CommentsButtonProps): ReactElement {
+export function CommentsButton({ count, onOpen }: CommentsButtonProps): ReactElement {
   const label = `${count} comment${count === 1 ? "" : "s"}`;
   return (
     <button
       type="button"
-      onClick={onToggle}
+      onClick={(event) => onOpen(event.currentTarget)}
       aria-label={label}
-      aria-expanded={isOpen}
       title={label}
       className={`${LINE_BUTTON_CLASS} ${LINE_BUTTON_OFF_CLASS} ms-auto gap-1.5 px-2.5 text-xs`}
     >

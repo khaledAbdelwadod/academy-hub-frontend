@@ -23,12 +23,10 @@ import { useReactionLayers } from "./useReactionLayers";
 
 interface PostReactionBarProps {
   post: Post;
-  /** Whether the post's comments are showing. */
-  isCommentsOpen: boolean;
   /** Called with the reaction that was picked; picking the member's own reaction takes it back. */
   onReact: (type: ReactionType) => void;
-  /** Called when the comments button is pressed. */
-  onToggleComments: () => void;
+  /** Called when the comments button is pressed, with the button itself (to give focus back to it later). */
+  onOpenComments: (opener: HTMLButtonElement) => void;
 }
 
 /**
@@ -37,15 +35,10 @@ interface PostReactionBarProps {
  * none), which opens a panel with each count; and the comments button at the end. Everything fits on one
  * line, even on a 360 px phone, so the line never scrolls sideways.
  *
- * @param props - The post, whether its comments are open, and the two handlers.
+ * @param props - The post and the two handlers.
  * @returns The line.
  */
-export function PostReactionBar({
-  post,
-  isCommentsOpen,
-  onReact,
-  onToggleComments,
-}: PostReactionBarProps): ReactElement {
+export function PostReactionBar({ post, onReact, onOpenComments }: PostReactionBarProps): ReactElement {
   const reactButtonRef = useRef<HTMLButtonElement>(null);
   const summaryButtonRef = useRef<HTMLButtonElement>(null);
   const layers = useReactionLayers({ reactButtonRef, summaryButtonRef });
@@ -60,9 +53,9 @@ export function PostReactionBar({
     layers.closeAndRefocus();
   }
 
-  function handleToggleComments(): void {
+  function handleOpenComments(opener: HTMLButtonElement): void {
     layers.close();
-    onToggleComments();
+    onOpenComments(opener);
   }
 
   return (
@@ -110,11 +103,7 @@ export function PostReactionBar({
           />
         )}
 
-        <CommentsButton
-          count={post.comment_count}
-          isOpen={isCommentsOpen}
-          onToggle={handleToggleComments}
-        />
+        <CommentsButton count={post.comment_count} onOpen={handleOpenComments} />
       </div>
     </div>
   );
