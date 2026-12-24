@@ -2,7 +2,7 @@
 
 import type { ReactElement } from "react";
 
-/** "video": directly on the page's background video. "card": inside the white Home card. */
+/** "video": directly on the page's background video. "card": inside the Home card, which has a grass picture. */
 export type FeedSurface = "video" | "card";
 
 type FeedStatus = "loading" | "error" | "empty";
@@ -17,9 +17,11 @@ interface FeedStatusMessageProps {
 const VIDEO_TEXT_CLASS = "text-center text-sm text-white [text-shadow:0_1px_6px_rgba(0,0,0,0.6)]";
 const VIDEO_ERROR_CLASS =
   "text-center text-sm text-red-400 [text-shadow:0_1px_6px_rgba(0,0,0,0.6)]";
-const CARD_TEXT_CLASS = "my-auto py-4 text-center text-[15px] text-black/70";
-/** Dark red: the lighter red used on the video is too faint on white glass. */
-const CARD_ERROR_CLASS = "my-auto py-4 text-center text-[15px] text-red-700";
+/** White text with the text-on-video shadow: the card's grass picture is dark under a tint. */
+const CARD_LOADING_CLASS = "text-center text-[15px] text-white [text-shadow:0_1px_6px_rgba(0,0,0,0.6)]";
+const CARD_EMPTY_CLASS = `my-auto py-4 ${CARD_LOADING_CLASS}`;
+/** White text on a dark red pill: red text on its own cannot be read on the dark grass. */
+const CARD_ERROR_CLASS = "my-auto rounded-xl bg-red-900/80 px-4 py-3 text-center text-[15px] text-white";
 
 /** Two grey blocks standing in for posts while the first page loads. */
 function PostPlaceholders(): ReactElement {
@@ -55,7 +57,7 @@ export function FeedStatusMessage({
       <>
         <p
           role="status"
-          className={onCard ? "text-center text-[15px] text-black/70" : VIDEO_TEXT_CLASS}
+          className={onCard ? CARD_LOADING_CLASS : VIDEO_TEXT_CLASS}
         >
           Loading…
         </p>
@@ -72,5 +74,5 @@ export function FeedStatusMessage({
     );
   }
 
-  return <p className={onCard ? CARD_TEXT_CLASS : VIDEO_TEXT_CLASS}>No posts yet.</p>;
+  return <p className={onCard ? CARD_EMPTY_CLASS : VIDEO_TEXT_CLASS}>No posts yet.</p>;
 }

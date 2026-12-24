@@ -29,6 +29,9 @@
      signed-in app page - not used on the still-dark login/register/forgot pages. */
   --color-mint: #45a173;
   --color-pine: #03572c;
+
+  /* The dark tint laid over the grass picture of the cards (see `.card-grass`). */
+  --color-grass-tint: rgb(0 0 0 / 0.45);
 }
 
 /* Text with no weight class at all (plain paragraphs, inputs, table cells) inherits bold too. */
@@ -118,6 +121,22 @@
   .card-edge::before {
     animation: none;
   }
+}
+
+/* The grass behind every card of the card row (decision 0022). Put `card-grass` on the card. The picture is
+   imported here, once, so Vite gives it a hashed file name (long caching). A dark tint (--color-grass-tint, set
+   in @theme) lies over it so that white text can be read anywhere on the picture, even on its sunlit parts.
+   Measured on the lightest 8 px of the picture (the place with the least contrast): white text has 4.6:1
+   against it at a 45 % tint (the target for normal text is 4.5:1); at 30 % it would be 3.0:1, at 35 % 3.5:1.
+   Raise the tint if a lighter picture is ever used. The dark green under the picture shows while it loads and
+   keeps white text readable. */
+.card-grass {
+  background-color: var(--color-pine);
+  background-image:
+    linear-gradient(var(--color-grass-tint), var(--color-grass-tint)),
+    url("./assets/windowbackground/green_field.jpg");
+  background-size: cover;
+  background-position: center;
 }
 
 /* Layout of the card row (decisions 0014, 0015 and 0020), shared by the row (CardRow.tsx) and the strip that holds

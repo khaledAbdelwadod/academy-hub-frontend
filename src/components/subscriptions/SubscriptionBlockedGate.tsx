@@ -41,7 +41,8 @@ function GateContent({
 /**
  * The notice itself: why the player is blocked, the fee details and a "check again" button.
  *
- * It has no frame of its own, because it sits inside the Home card; the academy's logo shows at the top
+ * It sits inside the Home card, whose grass picture is too dark for its dark text, so it has a white panel
+ * of its own, like the news posts and the "Your subscriptions" block; the academy's logo shows at the top
  * of the card row.
  *
  * @param props - The academy's subdomain and name, and why the player is blocked.
@@ -56,7 +57,7 @@ export function SubscriptionBlockedGate({
   const title = reason === "expired" ? "Your subscription has expired" : "Your free trial has ended";
 
   return (
-    <div>
+    <div className="rounded-2xl border border-mint bg-white/90 px-4 py-5 text-black">
       <h3 className="text-center text-xl font-extrabold leading-tight text-black">{title}</h3>
       <p className="mx-auto mt-3 max-w-[400px] text-center text-[15px] leading-relaxed text-black/75">
         To keep training with {academyName}, complete your subscription payment. Your access comes back as soon as

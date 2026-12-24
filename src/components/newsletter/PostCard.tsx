@@ -12,6 +12,7 @@ import { toErrorMessage } from "../../utils/errorMessage";
 import { logger } from "../../utils/logger";
 import { formatPostDateTime } from "../../utils/postFormatting";
 import { SmallButton } from "../ui/SmallButton";
+import type { FeedSurface } from "./FeedStatusMessage";
 import { PersonAvatar } from "./PersonAvatar";
 import { PostActionsMenu } from "./PostActionsMenu";
 import { PostBodyText } from "./PostBodyText";
@@ -26,19 +27,39 @@ interface PostCardProps {
   currentUserId: number;
   /** Whether the current viewer is the academy's active manager (can moderate anyone's post/comment). */
   isManager: boolean;
+  /** What the post sits on. Defaults to "video". */
+  surface?: FeedSurface;
   onChanged: (updated: Post) => void;
   onDeleted: (postId: number) => void;
 }
+
+/**
+ * The post box's fill and text colour for each surface. On the video it is frosted glass. On the grass of
+ * the Home card it is nearly solid white with explicit dark text: glass would show the grass through it,
+ * and the card's own text is white.
+ */
+const SURFACE_CLASS: Record<FeedSurface, string> = {
+  video: "bg-white/40",
+  card: "bg-white/90 text-black",
+};
 
 /**
  * One post in the feed. The post's own actions (react, edit, delete) are on the card; its comments are in
  * the full-screen viewer, which opens from a picture or from the comments button and works on this same
  * post, so a reaction or a new comment made there shows on the card at once.
  *
- * @param props - The academy, the post, who is looking, and what to call when the post changes or is deleted.
+ * @param props - The academy, the post, who is looking, what it sits on, and what to call when the post changes or is deleted.
  * @returns The card, and the viewer while it is open.
  */
-export function PostCard({ subdomain, post, currentUserId, isManager, onChanged, onDeleted }: PostCardProps): ReactElement {
+export function PostCard({
+  subdomain,
+  post,
+  currentUserId,
+  isManager,
+  surface = "video",
+  onChanged,
+  onDeleted,
+}: PostCardProps): ReactElement {
   const canModeratePost = isManager || post.author_id === currentUserId;
   const [editing, setEditing] = useState(false);
   const [editDraft, setEditDraft] = useState(post.body);
@@ -86,7 +107,9 @@ export function PostCard({ subdomain, post, currentUserId, isManager, onChanged,
   }
 
   return (
-    <div className="rounded-[22px] border border-mint bg-white/40 p-5 shadow-[0_24px_50px_-22px_rgba(0,0,0,0.15)] backdrop-blur-2xl sm:p-6">
+    <div
+      className={`rounded-[22px] border border-mint p-5 shadow-[0_24px_50px_-22px_rgba(0,0,0,0.15)] backdrop-blur-2xl sm:p-6 ${SURFACE_CLASS[surface]}`}
+    >
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <PersonAvatar

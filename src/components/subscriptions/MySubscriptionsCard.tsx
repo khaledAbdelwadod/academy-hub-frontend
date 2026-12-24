@@ -69,7 +69,7 @@ export function MySubscriptionsCard({ subdomain, ref }: MySubscriptionsCardProps
       ref={ref}
       tabIndex={-1}
       aria-labelledby={titleId}
-      className="shrink-0 rounded-2xl border border-mint bg-white/90 px-4 py-4 focus-visible:outline-3 focus-visible:outline-pine"
+      className="shrink-0 rounded-2xl border border-mint bg-white/90 px-4 py-4 text-black focus-visible:outline-3 focus-visible:outline-pine"
     >
       <h3 id={titleId} className="mb-3 text-lg font-extrabold text-black">
         Your subscriptions

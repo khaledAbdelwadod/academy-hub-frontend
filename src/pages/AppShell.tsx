@@ -1,6 +1,7 @@
 /**
- * Layout for signed-in screens: video backdrop, the top bar (on a page: back arrow and bell; on the card
- * row: the academy's logo and the bell, on the video beside the cards), alert strip, and the active screen.
+ * Layout for signed-in screens: the backdrop (black on the card row, the login video elsewhere), the top bar
+ * (on a page: back arrow and bell; on the card row: the academy's logo and the bell, on the black beside the
+ * cards), alert strip, and the active screen.
  */
 
 import { useEffect, useRef } from "react";
@@ -27,7 +28,8 @@ import type { EventsRouteState } from "./EventsRoute";
 import type { HomeRouteState, ShellContext } from "./shellContext";
 
 /**
- * The signed-in layout: backdrop, top bar, warning strip, and the routed screen in `<main>`.
+ * The signed-in layout: backdrop (black on the card row, the video on pages), top bar, warning strip, and the
+ * routed screen in `<main>`.
  * The top bar follows the screen: a page gets the back arrow, the card row gets the academy's logo, which
  * sits beside the cards with the bell. On www the card row has no top bar, because there is nothing to put in it.
  *
@@ -98,22 +100,34 @@ export function AppShell(): ReactElement {
   const alerts = subscriptions.status === "ready" ? subscriptions.data.subscriptions.filter((item) => item.is_alert) : [];
   const shellContext: ShellContext = { membership, lastPagePath, onOpenAccountWindow: accountWindow.open };
 
-  // Every signed-in screen keeps the login video behind it - the academy's own video on its
-  // subdomain, the generic pool on www - with the white cards floating on top.
+  // The card row has a plain black background and loads no video (decision 0023). Every other signed-in
+  // screen keeps the login video behind it - the academy's own video on its subdomain, the generic pool on
+  // www - because the translucent white panels of the pages (and of the non-member screen, which is also
+  // at the card row's address) are made for a video behind them and would turn grey on black.
+  const isNonMemberScreen = membership.status === "ready" && !isMember;
+  const hasVideoBackdrop = isOnPage || isNonMemberScreen;
   const academyVideo = membership.status === "ready" ? membership.membership.academy_login_background_video : null;
 
   return (
     <div className="relative flex h-dvh flex-col overflow-hidden">
-      <VideoBackdrop sources={academyVideo ? [academyVideo] : undefined} />
+      {hasVideoBackdrop ? (
+        <VideoBackdrop sources={academyVideo ? [academyVideo] : undefined} />
+      ) : (
+        <div aria-hidden="true" className="fixed inset-0 -z-10 bg-black" />
+      )}
 
       {/* While an account window is open, everything behind it is inert: no focus, no clicks. */}
       <div inert={accountWindow.name !== null} className="flex min-h-0 flex-1 flex-col">
         {showTopBar && isOnPage && <AppTopBar onBack={goBackToCards}>{bell}</AppTopBar>}
         {showTopBar && alerts.length > 0 && (
-          <SubscriptionAlertBanner alerts={alerts} onView={handleViewSubscriptions} />
+          <SubscriptionAlertBanner
+            alerts={alerts}
+            onView={handleViewSubscriptions}
+            isOnBlack={!hasVideoBackdrop}
+          />
         )}
 
-        {/* The screen area. The card row's strip (logo and bell) lies over the video beside the cards, at
+        {/* The screen area. The card row's strip (logo and bell) lies over the black beside the cards, at
             the top of this box (below the warning strip), so it moves with the cards; from `card-wide` it
             is placed against the whole screen instead, so the box is then not positioned. */}
         <div className="relative flex min-h-0 flex-1 flex-col card-wide:static">

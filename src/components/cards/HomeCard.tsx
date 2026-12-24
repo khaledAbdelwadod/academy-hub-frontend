@@ -10,7 +10,7 @@ interface HomeCardProps {
 }
 
 /**
- * The Home card. It has no header of its own: the academy's logo sits on the video beside the card (see
+ * The Home card. It has no header of its own: the academy's logo sits on the black beside the card (see
  * `CardRowTopBar`), and the body begins with its heading.
  *
  * @param props - The body.

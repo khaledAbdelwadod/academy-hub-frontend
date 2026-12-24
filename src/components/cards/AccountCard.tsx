@@ -6,9 +6,9 @@ import type { ReactElement } from "react";
 import type { AuthUser } from "../../api/authApi";
 import { useLogout } from "../../hooks/useLogout";
 import type { AccountWindowName } from "../profile/AccountWindows";
-import { CARD_FOCUS_RING_CLASS, CARD_SURFACE_CLASS } from "./cardStyles";
+import { CARD_FOCUS_RING_CLASS, CARD_SURFACE_CLASS, CARD_TEXT_CLASS } from "./cardStyles";
 
-const ACTION_ROW_CLASS = `flex min-h-[52px] w-full items-center border-b border-mint/35 px-1.5 text-start text-base text-black/85 transition-colors hover:bg-mint/15 ${CARD_FOCUS_RING_CLASS}`;
+const ACTION_ROW_CLASS = `flex min-h-[52px] w-full items-center border-b border-white/40 px-1.5 text-start text-base transition-colors hover:bg-white/15 ${CARD_TEXT_CLASS} ${CARD_FOCUS_RING_CLASS}`;
 
 interface AccountCardProps {
   user: AuthUser;
@@ -65,18 +65,18 @@ export function AccountCard({ user, roles, onOpenWindow }: AccountCardProps): Re
         <Avatar user={user} />
         <h2
           id={nameId}
-          className="mb-2 mt-3.5 text-[1.375rem] leading-tight [overflow-wrap:anywhere]"
+          className={`mb-2 mt-3.5 text-[1.375rem] leading-tight [overflow-wrap:anywhere] ${CARD_TEXT_CLASS}`}
         >
           <span className="sr-only">Account: </span>
           {user.first_name} {user.last_name}
         </h2>
         {roles.length > 0 && (
-          <span className="self-start rounded-full bg-mint/15 px-2.5 py-0.5 text-xs uppercase tracking-wide text-pine">
+          <span className="self-start rounded-full border border-white/70 bg-black/25 px-2.5 py-0.5 text-xs uppercase tracking-wide text-white">
             {roles.map(capitalize).join(" · ")}
           </span>
         )}
 
-        <ul className="mt-auto border-t border-mint/35 [&>li:last-child>button]:border-b-0">
+        <ul className="mt-auto border-t border-white/40 [&>li:last-child>button]:border-b-0">
           {WINDOW_ACTIONS.map((action, index) => (
             <li key={action.window}>
               <button

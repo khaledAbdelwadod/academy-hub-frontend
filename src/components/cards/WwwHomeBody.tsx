@@ -4,9 +4,10 @@ import type { ReactElement } from "react";
 
 import { useMyAcademies } from "../../hooks/useMyAcademies";
 import { AcademyTile } from "./AcademyTile";
+import { CARD_TEXT_CLASS } from "./cardStyles";
 import { HomeScrollRegion } from "./HomeScrollRegion";
 
-/** A message that sits in the middle of the scrolling region. */
+/** A message that sits in the middle of the scrolling region, directly on the card. */
 function CenteredMessage({
   role,
   children,
@@ -15,7 +16,7 @@ function CenteredMessage({
   children: string;
 }): ReactElement {
   return (
-    <p role={role} className="my-auto py-4 text-center text-[15px] text-black/70">
+    <p role={role} className={`my-auto py-4 text-center text-[15px] ${CARD_TEXT_CLASS}`}>
       {children}
     </p>
   );
@@ -32,7 +33,7 @@ export function WwwHomeBody(): ReactElement {
 
   return (
     <HomeScrollRegion label="Your academies">
-      <h2 className="shrink-0 text-base">Your academies</h2>
+      <h2 className={`shrink-0 text-base ${CARD_TEXT_CLASS}`}>Your academies</h2>
       {state.status === "loading" && <CenteredMessage role="status">Loading…</CenteredMessage>}
       {state.status === "error" && (
         <CenteredMessage role="alert">Could not load your academies.</CenteredMessage>

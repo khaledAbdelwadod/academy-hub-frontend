@@ -1,4 +1,4 @@
-/** The card row's top strip: the academy's logo at the start, the bell at the end, on the video beside the cards. */
+/** The card row's top strip: the academy's logo at the start, the bell at the end, on the black beside the cards. */
 
 import type { ReactElement, ReactNode } from "react";
 
@@ -12,7 +12,7 @@ interface TopBarAcademy {
  * The strip's layout (decision 0020; the `card-wide` size is defined in `index.css`). The strip is always
  * laid over the card row, never in the page flow, and it ignores the pointer (the logo is not a control, and
  * the bell turns the pointer back on), so the top edge of the card in focus stays clickable. The logo (top
- * start) and the bell (top end) sit in the free space on the video beside the card in focus, never over it:
+ * start) and the bell (top end) sit in the free space on the black beside the card in focus, never over it:
  * the card is `--card-w` wide and centred, so each side has (100vw - --card-w) / 2 free (10vw: 36 px at 360 px).
  *
  * - Below `card-wide` (a phone, a tablet): the logo and the bell's round button are 32 px (the bell reads
@@ -26,7 +26,7 @@ interface TopBarAcademy {
  */
 const BAR_CLASS =
   "pointer-events-none absolute inset-x-0 top-1 z-20 flex h-8 items-center justify-between " +
-  "px-[min(0.75rem,calc((100vw_-_var(--card-w))_/_4_-_1rem))] [--round-button-size:2rem] " +
+  "px-[min(0.75rem,calc((100vw_-_var(--card-w))_/_4_-_1rem))] [--round-button-size:2rem] [--round-button-ring:var(--color-white)] " +
   "card-wide:top-0 card-wide:h-14 card-wide:[--round-button-size:2.75rem]";
 
 /** The logo's size: 32 px like the bell below `card-wide`, 36 px from it. */

@@ -20,7 +20,7 @@ interface PostFeedProps {
   isManager: boolean;
   /** Whether the current viewer may create new posts (manager or admin). */
   canPost: boolean;
-  /** What the feed sits on, which decides how its loading/error/empty messages are coloured. Defaults to "video". */
+  /** What the feed sits on, which decides how its loading/error/empty messages and its posts are coloured. Defaults to "video". */
   surface?: FeedSurface;
   /** Called after Previous/Next has loaded another page, so the host can scroll back to the top. */
   onPageChange?: () => void;
@@ -243,6 +243,7 @@ export function PostFeed({
             post={post}
             currentUserId={currentUserId}
             isManager={isManager}
+            surface={surface}
             onChanged={handlePostChanged}
             onDeleted={handlePostDeleted}
           />

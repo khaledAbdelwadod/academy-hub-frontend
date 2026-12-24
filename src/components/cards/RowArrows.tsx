@@ -12,7 +12,8 @@ interface RowArrowsProps {
   onNext: () => void;
 }
 
-const ARROW_CLASS = `${ROUND_ICON_BUTTON_CLASS} absolute top-1/2 z-10 -translate-y-1/2 shadow-[0_6px_16px_-6px_rgba(0,0,0,0.45)] aria-disabled:cursor-default aria-disabled:opacity-35 aria-disabled:hover:bg-white/85`;
+/** The arrows sit over the card row's black background, so their keyboard focus ring is white. */
+const ARROW_CLASS =`${ROUND_ICON_BUTTON_CLASS} [--round-button-ring:var(--color-white)] absolute top-1/2 z-10 -translate-y-1/2 shadow-[0_6px_16px_-6px_rgba(0,0,0,0.45)] aria-disabled:cursor-default aria-disabled:opacity-35 aria-disabled:hover:bg-white/85`;
 
 /**
  * The previous/next buttons.
