@@ -84,7 +84,7 @@ export function SignInForm({ onForgotPassword }: SignInFormProps): ReactElement 
         <button
           type="button"
           onClick={onForgotPassword}
-          className={`text-white underline decoration-transparent underline-offset-2 transition-colors hover:decoration-current ${VIDEO_TEXT_SHADOW_CLASS}`}
+          className={`font-medium text-white underline decoration-transparent underline-offset-2 transition-colors hover:decoration-current ${VIDEO_TEXT_SHADOW_CLASS}`}
         >
           {t("signIn.forgotPassword")}
         </button>

@@ -15,7 +15,7 @@ function revealOnMount(element: HTMLElement | null): void {
 }
 
 const DELETE_BUTTON_CLASS =
-  "-my-2 px-1 py-2 text-red-500 transition-colors hover:text-red-600 " +
+  "-my-2 px-1 py-2 font-semibold text-red-500 transition-colors hover:text-red-600 " +
   "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-pine";
 
 interface CommentItemProps {
@@ -39,7 +39,7 @@ function CommentItem({ comment, canDelete, isNew, onDelete }: CommentItemProps):
       />
       <div className="min-w-0 flex-1">
         <div className="rounded-2xl bg-mint/10 px-3 py-2 text-sm">
-          <p className="text-black">{authorName}</p>
+          <p className="font-semibold text-black">{authorName}</p>
           <p className="whitespace-pre-wrap text-black/80 [overflow-wrap:anywhere]">
             {comment.body}
           </p>
@@ -111,7 +111,7 @@ export function PostViewerComments({
       aria-labelledby={headingId}
       className={`mt-4 border-t border-mint pt-3 ${fillsPhoneScreen ? FILLS_PHONE_SCREEN_CLASS : ""}`}
     >
-      <h2 id={headingId} className="mb-3 text-sm text-black">
+      <h2 id={headingId} className="mb-3 text-sm font-semibold text-black">
         Comments
       </h2>
 

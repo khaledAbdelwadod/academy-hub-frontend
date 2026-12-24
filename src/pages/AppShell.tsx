@@ -1,7 +1,7 @@
 /**
- * Layout for signed-in screens: the backdrop (black on the card row, the login video elsewhere), the top bar
- * (on a page: back arrow and bell; on the card row: the academy's logo and the bell, on the black beside the
- * cards), alert strip, and the active screen.
+ * Layout for signed-in screens: the backdrop (the grass picture on the card row, the login video elsewhere), the
+ * top bar (on a page: back arrow and bell; on the card row: the academy's logo and the bell, on the grass beside
+ * the cards), alert strip, and the active screen.
  */
 
 import { useEffect, useRef } from "react";
@@ -10,7 +10,7 @@ import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 
 import type { AppNotification } from "../api/notificationApi";
 import { VideoBackdrop } from "../components/auth/VideoBackdrop";
-import { HOME_PATH } from "../components/cards";
+import { CardRowBackdrop, HOME_PATH } from "../components/cards";
 import { AppTopBar } from "../components/nav/AppTopBar";
 import { CardRowTopBar } from "../components/nav/CardRowTopBar";
 import { NotificationBell } from "../components/nav/NotificationBell";
@@ -28,7 +28,7 @@ import type { EventsRouteState } from "./EventsRoute";
 import type { HomeRouteState, ShellContext } from "./shellContext";
 
 /**
- * The signed-in layout: backdrop (black on the card row, the video on pages), top bar, warning strip, and the
+ * The signed-in layout: backdrop (the grass on the card row, the video on pages), top bar, warning strip, and the
  * routed screen in `<main>`.
  * The top bar follows the screen: a page gets the back arrow, the card row gets the academy's logo, which
  * sits beside the cards with the bell. On www the card row has no top bar, because there is nothing to put in it.
@@ -88,7 +88,11 @@ export function AppShell(): ReactElement {
 
   const bell =
     showBell && subdomain ? (
-      <NotificationBell subdomain={subdomain} onOpenNotification={handleOpenNotification} />
+      <NotificationBell
+        subdomain={subdomain}
+        onOpenNotification={handleOpenNotification}
+        tone={isOnPage ? "light" : "dark"}
+      />
     ) : null;
   // The card row shows the academy's logo at its top start. Only an academy member has one (not www, not a
   // non-member), and only the card row shows it.
@@ -100,10 +104,10 @@ export function AppShell(): ReactElement {
   const alerts = subscriptions.status === "ready" ? subscriptions.data.subscriptions.filter((item) => item.is_alert) : [];
   const shellContext: ShellContext = { membership, lastPagePath, onOpenAccountWindow: accountWindow.open };
 
-  // The card row has a plain black background and loads no video (decision 0023). Every other signed-in
-  // screen keeps the login video behind it - the academy's own video on its subdomain, the generic pool on
-  // www - because the translucent white panels of the pages (and of the non-member screen, which is also
-  // at the card row's address) are made for a video behind them and would turn grey on black.
+  // The card row has the grass picture as its background and loads no video (decisions 0023 and 0024). Every
+  // other signed-in screen keeps the login video behind it - the academy's own video on its subdomain, the
+  // generic pool on www - because the translucent white panels of the pages (and of the non-member screen,
+  // which is also at the card row's address) are made for a video behind them.
   const isNonMemberScreen = membership.status === "ready" && !isMember;
   const hasVideoBackdrop = isOnPage || isNonMemberScreen;
   const academyVideo = membership.status === "ready" ? membership.membership.academy_login_background_video : null;
@@ -113,7 +117,7 @@ export function AppShell(): ReactElement {
       {hasVideoBackdrop ? (
         <VideoBackdrop sources={academyVideo ? [academyVideo] : undefined} />
       ) : (
-        <div aria-hidden="true" className="fixed inset-0 -z-10 bg-black" />
+        <CardRowBackdrop />
       )}
 
       {/* While an account window is open, everything behind it is inert: no focus, no clicks. */}
@@ -123,11 +127,11 @@ export function AppShell(): ReactElement {
           <SubscriptionAlertBanner
             alerts={alerts}
             onView={handleViewSubscriptions}
-            isOnBlack={!hasVideoBackdrop}
+            isOnCardRow={!hasVideoBackdrop}
           />
         )}
 
-        {/* The screen area. The card row's strip (logo and bell) lies over the black beside the cards, at
+        {/* The screen area. The card row's strip (logo and bell) lies over the grass beside the cards, at
             the top of this box (below the warning strip), so it moves with the cards; from `card-wide` it
             is placed against the whole screen instead, so the box is then not positioned. */}
         <div className="relative flex min-h-0 flex-1 flex-col card-wide:static">

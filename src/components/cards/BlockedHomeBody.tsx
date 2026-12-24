@@ -25,7 +25,7 @@ export function BlockedHomeBody({
 }: BlockedHomeBodyProps): ReactElement {
   return (
     <HomeScrollRegion label="Subscription payment">
-      <div className="my-auto px-1.5">
+      <div className="my-auto">
         <SubscriptionBlockedGate subdomain={subdomain} academyName={academyName} reason={reason} />
       </div>
     </HomeScrollRegion>

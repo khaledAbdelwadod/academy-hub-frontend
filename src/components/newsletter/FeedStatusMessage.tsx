@@ -2,8 +2,8 @@
 
 import type { ReactElement } from "react";
 
-/** "video": directly on the page's background video. "card": inside the Home card, which has a grass picture. */
-export type FeedSurface = "video" | "card";
+import { DARK_ERROR_CLASS, DARK_MUTED_TEXT_CLASS } from "../ui/darkGlass";
+import type { FeedSurface } from "./feedSurface";
 
 type FeedStatus = "loading" | "error" | "empty";
 
@@ -17,23 +17,23 @@ interface FeedStatusMessageProps {
 const VIDEO_TEXT_CLASS = "text-center text-sm text-white [text-shadow:0_1px_6px_rgba(0,0,0,0.6)]";
 const VIDEO_ERROR_CLASS =
   "text-center text-sm text-red-400 [text-shadow:0_1px_6px_rgba(0,0,0,0.6)]";
-/** White text with the text-on-video shadow: the card's grass picture is dark under a tint. */
-const CARD_LOADING_CLASS = "text-center text-[15px] text-white [text-shadow:0_1px_6px_rgba(0,0,0,0.6)]";
+/** Grey text on the dark card. */
+const CARD_LOADING_CLASS = `text-center text-[15px] ${DARK_MUTED_TEXT_CLASS}`;
 const CARD_EMPTY_CLASS = `my-auto py-4 ${CARD_LOADING_CLASS}`;
-/** White text on a dark red pill: red text on its own cannot be read on the dark grass. */
-const CARD_ERROR_CLASS = "my-auto rounded-xl bg-red-900/80 px-4 py-3 text-center text-[15px] text-white";
+/** A coral-tinted panel with white text: coral or red text on its own is too dim on dark. */
+const CARD_ERROR_CLASS = `my-auto text-[15px] ${DARK_ERROR_CLASS}`;
 
-/** Two grey blocks standing in for posts while the first page loads. */
+/** Two dark grey blocks standing in for posts while the first page loads. */
 function PostPlaceholders(): ReactElement {
   return (
     <>
       <div
         aria-hidden="true"
-        className="h-28 shrink-0 rounded-2xl bg-white/80 motion-safe:animate-pulse"
+        className="h-28 shrink-0 rounded-2xl bg-white/10 motion-safe:animate-pulse"
       />
       <div
         aria-hidden="true"
-        className="h-28 shrink-0 rounded-2xl bg-white/80 motion-safe:animate-pulse"
+        className="h-28 shrink-0 rounded-2xl bg-white/10 motion-safe:animate-pulse"
       />
     </>
   );

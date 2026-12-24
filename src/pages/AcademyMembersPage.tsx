@@ -171,7 +171,7 @@ export function AcademyMembersPage(): ReactElement {
                 <th className="px-3 py-3" />
               </tr>
               <tr className="sticky top-[37px] z-10 divide-x divide-gray-300 border-b border-mint bg-white/40">
-                <th className="px-3 pb-3 align-middle">
+                <th className="px-3 pb-3 align-middle font-normal">
                   <input
                     type="text"
                     size={1}
@@ -181,7 +181,7 @@ export function AcademyMembersPage(): ReactElement {
                     className="w-full rounded-md border border-mint bg-white px-2 py-1 text-xs font-normal normal-case tracking-normal text-black placeholder:text-gray-400 focus:border-pine focus:outline-none"
                   />
                 </th>
-                <th className="px-3 pb-3 align-middle">
+                <th className="px-3 pb-3 align-middle font-normal">
                   <input
                     type="text"
                     size={1}
@@ -191,7 +191,7 @@ export function AcademyMembersPage(): ReactElement {
                     className="w-full rounded-md border border-mint bg-white px-2 py-1 text-xs font-normal normal-case tracking-normal text-black placeholder:text-gray-400 focus:border-pine focus:outline-none"
                   />
                 </th>
-                <th className="px-3 pb-3 align-middle">
+                <th className="px-3 pb-3 align-middle font-normal">
                   <input
                     type="text"
                     size={1}
@@ -201,7 +201,7 @@ export function AcademyMembersPage(): ReactElement {
                     className="w-full rounded-md border border-mint bg-white px-2 py-1 text-xs font-normal normal-case tracking-normal text-black placeholder:text-gray-400 focus:border-pine focus:outline-none"
                   />
                 </th>
-                <th className="px-3 pb-3 align-middle">
+                <th className="px-3 pb-3 align-middle font-normal">
                   <input
                     type="date"
                     value={filters.date_of_birth}
@@ -211,7 +211,7 @@ export function AcademyMembersPage(): ReactElement {
                     className="w-full rounded-md border border-mint bg-white px-2 py-1 text-xs font-normal normal-case tracking-normal text-black focus:border-pine focus:outline-none"
                   />
                 </th>
-                <th className="px-3 pb-3 align-middle">
+                <th className="px-3 pb-3 align-middle font-normal">
                   <select
                     value={filters.gender}
                     onChange={(event: ChangeEvent<HTMLSelectElement>) => handleFilterChange("gender", event.target.value)}
@@ -225,7 +225,7 @@ export function AcademyMembersPage(): ReactElement {
                     ))}
                   </select>
                 </th>
-                <th className="px-3 pb-3 align-middle">
+                <th className="px-3 pb-3 align-middle font-normal">
                   <select
                     value={filters.role}
                     onChange={(event: ChangeEvent<HTMLSelectElement>) => handleFilterChange("role", event.target.value)}
@@ -239,7 +239,7 @@ export function AcademyMembersPage(): ReactElement {
                     ))}
                   </select>
                 </th>
-                <th className="px-3 pb-3 align-middle">
+                <th className="px-3 pb-3 align-middle font-normal">
                   <select
                     value={filters.status}
                     onChange={(event: ChangeEvent<HTMLSelectElement>) => handleFilterChange("status", event.target.value)}
@@ -252,8 +252,8 @@ export function AcademyMembersPage(): ReactElement {
                     <option value="requested">Requested</option>
                   </select>
                 </th>
-                <th className="px-3 pb-3 align-middle" />
-                <th className="px-3 pb-3 align-middle" />
+                <th className="px-3 pb-3 align-middle font-normal" />
+                <th className="px-3 pb-3 align-middle font-normal" />
               </tr>
             </thead>
             <tbody>

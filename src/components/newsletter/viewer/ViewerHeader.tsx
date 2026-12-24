@@ -53,7 +53,7 @@ export function ViewerHeader({ post, onClose, className }: ViewerHeaderProps): R
           lastName={post.author_last_name}
         />
         <div className="min-w-0">
-          <p className="truncate text-sm text-black">
+          <p className="truncate text-sm font-semibold text-black">
             {post.author_first_name} {post.author_last_name}
           </p>
           <p className="text-xs text-black/40">

@@ -6,9 +6,10 @@ import type { ReactElement } from "react";
 import type { AuthUser } from "../../api/authApi";
 import { useLogout } from "../../hooks/useLogout";
 import type { AccountWindowName } from "../profile/AccountWindows";
-import { CARD_FOCUS_RING_CLASS, CARD_SURFACE_CLASS, CARD_TEXT_CLASS } from "./cardStyles";
+import { DARK_MUTED_TEXT_CLASS } from "../ui/darkGlass";
+import { CARD_FOCUS_RING_CLASS, CARD_PADDING_CLASS, CARD_SURFACE_CLASS } from "./cardStyles";
 
-const ACTION_ROW_CLASS = `flex min-h-[52px] w-full items-center border-b border-white/40 px-1.5 text-start text-base transition-colors hover:bg-white/15 ${CARD_TEXT_CLASS} ${CARD_FOCUS_RING_CLASS}`;
+const ACTION_ROW_CLASS = `flex min-h-[52px] w-full items-center border-b border-white/10 px-2 text-start text-base font-medium transition-colors hover:bg-white/10 ${CARD_FOCUS_RING_CLASS}`;
 
 interface AccountCardProps {
   user: AuthUser;
@@ -40,7 +41,7 @@ function Avatar({ user }: { user: AuthUser }): ReactElement {
   return (
     <span
       aria-hidden="true"
-      className="flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-sand to-coral text-3xl text-white"
+      className="flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-sand to-coral text-3xl font-semibold text-white"
     >
       {user.avatar ? <img src={user.avatar} alt="" className="size-full object-cover" /> : initials}
     </span>
@@ -61,22 +62,23 @@ export function AccountCard({ user, roles, onOpenWindow }: AccountCardProps): Re
 
   return (
     <section aria-labelledby={nameId} className={CARD_SURFACE_CLASS}>
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden px-[18px] pb-2 pt-[22px]">
-        <Avatar user={user} />
-        <h2
-          id={nameId}
-          className={`mb-2 mt-3.5 text-[1.375rem] leading-tight [overflow-wrap:anywhere] ${CARD_TEXT_CLASS}`}
-        >
-          <span className="sr-only">Account: </span>
-          {user.first_name} {user.last_name}
-        </h2>
-        {roles.length > 0 && (
-          <span className="self-start rounded-full border border-white/70 bg-black/25 px-2.5 py-0.5 text-xs uppercase tracking-wide text-white">
-            {roles.map(capitalize).join(" · ")}
-          </span>
-        )}
+      <div className={`flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden ${CARD_PADDING_CLASS}`}>
+        <div className="flex flex-col items-start pb-6">
+          <Avatar user={user} />
+          <h2 id={nameId} className="mb-2 mt-4 text-[1.375rem] font-semibold leading-tight [overflow-wrap:anywhere]">
+            <span className="sr-only">Account: </span>
+            {user.first_name} {user.last_name}
+          </h2>
+          {roles.length > 0 && (
+            <span
+              className={`rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium uppercase tracking-wide ${DARK_MUTED_TEXT_CLASS}`}
+            >
+              {roles.map(capitalize).join(" · ")}
+            </span>
+          )}
+        </div>
 
-        <ul className="mt-auto border-t border-white/40 [&>li:last-child>button]:border-b-0">
+        <ul className="mt-auto border-t border-white/10 [&>li:last-child>button]:border-b-0">
           {WINDOW_ACTIONS.map((action, index) => (
             <li key={action.window}>
               <button

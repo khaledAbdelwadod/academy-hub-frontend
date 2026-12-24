@@ -11,8 +11,10 @@ import { deletePost, updatePost } from "../../api/newsletterApi";
 import { toErrorMessage } from "../../utils/errorMessage";
 import { logger } from "../../utils/logger";
 import { formatPostDateTime } from "../../utils/postFormatting";
+import { DARK_MUTED_TEXT_CLASS, DARK_PANEL_CLASS } from "../ui/darkGlass";
 import { SmallButton } from "../ui/SmallButton";
-import type { FeedSurface } from "./FeedStatusMessage";
+import type { FeedSurface } from "./feedSurface";
+import { SURFACE_BUTTON_VARIANT } from "./feedSurface";
 import { PersonAvatar } from "./PersonAvatar";
 import { PostActionsMenu } from "./PostActionsMenu";
 import { PostBodyText } from "./PostBodyText";
@@ -33,14 +35,39 @@ interface PostCardProps {
   onDeleted: (postId: number) => void;
 }
 
+/** The box and the colours of a post's parts for one surface. */
+interface PostTone {
+  box: string;
+  name: string;
+  date: string;
+  body: string;
+  error: string;
+  /** The edit box's border, fill, text and focus. */
+  field: string;
+}
+
 /**
- * The post box's fill and text colour for each surface. On the video it is frosted glass. On the grass of
- * the Home card it is nearly solid white with explicit dark text: glass would show the grass through it,
- * and the card's own text is white.
+ * What a post looks like on each surface. On the page's video it is frosted glass with dark text. On the Home
+ * card it is a dark grey panel one step lighter than the card (`DARK_PANEL_CLASS`) with white text and grey
+ * secondary text; it is not blurred, because it sits inside a blurred card.
  */
-const SURFACE_CLASS: Record<FeedSurface, string> = {
-  video: "bg-white/40",
-  card: "bg-white/90 text-black",
+const POST_TONE: Record<FeedSurface, PostTone> = {
+  video: {
+    box: "rounded-[22px] border border-mint bg-white/40 p-5 shadow-[0_24px_50px_-22px_rgba(0,0,0,0.15)] backdrop-blur-2xl sm:p-6",
+    name: "text-black",
+    date: "text-black/40",
+    body: "text-black/80",
+    error: "text-red-400",
+    field: "border-mint bg-white text-black focus:border-pine",
+  },
+  card: {
+    box: DARK_PANEL_CLASS,
+    name: "text-white",
+    date: DARK_MUTED_TEXT_CLASS,
+    body: "text-white",
+    error: "text-red-300",
+    field: "border-white/20 bg-black/30 text-white focus:border-white",
+  },
 };
 
 /**
@@ -60,6 +87,7 @@ export function PostCard({
   onChanged,
   onDeleted,
 }: PostCardProps): ReactElement {
+  const tone = POST_TONE[surface];
   const canModeratePost = isManager || post.author_id === currentUserId;
   const [editing, setEditing] = useState(false);
   const [editDraft, setEditDraft] = useState(post.body);
@@ -107,9 +135,7 @@ export function PostCard({
   }
 
   return (
-    <div
-      className={`rounded-[22px] border border-mint p-5 shadow-[0_24px_50px_-22px_rgba(0,0,0,0.15)] backdrop-blur-2xl sm:p-6 ${SURFACE_CLASS[surface]}`}
-    >
+    <div className={tone.box}>
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <PersonAvatar
@@ -118,15 +144,16 @@ export function PostCard({
             lastName={post.author_last_name}
           />
           <div>
-            <p className="text-sm font-semibold text-black">
+            <p className={`text-sm font-semibold ${tone.name}`}>
               {post.author_first_name} {post.author_last_name}
             </p>
-            <p className="text-xs text-black/40">{formatPostDateTime(post.created_at)}</p>
+            <p className={`text-xs ${tone.date}`}>{formatPostDateTime(post.created_at)}</p>
           </div>
         </div>
 
         {canModeratePost && !editing && (
           <PostActionsMenu
+            surface={surface}
             onEdit={() => {
               setEditDraft(post.body);
               setEditing(true);
@@ -142,24 +169,30 @@ export function PostCard({
             value={editDraft}
             onChange={(event: ChangeEvent<HTMLTextAreaElement>) => setEditDraft(event.target.value)}
             rows={3}
-            className="w-full rounded-lg border border-mint bg-white px-3 py-2 text-sm text-black focus:border-pine focus:outline-none"
+            className={`w-full rounded-lg border px-3 py-2 text-sm focus:outline-none ${tone.field}`}
           />
           <div className="flex gap-2">
             <SmallButton type="submit" variant="primary" disabled={busy || !editDraft.trim()}>
               Save
             </SmallButton>
-            <SmallButton type="button" disabled={busy} onClick={() => setEditing(false)}>
+            <SmallButton
+              type="button"
+              variant={SURFACE_BUTTON_VARIANT[surface]}
+              disabled={busy}
+              onClick={() => setEditing(false)}
+            >
               Cancel
             </SmallButton>
           </div>
         </form>
       ) : (
-        <PostBodyText body={post.body} className="mt-3 text-sm leading-relaxed text-black/80" />
+        <PostBodyText body={post.body} className={`mt-3 text-sm leading-relaxed ${tone.body}`} />
       )}
 
       {images.length > 0 && (
         <PostImageGallery
           images={images}
+          surface={surface}
           onOpen={(image, opener) => viewer.open({ mediaId: image.id, showComments: false }, opener)}
         />
       )}
@@ -168,10 +201,11 @@ export function PostCard({
         <video key={item.id} src={item.file} controls className="mt-3 w-full rounded-lg" />
       ))}
 
-      {error && <p className="mt-2 text-sm text-red-400">{error}</p>}
+      {error && <p className={`mt-2 text-sm ${tone.error}`}>{error}</p>}
 
       <PostReactionBar
         post={post}
+        surface={surface}
         onReact={handleReact}
         onOpenComments={(opener) => viewer.open({ mediaId: null, showComments: true }, opener)}
       />

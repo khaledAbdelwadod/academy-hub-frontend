@@ -1,4 +1,8 @@
-/** What a player does about the platform fee: pick monthly/yearly (before paying), and how to pay. */
+/**
+ * What a player does about the platform fee: pick monthly/yearly (before paying), and how to pay. It only appears
+ * on the Home card (the subscriptions block and the payment notice), so it is written for dark glass: white text,
+ * grey secondary text.
+ */
 
 import { useState } from "react";
 import type { ReactElement } from "react";
@@ -7,6 +11,7 @@ import type { PlatformCycle, PlatformFeeSummary, Subscription } from "../../api/
 import { choosePlatformCycle } from "../../api/subscriptionApi";
 import { logger } from "../../utils/logger";
 import { formatMoney } from "../../utils/subscriptionFormat";
+import { DARK_MUTED_TEXT_CLASS } from "../ui/darkGlass";
 import { PlatformCyclePicker } from "./PlatformCyclePicker";
 
 interface PlatformFeeDetailsProps {
@@ -21,9 +26,9 @@ interface PlatformFeeDetailsProps {
 
 function PayInstructions({ text }: { text: string }): ReactElement {
   return (
-    <div className="rounded-xl border border-mint bg-white px-4 py-3">
-      <p className="text-xs font-bold uppercase tracking-wider text-black/50">How to pay</p>
-      <p className="mt-1 whitespace-pre-line text-sm text-black">{text}</p>
+    <div className="rounded-xl border border-white/10 bg-black/20 px-4 py-3">
+      <p className={`text-xs font-semibold uppercase tracking-wider ${DARK_MUTED_TEXT_CLASS}`}>How to pay</p>
+      <p className="mt-1 whitespace-pre-line text-sm">{text}</p>
     </div>
   );
 }
@@ -57,26 +62,29 @@ export function PlatformFeeDetails({
     <div className="flex flex-col gap-3">
       {canChoose ? (
         <div className="flex flex-col gap-2">
-          <p className="text-xs font-bold uppercase tracking-wider text-black/50">
+          <p className={`text-xs font-semibold uppercase tracking-wider ${DARK_MUTED_TEXT_CLASS}`}>
             {subscription.cycle ? "Your plan" : "Choose how you'd like to pay"}
           </p>
           <PlatformCyclePicker fee={fee} current={subscription.cycle} disabled={busy} onChoose={handleChoose} />
         </div>
       ) : (
         subscription.cycle && (
-          <p className="text-sm text-black">
+          <p className="text-sm">
             Amount due: <span className="font-bold">{formatMoney(subscription.price, subscription.currency)}</span>{" "}
             {subscription.cycle === "monthly" ? "per month" : "per year"}
           </p>
         )
       )}
 
-      {error && <p className="text-sm text-red-500">{error}</p>}
+      {error && <p className="text-sm text-red-300">{error}</p>}
       {fee.instructions && <PayInstructions text={fee.instructions} />}
       {contactPhone && (
-        <p className="text-sm text-black/70">
+        <p className={`text-sm ${DARK_MUTED_TEXT_CLASS}`}>
           Questions? Call{" "}
-          <a href={`tel:${contactPhone}`} className="font-bold text-mint underline">
+          <a
+            href={`tel:${contactPhone}`}
+            className="font-bold text-white underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
             {contactPhone}
           </a>
         </p>

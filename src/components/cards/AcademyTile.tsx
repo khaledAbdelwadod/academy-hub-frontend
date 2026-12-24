@@ -23,7 +23,7 @@ export function AcademyTile({ academy }: AcademyTileProps): ReactElement {
     <button
       type="button"
       onClick={handlePick}
-      className="group relative aspect-video w-full shrink-0 overflow-hidden rounded-[18px] border border-mint focus-visible:outline-3 focus-visible:-outline-offset-4 focus-visible:outline-pine"
+      className="group relative aspect-video w-full shrink-0 overflow-hidden rounded-2xl border border-white/15 focus-visible:outline-3 focus-visible:-outline-offset-4 focus-visible:outline-white"
     >
       {academy.login_background_video ? (
         <video
@@ -47,7 +47,7 @@ export function AcademyTile({ academy }: AcademyTileProps): ReactElement {
             className="max-h-12 max-w-[65%] object-contain drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)]"
           />
         )}
-        <p className="text-lg text-white [text-shadow:0_2px_10px_rgba(0,0,0,0.7)]">
+        <p className="text-lg font-semibold text-white [text-shadow:0_2px_10px_rgba(0,0,0,0.7)]">
           {academy.name}
         </p>
       </div>

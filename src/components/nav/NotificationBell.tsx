@@ -7,7 +7,7 @@ import type { AppNotification, NotificationKind, NotificationList } from "../../
 import { listNotifications, markAllNotificationsRead, markNotificationRead } from "../../api/notificationApi";
 import { formatDateTime } from "../../utils/calendarDates";
 import { logger } from "../../utils/logger";
-import { ROUND_ICON_BUTTON_CLASS } from "../ui/roundIconButton";
+import { ROUND_ICON_BUTTON_CLASS, ROUND_ICON_BUTTON_DARK_CLASS } from "../ui/roundIconButton";
 
 const POLL_INTERVAL_MS = 60_000;
 /** Largest unread count shown as a number; anything above reads "9+". */
@@ -19,10 +19,15 @@ const KIND_TEXT: Record<NotificationKind, string> = {
   event_cancelled: "cancelled",
 };
 
+/** The glass of the bell's round button: light on a page, dark on the grass of the card row. */
+const BUTTON_CLASS = { light: ROUND_ICON_BUTTON_CLASS, dark: ROUND_ICON_BUTTON_DARK_CLASS } as const;
+
 interface NotificationBellProps {
   subdomain: string;
   /** Called when a notification about a still-existing event is clicked. */
   onOpenNotification: (notification: AppNotification) => void;
+  /** The button's glass: "dark" on the card row, "light" (the default) on a page. The list that opens is the same on both. */
+  tone?: keyof typeof BUTTON_CLASS;
 }
 
 function BellIcon(): ReactElement {
@@ -63,10 +68,10 @@ function NotificationRow({
 /**
  * The bell button with its unread badge and dropdown list.
  *
- * @param props - The academy's subdomain and what to do when a notification is opened.
+ * @param props - The academy's subdomain, what to do when a notification is opened, and the button's glass.
  * @returns The bell.
  */
-export function NotificationBell({ subdomain, onOpenNotification }: NotificationBellProps): ReactElement {
+export function NotificationBell({ subdomain, onOpenNotification, tone = "light" }: NotificationBellProps): ReactElement {
   const [list, setList] = useState<NotificationList | null>(null);
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -149,7 +154,7 @@ export function NotificationBell({ subdomain, onOpenNotification }: Notification
         aria-expanded={open}
         aria-controls={panelId}
         onClick={toggleOpen}
-        className={`${ROUND_ICON_BUTTON_CLASS} relative`}
+        className={`${BUTTON_CLASS[tone]} relative`}
       >
         <BellIcon />
         {unreadCount > 0 && (

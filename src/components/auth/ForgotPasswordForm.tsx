@@ -22,7 +22,7 @@ export function ForgotPasswordForm({
       <button
         type="button"
         onClick={onBackToSignIn}
-        className="flex items-center gap-1.5 self-start text-sm text-black/60 hover:text-black"
+        className="flex items-center gap-1.5 self-start text-sm font-medium text-black/60 hover:text-black"
       >
         {t("forgotPassword.back")}
       </button>

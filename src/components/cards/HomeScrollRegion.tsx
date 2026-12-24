@@ -2,7 +2,7 @@
 
 import type { ReactElement, ReactNode, Ref } from "react";
 
-import { CARD_FOCUS_RING_CLASS } from "./cardStyles";
+import { CARD_FOCUS_RING_CLASS, CARD_PADDING_CLASS } from "./cardStyles";
 
 interface HomeScrollRegionProps {
   /** Names the region for screen readers, e.g. "Your academies". */
@@ -17,7 +17,8 @@ interface HomeScrollRegionProps {
  *
  * It takes keyboard focus (so the keys can scroll it) and holds the wheel and swipe gestures that
  * scroll up and down. `overscroll-y-contain` keeps a scroll that hits the end from chaining to the page.
- * The thin scroll bar is white on a clear track, so it shows on the grass of the card.
+ * The thin scroll bar is white on a clear track, so it shows on the dark glass of the card. The padding is the
+ * card's (`CARD_PADDING_CLASS`) and the blocks inside are 16 px apart, so the heading and the panels line up.
  *
  * @param props - The accessible name, an optional ref to the scroller, and the content.
  * @returns The scrolling region.
@@ -30,7 +31,7 @@ export function HomeScrollRegion({ label, ref, children }: HomeScrollRegionProps
       aria-label={label}
       tabIndex={0}
       data-card-focus
-      className={`flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overflow-x-hidden overscroll-y-contain p-3.5 [scrollbar-width:thin] [scrollbar-color:var(--color-white)_transparent] ${CARD_FOCUS_RING_CLASS}`}
+      className={`flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overflow-x-hidden overscroll-y-contain ${CARD_PADDING_CLASS} [scrollbar-width:thin] [scrollbar-color:var(--color-white)_transparent] ${CARD_FOCUS_RING_CLASS}`}
     >
       {children}
     </div>

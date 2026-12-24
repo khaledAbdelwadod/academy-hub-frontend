@@ -56,7 +56,7 @@ const ROW_SIZE_CLASS =
  *
  * The padding above and below is the card's margin from the screen (decisions 0015, 0018 and 0020): on every
  * screen size the card in focus runs from 16 px under the top of the row to 16 px above its bottom. The
- * academy's logo and the bell sit on the black beside it, never over it (see `CardRowTopBar`). The side
+ * academy's logo and the bell sit on the grass beside it, never over it (see `CardRowTopBar`). The side
  * cards are smaller, so they start lower, below the logo and the bell.
  */
 const ROW_CLASS =

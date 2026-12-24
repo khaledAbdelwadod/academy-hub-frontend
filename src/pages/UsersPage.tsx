@@ -198,7 +198,7 @@ export function UsersPage(): ReactElement {
               </tr>
               <tr className="sticky top-[37px] z-10 divide-x divide-gray-300 border-b border-mint bg-white/40">
                 {COLUMNS.map((column) => (
-                  <th key={column.label} className="px-3 pb-3 align-middle">
+                  <th key={column.label} className="px-3 pb-3 align-middle font-normal">
                     {column.filterKey && column.filterType === "text" && (
                       <input
                         type="text"
@@ -252,7 +252,7 @@ export function UsersPage(): ReactElement {
                     )}
                   </th>
                 ))}
-                <th className="px-3 pb-3 align-middle" />
+                <th className="px-3 pb-3 align-middle font-normal" />
               </tr>
             </thead>
             <tbody>

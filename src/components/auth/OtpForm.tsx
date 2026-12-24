@@ -61,7 +61,7 @@ export function OtpForm({ email, onBack }: OtpFormProps): ReactElement {
       <button
         type="button"
         onClick={onBack}
-        className="flex items-center gap-1.5 self-start text-sm text-black/60 hover:text-black"
+        className="flex items-center gap-1.5 self-start text-sm font-medium text-black/60 hover:text-black"
       >
         {t("otp.back")}
       </button>

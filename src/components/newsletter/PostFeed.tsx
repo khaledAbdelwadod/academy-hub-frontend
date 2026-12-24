@@ -8,7 +8,8 @@ import { createPost, listPosts, uploadPostMedia } from "../../api/newsletterApi"
 import { logger } from "../../utils/logger";
 import { SmallButton } from "../ui/SmallButton";
 import { EmojiPickerButton } from "./EmojiPickerButton";
-import type { FeedSurface } from "./FeedStatusMessage";
+import type { FeedSurface } from "./feedSurface";
+import { SURFACE_BUTTON_VARIANT } from "./feedSurface";
 import { FeedStatusMessage } from "./FeedStatusMessage";
 import { PostCard } from "./PostCard";
 
@@ -167,7 +168,7 @@ export function PostFeed({
                 onClick={() => wrapSelection("*")}
                 aria-label="Italic"
                 title="Italic"
-                className="rounded-lg border border-mint bg-white px-2.5 py-1.5 text-xs italic text-black/70 transition-colors hover:bg-mint/15"
+                className="rounded-lg border border-mint bg-white px-2.5 py-1.5 text-xs font-bold italic text-black/70 transition-colors hover:bg-mint/15"
               >
                 I
               </button>
@@ -252,12 +253,17 @@ export function PostFeed({
       {state.status === "ready" && (state.page.next || state.page.previous) && (
         <div className="flex justify-center gap-2">
           <SmallButton
+            variant={SURFACE_BUTTON_VARIANT[surface]}
             disabled={!state.page.previous}
             onClick={() => state.page.previous && load(state.page.previous)}
           >
             Previous
           </SmallButton>
-          <SmallButton disabled={!state.page.next} onClick={() => state.page.next && load(state.page.next)}>
+          <SmallButton
+            variant={SURFACE_BUTTON_VARIANT[surface]}
+            disabled={!state.page.next}
+            onClick={() => state.page.next && load(state.page.next)}
+          >
             Next
           </SmallButton>
         </div>

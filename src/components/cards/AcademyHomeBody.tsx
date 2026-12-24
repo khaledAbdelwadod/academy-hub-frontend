@@ -5,7 +5,6 @@ import type { ReactElement, RefObject } from "react";
 
 import { PostFeed } from "../newsletter/PostFeed";
 import { MySubscriptionsCard } from "../subscriptions/MySubscriptionsCard";
-import { CARD_TEXT_CLASS } from "./cardStyles";
 import { HomeScrollRegion } from "./HomeScrollRegion";
 
 interface AcademyHomeBodyProps {
@@ -66,7 +65,7 @@ export function AcademyHomeBody({
   return (
     <HomeScrollRegion label={heading} ref={scrollRef}>
       <MySubscriptionsCard subdomain={subdomain} ref={subscriptionsRef} />
-      <h2 className={`shrink-0 text-base leading-tight [overflow-wrap:anywhere] ${CARD_TEXT_CLASS}`}>
+      <h2 className="shrink-0 text-lg font-semibold leading-tight [overflow-wrap:anywhere]">
         {heading}
       </h2>
       <PostFeed

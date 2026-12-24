@@ -8,12 +8,13 @@ import type { ReactElement } from "react";
 
 import type { Post, ReactionType } from "../../api/newsletterApi";
 import { CommentsButton } from "./CommentsButton";
+import type { FeedSurface } from "./feedSurface";
 import { ReactionPicker } from "./ReactionPicker";
 import { ReactionCountsPanel, ReactionSummaryButton } from "./ReactionSummary";
 import {
   LINE_BUTTON_CLASS,
-  LINE_BUTTON_OFF_CLASS,
   LINE_BUTTON_ON_CLASS,
+  LINE_TONE,
   NO_REACTION_EMOJI,
   REACTION_EMOJI,
   REACTION_NAME,
@@ -23,6 +24,8 @@ import { useReactionLayers } from "./useReactionLayers";
 
 interface PostReactionBarProps {
   post: Post;
+  /** What the line sits on: "video" (the light look, the default) or "card" (the Home card's dark glass). */
+  surface?: FeedSurface;
   /** Called with the reaction that was picked; picking the member's own reaction takes it back. */
   onReact: (type: ReactionType) => void;
   /** Called when the comments button is pressed, with the button itself (to give focus back to it later). */
@@ -35,10 +38,15 @@ interface PostReactionBarProps {
  * none), which opens a panel with each count; and the comments button at the end. Everything fits on one
  * line, even on a 360 px phone, so the line never scrolls sideways.
  *
- * @param props - The post and the two handlers.
+ * @param props - The post, what the line sits on, and the two handlers.
  * @returns The line.
  */
-export function PostReactionBar({ post, onReact, onOpenComments }: PostReactionBarProps): ReactElement {
+export function PostReactionBar({
+  post,
+  surface = "video",
+  onReact,
+  onOpenComments,
+}: PostReactionBarProps): ReactElement {
   const reactButtonRef = useRef<HTMLButtonElement>(null);
   const summaryButtonRef = useRef<HTMLButtonElement>(null);
   const layers = useReactionLayers({ reactButtonRef, summaryButtonRef });
@@ -47,6 +55,7 @@ export function PostReactionBar({ post, onReact, onOpenComments }: PostReactionB
   const reactions = listReactionCounts(post.reaction_counts);
   const total = reactions.reduce((sum, reaction) => sum + reaction.count, 0);
   const myReaction = post.my_reaction;
+  const tone = LINE_TONE[surface];
 
   function handlePick(type: ReactionType): void {
     onReact(type);
@@ -59,7 +68,7 @@ export function PostReactionBar({ post, onReact, onOpenComments }: PostReactionB
   }
 
   return (
-    <div className="mt-4 border-t border-mint pt-3">
+    <div className={`mt-4 border-t pt-3 ${tone.divider}`}>
       <div className="relative flex items-center gap-2">
         <button
           ref={reactButtonRef}
@@ -69,7 +78,7 @@ export function PostReactionBar({ post, onReact, onOpenComments }: PostReactionB
           aria-controls={layers.openLayer === "picker" ? pickerId : undefined}
           title={myReaction ? REACTION_NAME[myReaction] : "React"}
           onClick={() => layers.toggle("picker")}
-          className={`${LINE_BUTTON_CLASS} text-base ${myReaction ? LINE_BUTTON_ON_CLASS : LINE_BUTTON_OFF_CLASS}`}
+          className={`${LINE_BUTTON_CLASS} ${tone.focus} text-base ${myReaction ? LINE_BUTTON_ON_CLASS : tone.buttonOff}`}
         >
           <span aria-hidden="true">{myReaction ? REACTION_EMOJI[myReaction] : NO_REACTION_EMOJI}</span>
         </button>
@@ -77,6 +86,7 @@ export function PostReactionBar({ post, onReact, onOpenComments }: PostReactionB
           <ReactionPicker
             id={pickerId}
             current={myReaction}
+            surface={surface}
             triggerRef={reactButtonRef}
             onPick={handlePick}
             onDismiss={layers.dismiss}
@@ -87,6 +97,7 @@ export function PostReactionBar({ post, onReact, onOpenComments }: PostReactionB
           <ReactionSummaryButton
             ref={summaryButtonRef}
             reactions={reactions}
+            surface={surface}
             total={total}
             isOpen={layers.openLayer === "summary"}
             panelId={summaryId}
@@ -97,13 +108,14 @@ export function PostReactionBar({ post, onReact, onOpenComments }: PostReactionB
           <ReactionCountsPanel
             id={summaryId}
             reactions={reactions}
+            surface={surface}
             triggerRef={summaryButtonRef}
             onDismiss={layers.dismiss}
             onClose={layers.closeAndRefocus}
           />
         )}
 
-        <CommentsButton count={post.comment_count} onOpen={handleOpenComments} />
+        <CommentsButton count={post.comment_count} surface={surface} onOpen={handleOpenComments} />
       </div>
     </div>
   );

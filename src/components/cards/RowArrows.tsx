@@ -3,7 +3,7 @@
 import type { ReactElement } from "react";
 
 import { ChevronEndIcon, ChevronStartIcon } from "../ui/DirectionIcons";
-import { ROUND_ICON_BUTTON_CLASS } from "../ui/roundIconButton";
+import { ROUND_ICON_BUTTON_DARK_CLASS } from "../ui/roundIconButton";
 
 interface RowArrowsProps {
   canGoPrevious: boolean;
@@ -12,8 +12,8 @@ interface RowArrowsProps {
   onNext: () => void;
 }
 
-/** The arrows sit over the card row's black background, so their keyboard focus ring is white. */
-const ARROW_CLASS =`${ROUND_ICON_BUTTON_CLASS} [--round-button-ring:var(--color-white)] absolute top-1/2 z-10 -translate-y-1/2 shadow-[0_6px_16px_-6px_rgba(0,0,0,0.45)] aria-disabled:cursor-default aria-disabled:opacity-35 aria-disabled:hover:bg-white/85`;
+/** The arrows sit on the grass beside the cards, so they are dark glass like the logo and the bell. */
+const ARROW_CLASS = `${ROUND_ICON_BUTTON_DARK_CLASS} absolute top-1/2 z-10 -translate-y-1/2 shadow-[0_6px_16px_-6px_rgba(0,0,0,0.45)] aria-disabled:cursor-default aria-disabled:opacity-35 aria-disabled:hover:bg-neutral-950/75`;
 
 /**
  * The previous/next buttons.

@@ -161,7 +161,7 @@ export function JoinRequestFormBuilderModal({ subdomain, onClose }: JoinRequestF
                   </button>
                 </div>
 
-                <span className="flex-1 text-sm text-black">{field.label}</span>
+                <span className="flex-1 text-sm font-semibold text-black">{field.label}</span>
 
                 <button
                   type="button"
