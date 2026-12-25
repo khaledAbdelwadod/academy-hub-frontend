@@ -5,8 +5,8 @@ import type { ReactElement, ReactNode } from "react";
 
 import { CardRowHeader } from "./CardRowHeader";
 import { CardRowRail } from "./CardRowRail";
-import type { RailAcademy } from "./CardRowRail";
 import { CARD_FOCUS_SELECTOR } from "./cardStyles";
+import type { RailAcademy } from "./railTypes";
 import { RowArrows } from "./RowArrows";
 import { useBlockRowWheel } from "./useBlockRowWheel";
 import { useCardRowScroll } from "./useCardRowScroll";
@@ -16,11 +16,11 @@ import type { RowKeyMove } from "./useRowKeys";
 /** One card in the row. */
 export interface RowCard {
   id: string;
-  /** The card's name: in the menu, and announced to screen readers when the row moves to it. */
+  /** The card's name: in the sidebar, and announced to screen readers when the row moves to it. */
   label: string;
-  /** What the top bar says while the card is in view. */
+  /** What the top bar says while the card is in view; also the name of the card's icon in the rail. */
   title: string;
-  /** The card's icon in the menu. */
+  /** The card's icon in the rail and the sidebar. */
   icon: ReactNode;
   /** The card itself. Its outer element carries `CARD_SURFACE_CLASS`; its main control carries `data-card-focus`. */
   content: ReactNode;
@@ -64,8 +64,8 @@ function focusSlot(row: HTMLUListElement, index: number): void {
 
 /**
  * The card row screen. The rail and the top bar stay still; the row between them holds one full-width card
- * at a time and moves by the arrows, the keys, a swipe or the rail's menu (never by the mouse wheel or
- * trackpad). The next card comes from the end side: the right in English, the left in Arabic.
+ * at a time and moves by the arrows, the keys, a swipe or the rail's icons and sidebar (never by the mouse
+ * wheel or trackpad). The next card comes from the end side: the right in English, the left in Arabic.
  *
  * @param props - The cards, where to start, whether to focus the start card, an optional slide request,
  * and what the rail and the top bar show.

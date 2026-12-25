@@ -20,7 +20,7 @@ function prefersReducedMotion(): boolean {
 interface CardRowScroll {
   rowRef: RefObject<HTMLUListElement | null>;
   /**
-   * Index of the card the row is at or heading to. It moves at once when an arrow, a key or the menu is
+   * Index of the card the row is at or heading to. It moves at once when an arrow, a key or the rail is
    * used, and follows a swipe once the row has come to rest.
    */
   current: number;
@@ -63,7 +63,7 @@ function setSnapEnabled(row: HTMLUListElement, enabled: boolean): void {
  * The row opens centred on `initialIndex`. After a swipe `current` changes only when the row has come to
  * rest: scrolling has stopped for a moment and no finger is on the row. Nothing is measured while the row
  * moves (each scroll event only restarts one timer), so the slide costs the page nothing. An arrow, a key
- * or the menu sets `current` at once, so quick presses keep stepping from the card they are heading to.
+ * or the rail sets `current` at once, so quick presses keep stepping from the card they are heading to.
  * When the row is resized (or a phone turned) the same card is kept in the middle.
  *
  * @param initialIndex - The card to centre when the row first appears.

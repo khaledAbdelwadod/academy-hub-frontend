@@ -12,18 +12,18 @@ import { BlockedHomeBody } from "./BlockedHomeBody";
 import { PAGE_CARDS, listPageCardIds, pageCardIdForPath } from "./cardCatalog";
 import { CardRow } from "./CardRow";
 import type { RowCard } from "./CardRow";
-import type { RailAcademy } from "./CardRowRail";
 import { HomeCard } from "./HomeCard";
 import { PageCard } from "./PageCard";
 import { AccountIcon, HomeIcon, PageCardIcon } from "./pageCardIcons";
+import type { RailAcademy } from "./railTypes";
 import { WwwHomeBody } from "./WwwHomeBody";
 
 /** Where the row is shown: on www, or on one academy's address as a member. */
 export type NavCardScope =
   { kind: "www" } | { kind: "academy"; subdomain: string; membership: MyMembership };
 
-/** Size of a window's icon in the menu. */
-const MENU_ICON_CLASS = "size-5 shrink-0";
+/** Size of a window's icon in the rail and the sidebar. */
+const RAIL_ICON_CLASS = "size-5 shrink-0";
 
 /** Position of the Home card in the row: the account card comes first. */
 const HOME_CARD_INDEX = 1;
@@ -103,14 +103,14 @@ function buildCards({
       id: "account",
       label: "Account",
       title: "Account",
-      icon: <AccountIcon className={MENU_ICON_CLASS} />,
+      icon: <AccountIcon className={RAIL_ICON_CLASS} />,
       content: <AccountCard user={user} roles={roles} onOpenWindow={onOpenAccountWindow} />,
     },
     {
       id: "home",
       label: "Home",
       title: homeTitle(scope),
-      icon: <HomeIcon className={MENU_ICON_CLASS} />,
+      icon: <HomeIcon className={RAIL_ICON_CLASS} />,
       content: (
         <HomeCardForScope
           scope={scope}
@@ -123,7 +123,7 @@ function buildCards({
       id,
       label: PAGE_CARDS[id].label,
       title: PAGE_CARDS[id].label,
-      icon: <PageCardIcon id={id} className={MENU_ICON_CLASS} />,
+      icon: <PageCardIcon id={id} className={RAIL_ICON_CLASS} />,
       content: <PageCard id={id} />,
     })),
   ];

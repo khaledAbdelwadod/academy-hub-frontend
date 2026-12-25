@@ -1,57 +1,24 @@
-/** The fixed rail at the start edge of the card row: the academy's logo and the button that lists the windows. */
+/** The fixed rail at the start edge of the card row: the logo, the ☰ button that expands it, and the window icons. */
 
 import { useId, useRef, useState } from "react";
 import type { ReactElement, Ref } from "react";
 
 import { logger } from "../../utils/logger";
-import { DARK_GLASS_CLASS, DARK_GLASS_FILL_CLASS } from "../ui/darkGlass";
-import { LineIcon } from "../ui/LineIcon";
-import { ROUND_ICON_BUTTON_DARK_CLASS } from "../ui/roundIconButton";
-import { WindowMenu } from "./WindowMenu";
-import type { WindowMenuEntry } from "./WindowMenu";
+import { DARK_GLASS_FILL_CLASS } from "../ui/darkGlass";
+import { RailIconList } from "./RailIconList";
+import { RailSidebar } from "./RailSidebar";
+import { RailTop } from "./RailTop";
+import type { RailAcademy, RailWindow } from "./railTypes";
 
-/** The academy whose logo heads the rail. */
-export interface RailAcademy {
-  name: string;
-  logo: string | null;
-}
-
-/**
- * 52 px wide on phones and tablets, 72 px from `lg`. While the menu is open the rail is lifted above the
- * top bar, so the list is never drawn under it.
- */
-const RAIL_CLASS =
-  "relative z-10 flex w-13 shrink-0 flex-col items-center gap-2 border-e border-white/15 pt-1.5 " +
-  `has-[[aria-expanded=true]]:z-30 lg:w-18 ${DARK_GLASS_FILL_CLASS}`;
-
-const LOGO_CIRCLE_CLASS = `${DARK_GLASS_CLASS} flex size-10 shrink-0 items-center justify-center rounded-full lg:size-12`;
-
-/**
- * The academy's logo, or its first letter when it has no logo. The logo keeps a white disc behind it,
- * because an uploaded logo may be dark and would vanish on the glass. Its accessible name is the academy's.
- */
-function AcademyLogo({ academy }: { academy: RailAcademy }): ReactElement {
-  if (academy.logo) {
-    return (
-      <span className={`${LOGO_CIRCLE_CLASS} p-0.5`}>
-        <img src={academy.logo} alt={academy.name} className="size-full rounded-full bg-white object-contain p-px" />
-      </span>
-    );
-  }
-
-  return (
-    <span role="img" aria-label={academy.name} className={`${LOGO_CIRCLE_CLASS} text-lg font-semibold text-white`}>
-      {academy.name.charAt(0)}
-    </span>
-  );
-}
+/** 52 px wide on phones and tablets, 72 px from `lg`. */
+const RAIL_CLASS = `relative z-10 flex min-h-0 w-13 shrink-0 flex-col border-e border-white/15 lg:w-18 ${DARK_GLASS_FILL_CLASS}`;
 
 interface CardRowRailProps {
   /** Lets the row treat the arrow keys pressed on the rail like those pressed on the windows. */
   ref: Ref<HTMLElement>;
-  /** Null on www, where the rail holds only the menu button. */
+  /** Null on www, where the rail has no logo. */
   academy: RailAcademy | null;
-  windows: WindowMenuEntry[];
+  windows: RailWindow[];
   currentIndex: number;
   onJump: (index: number) => void;
 }
@@ -60,53 +27,47 @@ interface CardRowRailProps {
  * The rail. It stands outside the sliding row, so it stays still while the windows move.
  *
  * @param props - The academy, the windows, the one in view, and what jumping to one does.
- * @returns The rail with its menu.
+ * @returns The rail with its icons and its sidebar.
  */
-export function CardRowRail({ ref, academy, windows, currentIndex, onJump }: CardRowRailProps): ReactElement {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+export function CardRowRail({
+  ref,
+  academy,
+  windows,
+  currentIndex,
+  onJump,
+}: CardRowRailProps): ReactElement {
+  const [isExpanded, setIsExpanded] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const menuId = useId();
+  const sidebarId = useId();
 
-  function handleChoose(index: number): void {
-    logger.debug("Jumping to a window from the menu", { windowId: windows[index]?.id });
-    setIsMenuOpen(false);
-    buttonRef.current?.focus({ preventScroll: true });
+  function jumpTo(index: number): void {
+    logger.debug("Jumping to a window from the rail", { windowId: windows[index]?.id });
     onJump(index);
   }
 
   return (
     <nav ref={ref} aria-label="Windows" className={RAIL_CLASS}>
-      {academy && (
-        <div className="flex h-14 items-center">
-          <AcademyLogo academy={academy} />
-        </div>
-      )}
-      <div className="relative">
-        <button
-          ref={buttonRef}
-          type="button"
-          aria-label="Windows"
-          aria-haspopup="menu"
-          aria-expanded={isMenuOpen}
-          aria-controls={isMenuOpen ? menuId : undefined}
-          onClick={() => setIsMenuOpen((isOpen) => !isOpen)}
-          className={ROUND_ICON_BUTTON_DARK_CLASS}
-        >
-          <LineIcon>
-            <path d="M4 7h16M4 12h16M4 17h16" />
-          </LineIcon>
-        </button>
-        {isMenuOpen && (
-          <WindowMenu
-            id={menuId}
-            windows={windows}
-            currentIndex={currentIndex}
-            triggerRef={buttonRef}
-            onChoose={handleChoose}
-            onClose={() => setIsMenuOpen(false)}
-          />
-        )}
-      </div>
+      <RailTop
+        academy={academy}
+        isExpanded={isExpanded}
+        sidebarId={sidebarId}
+        buttonRef={buttonRef}
+        onToggle={() => setIsExpanded(true)}
+      />
+      <RailIconList windows={windows} currentIndex={currentIndex} onJump={jumpTo} />
+      <RailSidebar
+        id={sidebarId}
+        isOpen={isExpanded}
+        academy={academy}
+        windows={windows}
+        currentIndex={currentIndex}
+        triggerRef={buttonRef}
+        onChoose={(index) => {
+          setIsExpanded(false);
+          jumpTo(index);
+        }}
+        onClose={() => setIsExpanded(false)}
+      />
     </nav>
   );
 }

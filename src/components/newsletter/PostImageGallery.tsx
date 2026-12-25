@@ -47,7 +47,7 @@ export function PostImageGallery({ images, surface, onOpen }: PostImageGalleryPr
             alt=""
             className={
               isSingle
-                ? "max-h-[480px] w-full rounded-xl border border-mint/50 object-cover"
+                ? "max-h-[360px] w-full rounded-xl border border-mint/50 object-cover sm:max-h-[480px]"
                 : "aspect-square w-full rounded-lg object-cover"
             }
           />

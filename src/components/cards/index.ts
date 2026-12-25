@@ -2,6 +2,6 @@
 
 export { HOME_PATH } from "./cardCatalog";
 export { CardRowBackdrop } from "./CardRowBackdrop";
-export type { RailAcademy } from "./CardRowRail";
 export { NavCardRow } from "./NavCardRow";
 export type { NavCardScope } from "./NavCardRow";
+export type { RailAcademy } from "./railTypes";
