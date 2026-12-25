@@ -1,4 +1,4 @@
-/** A card that opens one page (Members, Teams, ...): icon, name and a green "Open" button. The whole card is one link. */
+/** A card that opens one page (Members, Teams, ...): icon and a green "Open" button. The whole card is one link. */
 
 import type { ReactElement } from "react";
 import { Link } from "react-router-dom";
@@ -21,7 +21,8 @@ interface PageCardProps {
 }
 
 /**
- * A card that opens one page.
+ * A card that opens one page. The page's name is shown by the row's top bar, so on the card it is only
+ * part of the link's accessible name.
  *
  * @param props - Which page card this is.
  * @returns The card as a link.
@@ -35,16 +36,12 @@ export function PageCard({ id }: PageCardProps): ReactElement {
       data-card-focus
       className={`${CARD_SURFACE_CLASS} ${CARD_FOCUS_RING_CLASS} ${CARD_PADDING_CLASS} items-center motion-safe:active:scale-[0.98] motion-safe:hover:-translate-y-1`}
     >
-      <span className="my-auto flex flex-col items-center gap-4 text-center">
-        <span
-          aria-hidden="true"
-          className="flex size-[92px] items-center justify-center rounded-full border border-white/15 bg-white/10 text-white min-[900px]:size-28"
-        >
-          <PageCardIcon id={id} className="size-[46px] min-[900px]:size-14" />
-        </span>
-        <span className="text-2xl font-semibold leading-tight [overflow-wrap:anywhere] min-[900px]:text-[1.75rem]">
-          {label}
-        </span>
+      <span className="sr-only">{label} </span>
+      <span
+        aria-hidden="true"
+        className="my-auto flex size-[92px] shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white min-[900px]:size-28"
+      >
+        <PageCardIcon id={id} className="size-[46px] min-[900px]:size-14" />
       </span>
       <span className={OPEN_BUTTON_CLASS}>Open</span>
     </Link>

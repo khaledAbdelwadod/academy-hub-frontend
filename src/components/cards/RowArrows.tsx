@@ -1,4 +1,4 @@
-/** The "<" and ">" buttons at the two edges of the screen, vertically centred, that step the row one card. */
+/** The "<" and ">" buttons at the two sides of the row, vertically centred, that step it one card. Laptops only (from `lg`). */
 
 import type { ReactElement } from "react";
 
@@ -12,8 +12,8 @@ interface RowArrowsProps {
   onNext: () => void;
 }
 
-/** The arrows sit on the grass beside the cards, so they are dark glass like the logo and the bell. */
-const ARROW_CLASS = `${ROUND_ICON_BUTTON_DARK_CLASS} absolute top-1/2 z-10 -translate-y-1/2 shadow-[0_6px_16px_-6px_rgba(0,0,0,0.45)] aria-disabled:cursor-default aria-disabled:opacity-35 aria-disabled:hover:bg-neutral-950/75`;
+/** The arrows sit in the side margins of the windows, dark glass like the rail. Below `lg` people swipe instead. */
+const ARROW_CLASS = `${ROUND_ICON_BUTTON_DARK_CLASS} absolute top-1/2 z-10 -translate-y-1/2 max-lg:hidden shadow-[0_6px_16px_-6px_rgba(0,0,0,0.45)] aria-disabled:cursor-default aria-disabled:opacity-35 aria-disabled:hover:bg-neutral-950/75`;
 
 /**
  * The previous/next buttons.
@@ -38,7 +38,7 @@ export function RowArrows({
         aria-label="Previous card"
         aria-disabled={!canGoPrevious}
         onClick={() => canGoPrevious && onPrevious()}
-        className={`${ARROW_CLASS} start-2`}
+        className={`${ARROW_CLASS} start-1.5`}
       >
         <ChevronStartIcon />
       </button>
@@ -47,7 +47,7 @@ export function RowArrows({
         aria-label="Next card"
         aria-disabled={!canGoNext}
         onClick={() => canGoNext && onNext()}
-        className={`${ARROW_CLASS} end-2`}
+        className={`${ARROW_CLASS} end-1.5`}
       >
         <ChevronEndIcon />
       </button>

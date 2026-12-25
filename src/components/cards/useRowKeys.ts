@@ -23,32 +23,35 @@ function findSlotIndex(row: HTMLElement, target: EventTarget | null): number | n
 /**
  * Listen for the Left and Right arrow keys while the card row is on screen.
  *
- * The keys only count when focus is inside the row region (the cards and the side arrows) or nowhere in
- * particular (on the page body). They are left alone while the user types, plays a video, or has a
- * window open.
+ * The keys only count when focus is inside one of the regions (the cards with the side arrows, the rail) or
+ * nowhere in particular (on the page body). They are left alone while the user types, plays a video, or has
+ * a window open.
  *
- * @param regionRef - The element holding the row and its arrow buttons.
+ * @param regionRefs - The elements the keys count inside: the row with its arrow buttons, and the rail.
  * @param rowRef - The row itself, whose children are the card slots.
  * @param onMove - Called with the direction to move and where the key was pressed.
  */
 export function useRowKeys(
-  regionRef: RefObject<HTMLElement | null>,
+  regionRefs: RefObject<HTMLElement | null>[],
   rowRef: RefObject<HTMLUListElement | null>,
   onMove: (move: RowKeyMove) => void,
 ): void {
   const handleMove = useEffectEvent(onMove);
+  const isInRegion = useEffectEvent(
+    (target: EventTarget | null): boolean =>
+      target instanceof Node && regionRefs.some((region) => region.current?.contains(target)),
+  );
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent): void {
-      const region = regionRef.current;
       const row = rowRef.current;
-      if (!region || !row || event.defaultPrevented) return;
+      if (!row || event.defaultPrevented) return;
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       if (isTextEntryTarget(event.target) || isMediaTarget(event.target) || hasOpenDialog()) return;
 
       const isOnBody = event.target === document.body;
-      if (!isOnBody && !(event.target instanceof Node && region.contains(event.target))) return;
+      if (!isOnBody && !isInRegion(event.target)) return;
 
       const isRightToLeft = window.getComputedStyle(row).direction === "rtl";
       const goesRight = event.key === "ArrowRight";
@@ -61,5 +64,5 @@ export function useRowKeys(
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [regionRef, rowRef]);
+  }, [rowRef]);
 }

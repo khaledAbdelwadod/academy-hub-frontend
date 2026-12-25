@@ -13,9 +13,7 @@ export function listSlots(row: HTMLUListElement): HTMLElement[] {
 }
 
 /**
- * Horizontal distance from a slot's centre to the row's centre; works left-to-right and right-to-left.
- * A slot that is scaled around its centre (see `index.css`) keeps the same centre, so its size does not matter here.
- *
+ * Horizontal distance from a slot's centre to the row's centre; works left-to-right and right-to-left. *
  * @param slot - One slot of the row.
  * @param row - The scrolling row.
  * @returns Pixels; negative when the slot is left of the middle, positive when it is right of it.

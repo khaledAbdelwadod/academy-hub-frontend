@@ -18,7 +18,7 @@ interface HomeScrollRegionProps {
  * It takes keyboard focus (so the keys can scroll it) and holds the wheel and swipe gestures that
  * scroll up and down. `overscroll-y-contain` keeps a scroll that hits the end from chaining to the page.
  * The thin scroll bar is white on a clear track, so it shows on the dark glass of the card. The padding is the
- * card's (`CARD_PADDING_CLASS`) and the blocks inside are 16 px apart, so the heading and the panels line up.
+ * card's (`CARD_PADDING_CLASS`) and the blocks inside are 16 px apart, so the panels line up.
  *
  * @param props - The accessible name, an optional ref to the scroller, and the content.
  * @returns The scrolling region.

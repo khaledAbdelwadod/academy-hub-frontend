@@ -38,7 +38,7 @@
    both ends) travels slowly round each card's rounded border. It is a 3 px ring drawn just inside the
    card's 1 px border, so it needs no extra space. Tailwind cannot express it (it needs @property, a
    conic gradient and a ring cut-out). Put `card-edge` on the card; its parent slot (`card-slot`)
-   carries data-current="true" while the card is in focus, which makes the light strong and quicker.
+   carries data-current="true" while the card is in view, which makes the light strong and quicker.
    In a browser without @property the angle cannot animate and the ring simply stays still. */
 @property --edge-angle {
   syntax: "<angle>";
@@ -98,45 +98,6 @@
 @media (prefers-reduced-motion: reduce) {
   .card-edge::before {
     animation: none;
-  }
-}
-
-/* Layout of the card row (decisions 0014, 0015 and 0020), shared by the row (CardRow.tsx) and the strip that holds
-   the academy's logo and the bell (CardRowTopBar.tsx), so the two can never drift apart.
-   --card-w: the width of the card in focus; the rest of the screen is split evenly on both sides of it.
-   On every screen the card in focus runs the full height (16 px margins), and the logo and the bell sit in the
-   free space beside it, never over it. That space is (100vw - --card-w) / 2 = 10vw wide: 36 px at 360 px,
-   128 px at 1280 px. card-wide: from this size (a laptop) there is room for the full size (a 36 px logo and a
-   44 px bell) against the top of the screen. Below it (a phone, a small tablet) the logo and the bell are 32 px
-   so that they fit the narrow space, and sit at the top of the card row. The height condition keeps the bell
-   clear of the top of the smaller side cards, which start 16 px + 7.5 % of the card height down: at a height
-   of 540 px that is 16 + 38 = 54 px, below the bell's bottom edge at 50 px. */
-:root {
-  --card-w: 80vw;
-  /* How long a card takes to grow to full size or shrink back (see .card-slot below). */
-  --card-resize-time: 300ms;
-}
-
-@custom-variant card-wide (@media (min-width: 1280px) and (min-height: 540px));
-
-/* Card sizes (decision 0014). The card in focus is full size and every other card is shown at
-   --card-min-scale (set on the row, in CardRow.tsx). The size follows data-current, which CardRow moves
-   only once the row has come to rest, and the slot eases between the two sizes in --card-resize-time. It
-   is a transform, so nothing reflows. It never follows the scroll position: scaling every card on each
-   frame of a swipe made the row shake. The transform is set on the slot (not the card): the card keeps its
-   own hover lift, shadow and edge. With reduced motion the sizes switch without the transition. */
-.card-slot {
-  transform: scale(var(--card-min-scale));
-  transition: transform var(--card-resize-time) ease-out;
-}
-
-.card-slot[data-current="true"] {
-  transform: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .card-slot {
-    transition: none;
   }
 }
 

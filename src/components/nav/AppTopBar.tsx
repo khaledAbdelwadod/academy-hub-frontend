@@ -13,7 +13,7 @@ interface AppTopBarProps {
 }
 
 /**
- * The top bar of a page. The card row has its own strip (`CardRowTopBar`), with no back arrow.
+ * The top bar of a page. The card row has its own bar (`CardRowHeader`), with no back arrow.
  *
  * @param props - The back action and the content for the end of the bar.
  * @returns The bar.

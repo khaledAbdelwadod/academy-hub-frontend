@@ -1,4 +1,4 @@
-/** Scroll position of the card row: centring a card and finding the card in focus. */
+/** Scroll position of the card row: centring a card and finding the card in view. */
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
@@ -20,15 +20,10 @@ function prefersReducedMotion(): boolean {
 interface CardRowScroll {
   rowRef: RefObject<HTMLUListElement | null>;
   /**
-   * Index of the card the row is at or heading to. It moves at once when an arrow or key is used, and
-   * follows a swipe once the row has come to rest. Used for stepping from card to card.
+   * Index of the card the row is at or heading to. It moves at once when an arrow, a key or the menu is
+   * used, and follows a swipe once the row has come to rest.
    */
   current: number;
-  /**
-   * Index of the card in focus: the one the row has come to rest on. Only this card is drawn at full
-   * size, so nothing changes size while the row (or a finger on it) is still moving.
-   */
-  focusedIndex: number;
   /** Scroll so the card at `index` sits in the middle of the row. */
   centerOn: (index: number, smooth: boolean) => void;
   /** Set the card the row is heading to, without scrolling. */
@@ -65,21 +60,19 @@ function setSnapEnabled(row: HTMLUListElement, enabled: boolean): void {
 /**
  * Manage the scroll position of the card row.
  *
- * The row opens centred on `initialIndex`. The card in focus (`focusedIndex`) changes only when the row
- * has come to rest: after a swipe or an arrow/key glide, once scrolling has stopped for a moment and no
- * finger is on the row. Nothing is measured while the row moves (each scroll event only restarts one
- * timer), so the slide costs the page nothing. `current` is the exception: an arrow or a key sets it at
- * once, so quick presses keep stepping from the card they are heading to. When the row is resized (or a
- * phone turned) the same card is kept in the middle.
+ * The row opens centred on `initialIndex`. After a swipe `current` changes only when the row has come to
+ * rest: scrolling has stopped for a moment and no finger is on the row. Nothing is measured while the row
+ * moves (each scroll event only restarts one timer), so the slide costs the page nothing. An arrow, a key
+ * or the menu sets `current` at once, so quick presses keep stepping from the card they are heading to.
+ * When the row is resized (or a phone turned) the same card is kept in the middle.
  *
  * @param initialIndex - The card to centre when the row first appears.
- * @returns The row's ref, the card heading to the middle, the card in focus and the centring functions.
+ * @returns The row's ref, the current card and the centring functions.
  */
 export function useCardRowScroll(initialIndex: number): CardRowScroll {
   const rowRef = useRef<HTMLUListElement>(null);
   const [startIndex] = useState(initialIndex);
   const [current, setCurrentState] = useState(initialIndex);
-  const [focusedIndex, setFocusedIndex] = useState(initialIndex);
   const currentRef = useRef(initialIndex);
   const widthRef = useRef(0);
   const isTouchingRef = useRef(false);
@@ -90,14 +83,12 @@ export function useCardRowScroll(initialIndex: number): CardRowScroll {
     setCurrentState(index);
   }, []);
 
-  /** The row has come to rest: turn snapping back on and make the card nearest the middle the card in focus. */
+  /** The row has come to rest: turn snapping back on and make the card nearest the middle the current one. */
   const settle = useCallback(() => {
     const row = rowRef.current;
     if (!row || isTouchingRef.current) return;
     setSnapEnabled(row, true);
-    const nearest = findNearestSlot(row);
-    setCurrent(nearest);
-    setFocusedIndex(nearest);
+    setCurrent(findNearestSlot(row));
   }, [setCurrent]);
 
   /** (Re)start the countdown to the row coming to rest; every scroll event restarts it. */
@@ -123,7 +114,7 @@ export function useCardRowScroll(initialIndex: number): CardRowScroll {
       setSnapEnabled(row, false);
       if (glide) armSettle(GLIDE_START_TIMEOUT_MS);
       row.scrollBy({ left: delta, top: 0, behavior: glide ? "smooth" : "auto" });
-      // An instant move is at rest at once; its scroll event then lets `settle` mark the card in focus.
+      // An instant move is at rest at once; its scroll event then lets `settle` record the current card.
       if (!glide) setSnapEnabled(row, true);
     },
     [armSettle],
@@ -176,5 +167,5 @@ export function useCardRowScroll(initialIndex: number): CardRowScroll {
     return () => observer.disconnect();
   }, [centerOn]);
 
-  return { rowRef, current, focusedIndex, centerOn, setCurrent };
+  return { rowRef, current, centerOn, setCurrent };
 }

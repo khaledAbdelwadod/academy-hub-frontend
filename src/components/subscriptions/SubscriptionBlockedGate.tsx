@@ -43,7 +43,7 @@ function GateContent({
  * The notice itself: why the player is blocked, the fee details and a "check again" button.
  *
  * It sits inside the Home card, in a dark grey panel of its own like the news posts and the "Your
- * subscriptions" block (white text, grey secondary text); the academy's logo shows at the top of the card row.
+ * subscriptions" block (white text, grey secondary text); the academy's logo shows on the card row's rail.
  *
  * @param props - The academy's subdomain and name, and why the player is blocked.
  * @returns The notice content.

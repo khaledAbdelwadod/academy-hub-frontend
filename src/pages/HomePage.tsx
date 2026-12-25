@@ -21,7 +21,7 @@ import { useShellContext, wantsSubscriptions } from "./shellContext";
  * @returns The card row, or the non-member screen, or a loading/error placeholder.
  */
 export function HomePage(): ReactElement {
-  const { membership, lastPagePath, onOpenAccountWindow } = useShellContext();
+  const { membership, lastPagePath, onOpenAccountWindow, cardRowAcademy, cardRowBell } = useShellContext();
   const location = useLocation();
   const subdomain = getAcademySubdomain();
   // A new location key means "View" was pressed again, even when the row is already showing.
@@ -34,6 +34,8 @@ export function HomePage(): ReactElement {
         returnPath={lastPagePath}
         showSubscriptionsToken={null}
         onOpenAccountWindow={onOpenAccountWindow}
+        academy={cardRowAcademy}
+        bell={cardRowBell}
       />
     );
   }
@@ -67,6 +69,8 @@ export function HomePage(): ReactElement {
       returnPath={lastPagePath}
       showSubscriptionsToken={showSubscriptionsToken}
       onOpenAccountWindow={onOpenAccountWindow}
+      academy={cardRowAcademy}
+      bell={cardRowBell}
     />
   );
 }

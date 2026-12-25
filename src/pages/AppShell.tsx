@@ -1,7 +1,7 @@
 /**
  * Layout for signed-in screens: the backdrop (the grass picture on the card row, the login video elsewhere), the
- * top bar (on a page: back arrow and bell; on the card row: the academy's logo and the bell, on the grass beside
- * the cards), alert strip, and the active screen.
+ * pages' top bar (back arrow and bell), alert strip, and the active screen. The card row draws its own rail and
+ * top bar; the shell hands it the academy's logo and the bell.
  */
 
 import { useEffect, useRef } from "react";
@@ -12,7 +12,6 @@ import type { AppNotification } from "../api/notificationApi";
 import { VideoBackdrop } from "../components/auth/VideoBackdrop";
 import { CardRowBackdrop, HOME_PATH } from "../components/cards";
 import { AppTopBar } from "../components/nav/AppTopBar";
-import { CardRowTopBar } from "../components/nav/CardRowTopBar";
 import { NotificationBell } from "../components/nav/NotificationBell";
 import { AccountWindows } from "../components/profile/AccountWindows";
 import { SubscriptionAlertBanner } from "../components/subscriptions/SubscriptionAlertBanner";
@@ -28,10 +27,8 @@ import type { EventsRouteState } from "./EventsRoute";
 import type { HomeRouteState, ShellContext } from "./shellContext";
 
 /**
- * The signed-in layout: backdrop (the grass on the card row, the video on pages), top bar, warning strip, and the
- * routed screen in `<main>`.
- * The top bar follows the screen: a page gets the back arrow, the card row gets the academy's logo, which
- * sits beside the cards with the bell. On www the card row has no top bar, because there is nothing to put in it.
+ * The signed-in layout: backdrop (the grass on the card row, the video on pages), the pages' top bar, warning
+ * strip, and the routed screen in `<main>`.
  *
  * @returns The layout, or a redirect to the login page when nobody is signed in.
  */
@@ -94,15 +91,20 @@ export function AppShell(): ReactElement {
         tone={isOnPage ? "light" : "dark"}
       />
     ) : null;
-  // The card row shows the academy's logo at its top start. Only an academy member has one (not www, not a
-  // non-member), and only the card row shows it.
+  // Only an academy member gets the academy's logo on the card row's rail (not www, not a non-member).
   const cardRowAcademy =
     isMember && membership.status === "ready"
       ? { name: membership.membership.academy_name, logo: membership.membership.academy_logo }
       : null;
 
   const alerts = subscriptions.status === "ready" ? subscriptions.data.subscriptions.filter((item) => item.is_alert) : [];
-  const shellContext: ShellContext = { membership, lastPagePath, onOpenAccountWindow: accountWindow.open };
+  const shellContext: ShellContext = {
+    membership,
+    lastPagePath,
+    onOpenAccountWindow: accountWindow.open,
+    cardRowAcademy,
+    cardRowBell: isOnPage ? null : bell,
+  };
 
   // The card row has the grass picture as its background and loads no video (decisions 0023 and 0024). Every
   // other signed-in screen keeps the login video behind it - the academy's own video on its subdomain, the
@@ -131,18 +133,11 @@ export function AppShell(): ReactElement {
           />
         )}
 
-        {/* The screen area. The card row's strip (logo and bell) lies over the grass beside the cards, at
-            the top of this box (below the warning strip), so it moves with the cards; from `card-wide` it
-            is placed against the whole screen instead, so the box is then not positioned. */}
-        <div className="relative flex min-h-0 flex-1 flex-col card-wide:static">
-          {!isOnPage && cardRowAcademy && <CardRowTopBar academy={cardRowAcademy}>{bell}</CardRowTopBar>}
-
-          {/* The screens get the exact remaining viewport height here, so a page like Users can size its
-              table to fill it and scroll internally instead of growing the whole document taller. */}
-          <main ref={mainRef} tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto outline-none">
-            <Outlet context={shellContext} />
-          </main>
-        </div>
+        {/* The screens get the exact remaining viewport height here, so a page like Users can size its
+            table to fill it and scroll internally instead of growing the whole document taller. */}
+        <main ref={mainRef} tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto outline-none">
+          <Outlet context={shellContext} />
+        </main>
       </div>
 
       <AccountWindows name={accountWindow.name} onClose={accountWindow.close} />

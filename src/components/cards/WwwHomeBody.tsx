@@ -24,8 +24,8 @@ function CenteredMessage({
 }
 
 /**
- * The scrolling list of the user's academies under its "Your academies" heading, with its loading, error
- * and empty states.
+ * The scrolling list of the user's academies, with its loading, error and empty states. The visible "Your
+ * academies" title is in the row's top bar.
  *
  * @returns The list region.
  */
@@ -34,7 +34,6 @@ export function WwwHomeBody(): ReactElement {
 
   return (
     <HomeScrollRegion label="Your academies">
-      <h2 className="shrink-0 text-lg font-semibold leading-tight">Your academies</h2>
       {state.status === "loading" && <CenteredMessage role="status">Loading…</CenteredMessage>}
       {state.status === "error" && (
         <CenteredMessage role="alert">Could not load your academies.</CenteredMessage>

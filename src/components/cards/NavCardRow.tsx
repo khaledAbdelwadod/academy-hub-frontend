@@ -1,6 +1,6 @@
 /** The card row after login: the account card, the Home card, then one card per page the user may open. */
 
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 
 import type { AuthUser } from "../../api/authApi";
 import type { MyMembership } from "../../api/membershipApi";
@@ -12,13 +12,18 @@ import { BlockedHomeBody } from "./BlockedHomeBody";
 import { PAGE_CARDS, listPageCardIds, pageCardIdForPath } from "./cardCatalog";
 import { CardRow } from "./CardRow";
 import type { RowCard } from "./CardRow";
+import type { RailAcademy } from "./CardRowRail";
 import { HomeCard } from "./HomeCard";
 import { PageCard } from "./PageCard";
+import { AccountIcon, HomeIcon, PageCardIcon } from "./pageCardIcons";
 import { WwwHomeBody } from "./WwwHomeBody";
 
 /** Where the row is shown: on www, or on one academy's address as a member. */
 export type NavCardScope =
   { kind: "www" } | { kind: "academy"; subdomain: string; membership: MyMembership };
+
+/** Size of a window's icon in the menu. */
+const MENU_ICON_CLASS = "size-5 shrink-0";
 
 /** Position of the Home card in the row: the account card comes first. */
 const HOME_CARD_INDEX = 1;
@@ -72,6 +77,16 @@ interface BuildCardsInput {
   onOpenAccountWindow: (name: AccountWindowName, opener: HTMLElement) => void;
 }
 
+/**
+ * The Home window's title: the academy's news, or the list of academies on www. A blocked player has no
+ * news, only the payment notice, so the title is then the academy's name.
+ */
+function homeTitle(scope: NavCardScope): string {
+  if (scope.kind === "www") return "Your academies";
+  const { academy_name: name, subscription_blocked: isBlocked } = scope.membership;
+  return isBlocked ? name : `${name} News`;
+}
+
 /** The cards in display order: account, Home, then the page cards this user may open. */
 function buildCards({
   user,
@@ -87,11 +102,15 @@ function buildCards({
     {
       id: "account",
       label: "Account",
+      title: "Account",
+      icon: <AccountIcon className={MENU_ICON_CLASS} />,
       content: <AccountCard user={user} roles={roles} onOpenWindow={onOpenAccountWindow} />,
     },
     {
       id: "home",
       label: "Home",
+      title: homeTitle(scope),
+      icon: <HomeIcon className={MENU_ICON_CLASS} />,
       content: (
         <HomeCardForScope
           scope={scope}
@@ -103,6 +122,8 @@ function buildCards({
     ...pageCardIds.map((id) => ({
       id,
       label: PAGE_CARDS[id].label,
+      title: PAGE_CARDS[id].label,
+      icon: <PageCardIcon id={id} className={MENU_ICON_CLASS} />,
       content: <PageCard id={id} />,
     })),
   ];
@@ -115,12 +136,17 @@ interface NavCardRowProps {
   /** Changes when the warning strip's "View" is pressed; the row then slides to Home. Null otherwise. */
   showSubscriptionsToken: string | null;
   onOpenAccountWindow: (name: AccountWindowName, opener: HTMLElement) => void;
+  /** The academy whose logo heads the rail; null on www. */
+  academy: RailAcademy | null;
+  /** The notification bell for the top bar, or null when there is none. */
+  bell: ReactNode;
 }
 
 /**
  * Build the cards for the signed-in user and show them as a row.
  *
- * @param props - Where the row is shown, the page just left, the "View" token and the window opener.
+ * @param props - Where the row is shown, the page just left, the "View" token, the window opener, the logo
+ * and the bell.
  * @returns The row, or nothing when nobody is signed in.
  */
 export function NavCardRow({
@@ -128,6 +154,8 @@ export function NavCardRow({
   returnPath,
   showSubscriptionsToken,
   onOpenAccountWindow,
+  academy,
+  bell,
 }: NavCardRowProps): ReactElement | null {
   const { user } = useAuth();
   if (!user) return null;
@@ -149,6 +177,8 @@ export function NavCardRow({
       initialIndex={hasReturned ? returnedIndex : HOME_CARD_INDEX}
       focusStartCard={hasReturned}
       slideTo={slideTo}
+      academy={academy}
+      bell={bell}
     />
   );
 }

@@ -9,7 +9,7 @@ import { HomeScrollRegion } from "./HomeScrollRegion";
 
 interface AcademyHomeBodyProps {
   subdomain: string;
-  /** The academy's name; the heading reads "<academy name> News". */
+  /** The academy's name; the news region is named "<academy name> News". */
   academyName: string;
   currentUserId: number;
   isManager: boolean;
@@ -46,8 +46,8 @@ function useRevealSubscriptions(token: string | null): RevealRefs {
 }
 
 /**
- * The scrolling body of an academy member's Home card: their subscriptions block, then the academy's news
- * under the heading "<academy name> News". A long name wraps onto more lines instead of running off the card.
+ * The scrolling body of an academy member's Home card: their subscriptions block, then the academy's news.
+ * The visible "<academy name> News" title is in the row's top bar.
  *
  * @param props - The academy, the viewer, and the "View" request token.
  * @returns The news region.
@@ -60,14 +60,10 @@ export function AcademyHomeBody({
   revealSubscriptionsToken,
 }: AcademyHomeBodyProps): ReactElement {
   const { scrollRef, subscriptionsRef } = useRevealSubscriptions(revealSubscriptionsToken);
-  const heading = `${academyName} News`;
 
   return (
-    <HomeScrollRegion label={heading} ref={scrollRef}>
+    <HomeScrollRegion label={`${academyName} News`} ref={scrollRef}>
       <MySubscriptionsCard subdomain={subdomain} ref={subscriptionsRef} />
-      <h2 className="shrink-0 text-lg font-semibold leading-tight [overflow-wrap:anywhere]">
-        {heading}
-      </h2>
       <PostFeed
         subdomain={subdomain}
         currentUserId={currentUserId}

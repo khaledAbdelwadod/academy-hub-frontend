@@ -1,8 +1,11 @@
-/** The sideways row of cards: slots, centring, the card in focus, edge arrows and key control. */
+/** The card row's screen: the fixed rail and top bar, and the sideways row of full-width windows with its arrows and keys. */
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 
+import { CardRowHeader } from "./CardRowHeader";
+import { CardRowRail } from "./CardRowRail";
+import type { RailAcademy } from "./CardRowRail";
 import { CARD_FOCUS_SELECTOR } from "./cardStyles";
 import { RowArrows } from "./RowArrows";
 import { useBlockRowWheel } from "./useBlockRowWheel";
@@ -13,8 +16,12 @@ import type { RowKeyMove } from "./useRowKeys";
 /** One card in the row. */
 export interface RowCard {
   id: string;
-  /** The card's name, announced to screen readers when the row moves to it. */
+  /** The card's name: in the menu, and announced to screen readers when the row moves to it. */
   label: string;
+  /** What the top bar says while the card is in view. */
+  title: string;
+  /** The card's icon in the menu. */
+  icon: ReactNode;
   /** The card itself. Its outer element carries `CARD_SURFACE_CLASS`; its main control carries `data-card-focus`. */
   content: ReactNode;
 }
@@ -33,39 +40,21 @@ interface CardRowProps {
   focusStartCard: boolean;
   /** Slides the row to a card when `token` changes. */
   slideTo: SlideRequest | null;
+  /** The academy whose logo heads the rail; null on www. */
+  academy: RailAcademy | null;
+  /** The notification bell for the top bar, or null when there is none. */
+  bell: ReactNode;
 }
 
-/**
- * Card sizes and gaps (decision 0014): the card in focus is `--card-w` wide (80 % of the screen, set once
- * in `index.css` because the top strip needs it too), and the cards beside it are shown at
- * `--card-min-scale` of that size (the stylesheet scales them, see `.card-slot`). The row and its slots
- * read these variables.
- *
- * - `--gap`: the space between the card in focus and its smaller neighbours; 14 px, and 24 px from 640 px wide.
- * - `--card-pull`: a scaled-down card leaves empty space around it, so each slot is pulled this far (a
- *   negative margin) toward its neighbours. That keeps the neighbours peeking in at the screen edges with
- *   exactly `--gap` between them and the card in focus. It is a quarter of the width the card loses.
- */
-const ROW_SIZE_CLASS =
-  "[--gap:14px] min-[640px]:[--gap:24px] [--card-min-scale:0.85] " +
-  "[--card-pull:calc(var(--card-w)_*_(1_-_var(--card-min-scale))_/_4)]";
-
-/**
- * The row itself. Spacers before and after the cards let the first and last card sit in the middle:
- * each is half the free width, less the gap and plus the pull of the slot next to it.
- *
- * The padding above and below is the card's margin from the screen (decisions 0015, 0018 and 0020): on every
- * screen size the card in focus runs from 16 px under the top of the row to 16 px above its bottom. The
- * academy's logo and the bell sit on the grass beside it, never over it (see `CardRowTopBar`). The side
- * cards are smaller, so they start lower, below the logo and the bell.
- */
+/** The row itself: one full-width slot per card, snapping one card at a time. */
 const ROW_CLASS =
-  "absolute inset-0 flex snap-x snap-mandatory gap-[var(--gap)] overflow-x-auto overflow-y-hidden overscroll-x-contain py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden " +
-  "before:shrink-0 before:basis-[max(0px,calc((100%_-_var(--card-w))_/_2_-_var(--gap)_+_var(--card-pull)))] before:content-[''] " +
-  "after:shrink-0 after:basis-[max(0px,calc((100%_-_var(--card-w))_/_2_-_var(--gap)_+_var(--card-pull)))] after:content-['']";
+  "absolute inset-0 flex snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
 
-const SLOT_CLASS =
-  "card-slot group/slot -mx-[var(--card-pull)] flex shrink-0 basis-[var(--card-w)] snap-center snap-always";
+/**
+ * A slot is as wide as the row, so the neighbouring cards are out of sight; its padding is the card's
+ * small margin. From `lg` the side margins also hold the arrow buttons, so they never cover a card.
+ */
+const SLOT_CLASS = "card-slot group/slot flex shrink-0 basis-full snap-center snap-always p-1.5 lg:px-14";
 
 /** Move keyboard focus to the main control of the card in a slot. */
 function focusSlot(row: HTMLUListElement, index: number): void {
@@ -74,22 +63,25 @@ function focusSlot(row: HTMLUListElement, index: number): void {
 }
 
 /**
- * The row of cards: centres the card in focus, moves by arrows, keys and swipe (never by the mouse
- * wheel or trackpad), and marks the card in focus (`data-current`) on its slot. The mark moves only when
- * the row has come to rest; the stylesheet then eases the new card up to full size and the old one down,
- * so nothing changes size while the row is moving.
+ * The card row screen. The rail and the top bar stay still; the row between them holds one full-width card
+ * at a time and moves by the arrows, the keys, a swipe or the rail's menu (never by the mouse wheel or
+ * trackpad). The next card comes from the end side: the right in English, the left in Arabic.
  *
- * @param props - The cards, where to start, whether to focus the start card, and an optional slide request.
- * @returns The row with its edge arrows and a screen-reader announcement area.
+ * @param props - The cards, where to start, whether to focus the start card, an optional slide request,
+ * and what the rail and the top bar show.
+ * @returns The screen, with a screen-reader announcement area.
  */
 export function CardRow({
   cards,
   initialIndex,
   focusStartCard,
   slideTo,
+  academy,
+  bell,
 }: CardRowProps): ReactElement {
   const regionRef = useRef<HTMLDivElement>(null);
-  const { rowRef, current, focusedIndex, centerOn, setCurrent } = useCardRowScroll(initialIndex);
+  const railRef = useRef<HTMLElement>(null);
+  const { rowRef, current, centerOn, setCurrent } = useCardRowScroll(initialIndex);
   const [announcedIndex, setAnnouncedIndex] = useState<number | null>(null);
   const [start] = useState({ index: initialIndex, shouldFocus: focusStartCard });
   const lastIndex = cards.length - 1;
@@ -106,7 +98,7 @@ export function CardRow({
   );
 
   useBlockRowWheel(rowRef);
-  useRowKeys(regionRef, rowRef, ({ direction, fromIndex }: RowKeyMove) =>
+  useRowKeys([regionRef, railRef], rowRef, ({ direction, fromIndex }: RowKeyMove) =>
     moveTo((fromIndex ?? current) + direction, fromIndex !== null),
   );
 
@@ -116,7 +108,7 @@ export function CardRow({
     if (start.shouldFocus && rowRef.current) focusSlot(rowRef.current, start.index);
   }, [start, rowRef]);
 
-  // A slide request only scrolls; the card in focus then follows once the row has come to rest.
+  // A slide request only scrolls; the current card (and so the title) follows once the row has come to rest.
   const slideToken = slideTo?.token ?? null;
   const slideIndex = slideTo?.index ?? null;
   useEffect(() => {
@@ -124,21 +116,35 @@ export function CardRow({
   }, [slideToken, slideIndex, centerOn]);
 
   return (
-    <div ref={regionRef} className={`relative h-full ${ROW_SIZE_CLASS}`}>
-      <ul ref={rowRef} role="list" aria-label="Navigation cards" className={ROW_CLASS}>
-        {cards.map((card, index) => (
-          <li key={card.id} className={SLOT_CLASS} data-current={index === focusedIndex}>
-            {card.content}
-          </li>
-        ))}
-      </ul>
-
-      <RowArrows
-        canGoPrevious={current > 0}
-        canGoNext={current < lastIndex}
-        onPrevious={() => moveTo(current - 1, false)}
-        onNext={() => moveTo(current + 1, false)}
+    <div className="flex h-full">
+      <CardRowRail
+        ref={railRef}
+        academy={academy}
+        windows={cards}
+        currentIndex={current}
+        onJump={(index) => moveTo(index, false)}
       />
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <CardRowHeader title={cards[current]?.title ?? ""}>{bell}</CardRowHeader>
+
+        <div ref={regionRef} className="relative min-h-0 flex-1">
+          <ul ref={rowRef} role="list" aria-label="Navigation cards" className={ROW_CLASS}>
+            {cards.map((card, index) => (
+              <li key={card.id} className={SLOT_CLASS} data-current={index === current}>
+                {card.content}
+              </li>
+            ))}
+          </ul>
+
+          <RowArrows
+            canGoPrevious={current > 0}
+            canGoNext={current < lastIndex}
+            onPrevious={() => moveTo(current - 1, false)}
+            onNext={() => moveTo(current + 1, false)}
+          />
+        </div>
+      </div>
 
       <p className="sr-only" role="status" aria-live="polite">
         {announcedIndex !== null &&

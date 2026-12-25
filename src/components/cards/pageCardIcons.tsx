@@ -1,4 +1,4 @@
-/** The line icon drawn on each page card. */
+/** The line icons of the windows: one per page card (also drawn on the card), and the account and Home windows'. */
 
 import type { ReactElement } from "react";
 
@@ -19,6 +19,37 @@ interface PageCardIconProps {
  */
 export function PageCardIcon({ id, className }: PageCardIconProps): ReactElement {
   return <LineIcon className={className}>{SHAPES[id]}</LineIcon>;
+}
+
+/**
+ * The account window's icon.
+ *
+ * @param props - The size classes.
+ * @returns A decorative SVG.
+ */
+export function AccountIcon({ className }: { className: string }): ReactElement {
+  return (
+    <LineIcon className={className}>
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="10" r="3" />
+      <path d="M6.3 18.6c1-2.4 3.1-3.6 5.7-3.6s4.7 1.2 5.7 3.6" />
+    </LineIcon>
+  );
+}
+
+/**
+ * The Home window's icon.
+ *
+ * @param props - The size classes.
+ * @returns A decorative SVG.
+ */
+export function HomeIcon({ className }: { className: string }): ReactElement {
+  return (
+    <LineIcon className={className}>
+      <path d="M3.5 11 12 4l8.5 7" />
+      <path d="M5.5 9.5V20h13V9.5M10 20v-5h4v5" />
+    </LineIcon>
+  );
 }
 
 const SHAPES: Record<PageCardId, ReactElement> = {
