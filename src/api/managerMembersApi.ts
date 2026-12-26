@@ -1,6 +1,7 @@
 /** API layer for an academy manager viewing/managing their own academy's (non-manager) members. */
 
 import type { Gender } from "../utils/gender";
+import { pathFromUrl } from "./apiClient";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
@@ -22,7 +23,10 @@ export interface ManagerMemberRow {
   date_of_birth: string;
   /** Empty for accounts created before gender was collected. */
   gender: Gender | "";
-  role: MemberRole;
+  /** The profile picture's URL, or null when the member has none. */
+  avatar: string | null;
+  /** `parent` memberships are listed too, but cannot be given or changed here. */
+  role: MemberRole | "parent";
   status: MemberStatus;
   joined_at: string;
 }
@@ -34,13 +38,12 @@ export interface ManagerMemberList {
   results: ManagerMemberRow[];
 }
 
-/** Per-column search values and sort order for the members list; empty/undefined values are omitted. */
+/** Search values, filters and sort order for the members list; empty/undefined values are omitted. */
 export interface ManagerMemberListQuery {
+  /** One search across name, email and phone; every word must match. */
+  q?: string;
+  /** Search in the first or last name only. */
   name?: string;
-  email?: string;
-  phone?: string;
-  date_of_birth?: string;
-  gender?: string;
   role?: string;
   status?: string;
   ordering?: string;
@@ -88,10 +91,10 @@ async function readErrorDetail(response: Response, fallback: string): Promise<st
 }
 
 /**
- * Build the members-list URL for a given academy and set of column filters/sort.
+ * Build the members-list URL for a given academy and set of filters/sort.
  *
  * @param subdomain - The academy's subdomain.
- * @param query - Per-column filter values and/or an ordering field.
+ * @param query - Search and filter values and/or an ordering.
  * @returns The full request URL, with only the non-empty query params included.
  */
 export function buildMembersUrl(subdomain: string, query: ManagerMemberListQuery): string {
@@ -110,19 +113,52 @@ export function buildMembersUrl(subdomain: string, query: ManagerMemberListQuery
  *
  * @param url - Optional full URL (from a previous response's `next`/`previous`, or `buildMembersUrl`).
  * @param subdomain - The academy's subdomain, required if `url` is omitted.
+ * @param signal - Optional signal to cancel the request.
  * @returns A page of member rows.
  * @throws {ManagerMembersError} If the request fails.
  */
-export async function listMembers(url?: string, subdomain?: string): Promise<ManagerMemberList> {
+export async function listMembers(url?: string, subdomain?: string, signal?: AbortSignal): Promise<ManagerMemberList> {
   const target = url ?? (subdomain ? buildMembersUrl(subdomain, {}) : undefined);
   if (!target) {
     throw new ManagerMembersError("No academy specified.");
   }
-  const response = await fetch(target, { credentials: "include" });
+  const response = await fetch(target, { credentials: "include", signal });
   if (!response.ok) {
     throw new ManagerMembersError("Could not load members.");
   }
   return (await response.json()) as ManagerMemberList;
+}
+
+/**
+ * Load the page a previous response's `next` link points to.
+ *
+ * Only the link's path and query are used, so the request always goes to the configured API host.
+ *
+ * @param next - The `next` URL of the page before.
+ * @param signal - Signal to cancel the request.
+ * @returns The following page of member rows.
+ * @throws {ManagerMembersError} If the request fails.
+ */
+export async function listNextMembers(next: string, signal: AbortSignal): Promise<ManagerMemberList> {
+  return listMembers(`${API_BASE_URL}${pathFromUrl(next)}`, undefined, signal);
+}
+
+/**
+ * Count an academy's active members who have one role. Asks for one row and reads the total.
+ *
+ * @param subdomain - The academy's subdomain.
+ * @param role - The role to count.
+ * @param signal - Signal to cancel the request.
+ * @returns The number of active members with that role.
+ * @throws {ManagerMembersError} If the request fails or the answer has no count.
+ */
+export async function countActiveMembers(subdomain: string, role: MemberRole, signal: AbortSignal): Promise<number> {
+  const url = buildMembersUrl(subdomain, { role, status: "active", limit: "1" });
+  const { count } = await listMembers(url, undefined, signal);
+  if (typeof count !== "number") {
+    throw new ManagerMembersError("Could not count members.");
+  }
+  return count;
 }
 
 /**

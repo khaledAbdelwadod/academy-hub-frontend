@@ -1,6 +1,6 @@
-/** A card that opens one page (Members, Teams, ...): icon and a green "Open" button. The whole card is one link. */
+/** A card that opens one page (Members, Teams, ...): icon, optional extra content and a green "Open" button. The whole card is one link. */
 
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 import { PAGE_CARDS } from "./cardCatalog";
@@ -18,16 +18,18 @@ const OPEN_BUTTON_CLASS =
 
 interface PageCardProps {
   id: PageCardId;
+  /** Shown between the icon and the button. It sits inside the link, so it must hold no controls. */
+  children?: ReactNode;
 }
 
 /**
  * A card that opens one page. The page's name is shown by the row's top bar, so on the card it is only
  * part of the link's accessible name.
  *
- * @param props - Which page card this is.
+ * @param props - Which page card this is, and anything extra to show on it.
  * @returns The card as a link.
  */
-export function PageCard({ id }: PageCardProps): ReactElement {
+export function PageCard({ id, children }: PageCardProps): ReactElement {
   const { label, path } = PAGE_CARDS[id];
 
   return (
@@ -43,6 +45,7 @@ export function PageCard({ id }: PageCardProps): ReactElement {
       >
         <PageCardIcon id={id} className="size-[46px] min-[900px]:size-14" />
       </span>
+      {children}
       <span className={OPEN_BUTTON_CLASS}>Open</span>
     </Link>
   );

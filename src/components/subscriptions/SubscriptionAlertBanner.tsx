@@ -10,28 +10,28 @@ interface SubscriptionAlertBannerProps {
   alerts: Subscription[];
   /** Takes the member to where they can act on it (the Home card, with the subscriptions block first). */
   onView: () => void;
-  /** True on the card row, where the strip lies over the grass: it is then dark glass, like the cards. */
-  isOnCardRow?: boolean;
+  /** True where the strip lies over the grass (card row, Members page): it is then dark glass, like the cards. */
+  isOnGrass?: boolean;
 }
 
-/** What the strip looks like over the page's video (frosted white) and over the card row's grass (dark glass). */
+/** What the strip looks like over a page's video (frosted white) and over the grass (dark glass). */
 const SURFACE_CLASS = {
   video: { box: "border-sun bg-white/70 backdrop-blur-2xl", message: "text-black", view: "text-mint hover:text-pine" },
-  cardRow: { box: `border-sun ${DARK_GLASS_FILL_CLASS}`, message: "text-white", view: "text-white hover:text-white/80" },
+  grass: { box: `border-sun ${DARK_GLASS_FILL_CLASS}`, message: "text-white", view: "text-white hover:text-white/80" },
 } as const;
 
 /**
  * The warning strip.
  *
- * @param props - The subscriptions to warn about, what "View" does, and whether the strip sits on the card row.
+ * @param props - The subscriptions to warn about, what "View" does, and whether the strip sits on the grass.
  * @returns The strip.
  */
 export function SubscriptionAlertBanner({
   alerts,
   onView,
-  isOnCardRow = false,
+  isOnGrass = false,
 }: SubscriptionAlertBannerProps): ReactElement {
-  const surface = SURFACE_CLASS[isOnCardRow ? "cardRow" : "video"];
+  const surface = SURFACE_CLASS[isOnGrass ? "grass" : "video"];
 
   return (
     <div className="relative z-10 mx-auto mb-1 w-full max-w-[900px] shrink-0 px-4 sm:px-8" role="status">

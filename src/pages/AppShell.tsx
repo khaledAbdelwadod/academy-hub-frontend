@@ -1,6 +1,6 @@
 /**
- * Layout for signed-in screens: the backdrop (the grass picture on the card row, the login video elsewhere), the
- * pages' top bar (back arrow and bell), alert strip, and the active screen. The card row draws its own rail and
+ * Layout for signed-in screens: the backdrop (the grass picture on the card row and the Members page, the login
+ * video elsewhere), the pages' top bar (back arrow, title over the grass, bell), alert strip, and the active screen. The card row draws its own rail and
  * top bar; the shell hands it the academy's logo and the bell.
  */
 
@@ -10,7 +10,7 @@ import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 
 import type { AppNotification } from "../api/notificationApi";
 import { VideoBackdrop } from "../components/auth/VideoBackdrop";
-import { CardRowBackdrop, HOME_PATH } from "../components/cards";
+import { CardRowBackdrop, HOME_PATH, PAGE_CARDS } from "../components/cards";
 import { AppTopBar } from "../components/nav/AppTopBar";
 import { NotificationBell } from "../components/nav/NotificationBell";
 import { SubscriptionAlertBanner } from "../components/subscriptions/SubscriptionAlertBanner";
@@ -25,7 +25,8 @@ import type { EventsRouteState } from "./EventsRoute";
 import type { HomeRouteState, ShellContext } from "./shellContext";
 
 /**
- * The signed-in layout: backdrop (the grass on the card row, the video on pages), the pages' top bar, warning
+ * The signed-in layout: backdrop (the grass on the card row and the Members page, the video on other pages), the
+ * pages' top bar, warning
  * strip, and the routed screen in `<main>`.
  *
  * @returns The layout, or a redirect to the login page when nobody is signed in.
@@ -85,7 +86,7 @@ export function AppShell(): ReactElement {
       <NotificationBell
         subdomain={subdomain}
         onOpenNotification={handleOpenNotification}
-        tone={isOnPage ? "light" : "dark"}
+        tone={isOnPage && location.pathname !== PAGE_CARDS.members.path ? "light" : "dark"}
       />
     ) : null;
   // Only an academy member gets the academy's logo on the card row's rail (not www, not a non-member).
@@ -102,12 +103,13 @@ export function AppShell(): ReactElement {
     cardRowBell: isOnPage ? null : bell,
   };
 
-  // The card row has the grass picture as its background and loads no video (decisions 0023 and 0024). Every
-  // other signed-in screen keeps the login video behind it - the academy's own video on its subdomain, the
+  // The card row and the Members page have the grass picture as their background and load no video (decisions
+  // 0023, 0024 and 0032). Every other signed-in screen keeps the login video behind it - the academy's own video on its subdomain, the
   // generic pool on www - because the translucent white panels of the pages (and of the non-member screen,
   // which is also at the card row's address) are made for a video behind them.
   const isNonMemberScreen = membership.status === "ready" && !isMember;
-  const hasVideoBackdrop = isOnPage || isNonMemberScreen;
+  const grassTitle = location.pathname === PAGE_CARDS.members.path ? PAGE_CARDS.members.label : null;
+  const hasVideoBackdrop = (isOnPage && grassTitle === null) || isNonMemberScreen;
   const academyVideo = membership.status === "ready" ? membership.membership.academy_login_background_video : null;
 
   return (
@@ -119,12 +121,16 @@ export function AppShell(): ReactElement {
       )}
 
       <div className="flex min-h-0 flex-1 flex-col">
-        {showTopBar && isOnPage && <AppTopBar onBack={goBackToCards}>{bell}</AppTopBar>}
+        {showTopBar && isOnPage && (
+          <AppTopBar onBack={goBackToCards} grassTitle={grassTitle}>
+            {bell}
+          </AppTopBar>
+        )}
         {showTopBar && alerts.length > 0 && (
           <SubscriptionAlertBanner
             alerts={alerts}
             onView={handleViewSubscriptions}
-            isOnCardRow={!hasVideoBackdrop}
+            isOnGrass={!hasVideoBackdrop}
           />
         )}
 

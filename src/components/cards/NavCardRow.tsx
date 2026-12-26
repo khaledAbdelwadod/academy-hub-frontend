@@ -12,6 +12,7 @@ import { PAGE_CARDS, listPageCardIds, pageCardIdForPath } from "./cardCatalog";
 import { CardRow } from "./CardRow";
 import type { RowCard } from "./CardRow";
 import { HomeCard } from "./HomeCard";
+import { MemberCountBoxes } from "./MemberCountBoxes";
 import { PageCard } from "./PageCard";
 import { AccountIcon, HomeIcon, PageCardIcon } from "./pageCardIcons";
 import type { RailAcademy } from "./railTypes";
@@ -117,7 +118,11 @@ function buildCards({ user, scope, showSubscriptionsToken }: BuildCardsInput): R
       label: PAGE_CARDS[id].label,
       title: PAGE_CARDS[id].label,
       icon: <PageCardIcon id={id} className={RAIL_ICON_CLASS} />,
-      content: <PageCard id={id} />,
+      content: (
+        <PageCard id={id}>
+          {id === "members" && scope.kind === "academy" && <MemberCountBoxes subdomain={scope.subdomain} />}
+        </PageCard>
+      ),
     })),
   ];
 }
