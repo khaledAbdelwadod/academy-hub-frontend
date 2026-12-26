@@ -13,9 +13,7 @@ import { VideoBackdrop } from "../components/auth/VideoBackdrop";
 import { CardRowBackdrop, HOME_PATH } from "../components/cards";
 import { AppTopBar } from "../components/nav/AppTopBar";
 import { NotificationBell } from "../components/nav/NotificationBell";
-import { AccountWindows } from "../components/profile/AccountWindows";
 import { SubscriptionAlertBanner } from "../components/subscriptions/SubscriptionAlertBanner";
-import { useAccountWindow } from "../hooks/useAccountWindow";
 import { useAcademyMembership } from "../hooks/useAcademyMembership";
 import { useBackToCards } from "../hooks/useBackToCards";
 import { useLastPagePath } from "../hooks/useLastPagePath";
@@ -38,7 +36,6 @@ export function AppShell(): ReactElement {
   const location = useLocation();
   const membership = useAcademyMembership();
   const subdomain = getAcademySubdomain();
-  const accountWindow = useAccountWindow();
   const mainRef = useRef<HTMLElement>(null);
   const isOnPage = location.pathname !== HOME_PATH;
   const goBackToCards = useBackToCards(isOnPage);
@@ -101,7 +98,6 @@ export function AppShell(): ReactElement {
   const shellContext: ShellContext = {
     membership,
     lastPagePath,
-    onOpenAccountWindow: accountWindow.open,
     cardRowAcademy,
     cardRowBell: isOnPage ? null : bell,
   };
@@ -122,8 +118,7 @@ export function AppShell(): ReactElement {
         <CardRowBackdrop />
       )}
 
-      {/* While an account window is open, everything behind it is inert: no focus, no clicks. */}
-      <div inert={accountWindow.name !== null} className="flex min-h-0 flex-1 flex-col">
+      <div className="flex min-h-0 flex-1 flex-col">
         {showTopBar && isOnPage && <AppTopBar onBack={goBackToCards}>{bell}</AppTopBar>}
         {showTopBar && alerts.length > 0 && (
           <SubscriptionAlertBanner
@@ -139,8 +134,6 @@ export function AppShell(): ReactElement {
           <Outlet context={shellContext} />
         </main>
       </div>
-
-      <AccountWindows name={accountWindow.name} onClose={accountWindow.close} />
     </div>
   );
 }

@@ -5,7 +5,7 @@ import type { ReactElement, RefObject } from "react";
 
 import { PostFeed } from "../newsletter/PostFeed";
 import { MySubscriptionsCard } from "../subscriptions/MySubscriptionsCard";
-import { HomeScrollRegion } from "./HomeScrollRegion";
+import { CardScrollRegion } from "./CardScrollRegion";
 
 interface AcademyHomeBodyProps {
   subdomain: string;
@@ -62,7 +62,7 @@ export function AcademyHomeBody({
   const { scrollRef, subscriptionsRef } = useRevealSubscriptions(revealSubscriptionsToken);
 
   return (
-    <HomeScrollRegion label={`${academyName} News`} ref={scrollRef}>
+    <CardScrollRegion label={`${academyName} News`} ref={scrollRef}>
       <MySubscriptionsCard subdomain={subdomain} ref={subscriptionsRef} />
       <PostFeed
         subdomain={subdomain}
@@ -72,6 +72,6 @@ export function AcademyHomeBody({
         surface="card"
         onPageChange={() => scrollRef.current?.scrollTo({ top: 0 })}
       />
-    </HomeScrollRegion>
+    </CardScrollRegion>
   );
 }

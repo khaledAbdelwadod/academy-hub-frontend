@@ -56,7 +56,7 @@ i18next
   });
 
 // Every language switch - however it's triggered - persists and flips <html dir> here,
-// so callers (AuthContext, ProfileModal, a page's language switcher) only ever need to
+// so callers (AuthContext, ProfileForm, a page's language switcher) only ever need to
 // call i18next.changeLanguage() and get persistence/RTL for free.
 i18next.on("languageChanged", (language) => {
   if (!isAppLanguage(language)) return;

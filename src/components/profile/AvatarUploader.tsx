@@ -1,23 +1,25 @@
-/** Shows the current avatar and lets the user pick a new image to upload immediately. */
+/** The button that lets the user pick a new profile picture and uploads it immediately. */
 
 import { useRef, useState } from "react";
 import type { ChangeEvent, ReactElement } from "react";
 
 import { uploadAvatar } from "../../api/authApi";
 import { useAuth } from "../../state/AuthContext";
+import { toErrorMessage } from "../../utils/errorMessage";
 import { logger } from "../../utils/logger";
+import { DARK_ERROR_TEXT_CLASS, DARK_FOCUS_RING_CLASS } from "../ui/darkGlass";
 
 type UploadState = { status: "idle" } | { status: "uploading" } | { status: "error"; message: string };
 
-interface AvatarUploaderProps {
-  initialAvatarUrl: string | null;
-  initials: string;
-}
-
-export function AvatarUploader({ initialAvatarUrl, initials }: AvatarUploaderProps): ReactElement {
+/**
+ * Upload a new picture. The new one is saved to the signed-in session, which is what the Account window
+ * shows at its top.
+ *
+ * @returns The button, with the error under it when an upload fails.
+ */
+export function AvatarUploader(): ReactElement {
   const { user, signIn } = useAuth();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [avatarUrl, setAvatarUrl] = useState(initialAvatarUrl);
   const [state, setState] = useState<UploadState>({ status: "idle" });
 
   function handleFileChange(event: ChangeEvent<HTMLInputElement>): void {
@@ -31,35 +33,29 @@ export function AvatarUploader({ initialAvatarUrl, initials }: AvatarUploaderPro
     uploadAvatar(file)
       .then((updated) => {
         setState({ status: "idle" });
-        setAvatarUrl(updated.avatar);
         if (user) {
           signIn({ ...user, avatar: updated.avatar });
         }
       })
       .catch((error: unknown) => {
-        const message = error instanceof Error ? error.message : "Could not upload that image.";
+        const message = toErrorMessage(error, "Could not upload that image.");
         logger.error("Avatar upload failed", { error: message });
         setState({ status: "error", message });
       });
   }
 
   return (
-    <div className="flex items-center gap-4">
-      <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-sand to-coral text-lg font-bold text-white">
-        {avatarUrl ? <img src={avatarUrl} alt="" className="size-full object-cover" /> : initials}
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <button
-          type="button"
-          onClick={() => inputRef.current?.click()}
-          disabled={state.status === "uploading"}
-          className="w-fit rounded-lg border border-mint bg-white px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-black/80 transition-colors hover:bg-mint/15 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {state.status === "uploading" ? "Uploading…" : "Change avatar"}
-        </button>
-        <input ref={inputRef} type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
-        {state.status === "error" && <p className="text-xs text-red-400">{state.message}</p>}
-      </div>
+    <div className="flex flex-col items-start gap-1.5">
+      <button
+        type="button"
+        onClick={() => inputRef.current?.click()}
+        disabled={state.status === "uploading"}
+        className={`rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-white transition-colors hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-60 ${DARK_FOCUS_RING_CLASS}`}
+      >
+        {state.status === "uploading" ? "Uploading…" : "Change avatar"}
+      </button>
+      <input ref={inputRef} type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
+      {state.status === "error" && <p className={DARK_ERROR_TEXT_CLASS}>{state.message}</p>}
     </div>
   );
 }

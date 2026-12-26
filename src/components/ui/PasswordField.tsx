@@ -1,18 +1,25 @@
 /** A password input with a show/hide toggle. Light theme by default; the still-dark
- * login/register/forgot pages opt into the original dark-glass styling. */
+ * login/register/forgot pages opt into the original dark-glass styling, and the Account
+ * window's panel into "glass". */
 
 import { useId, useState } from "react";
 import type { InputHTMLAttributes, ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 
+import { DARK_INPUT_CLASS, DARK_LABEL_CLASS } from "./darkGlass";
+
 interface PasswordFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "id"> {
   label: string;
-  theme?: "light" | "dark";
+  theme?: "light" | "dark" | "glass";
   /** Hide the label visually but keep it for screen readers (the input stays labelled). */
   hideLabel?: boolean;
 }
 
-const THEME_CLASSES: Record<"light" | "dark", { label: string; input: string; toggle: string }> = {
+const THEME_CLASSES: Record<
+  "light" | "dark" | "glass",
+  { label: string; input: string; toggle: string }
+> = {
+  glass: { label: DARK_LABEL_CLASS, input: DARK_INPUT_CLASS, toggle: "text-white/70 hover:text-white" },
   light: {
     label: "text-black/80",
     input:

@@ -8,6 +8,13 @@ import { LINE_TONE } from "./reactionDisplay";
 
 const OPEN_BUTTON_CLASS =
   "block w-full cursor-zoom-in rounded-lg focus-visible:outline-3 focus-visible:outline-offset-2";
+/** A picture is never cut or distorted: it is centred whole, and the dark background fills what it does not cover. */
+const WHOLE_PICTURE_CLASS = "w-full bg-black/30 object-contain";
+/**
+ * The only picture of a post: up to 360 px high on phones, 480 px from 640 px wide, and 70 % of the screen
+ * height from `lg`, so a square poster with text stays readable on a laptop.
+ */
+const SINGLE_PICTURE_CLASS = `max-h-[360px] sm:max-h-[480px] lg:max-h-[70vh] ${WHOLE_PICTURE_CLASS}`;
 
 interface PostImageGalleryProps {
   /** The post's pictures (not its videos). Never empty. */
@@ -47,8 +54,8 @@ export function PostImageGallery({ images, surface, onOpen }: PostImageGalleryPr
             alt=""
             className={
               isSingle
-                ? "max-h-[360px] w-full rounded-xl border border-mint/50 object-cover sm:max-h-[480px]"
-                : "aspect-square w-full rounded-lg object-cover"
+                ? `rounded-xl border border-mint/50 ${SINGLE_PICTURE_CLASS}`
+                : `aspect-square rounded-lg ${WHOLE_PICTURE_CLASS}`
             }
           />
         </button>

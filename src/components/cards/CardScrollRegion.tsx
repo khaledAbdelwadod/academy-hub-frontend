@@ -1,10 +1,10 @@
-/** The part of the Home card that scrolls up and down on its own, without moving the row sideways. */
+/** The part of a card (Home, Account) that scrolls up and down on its own, without moving the row sideways. */
 
 import type { ReactElement, ReactNode, Ref } from "react";
 
 import { CARD_FOCUS_RING_CLASS, CARD_PADDING_CLASS } from "./cardStyles";
 
-interface HomeScrollRegionProps {
+interface CardScrollRegionProps {
   /** Names the region for screen readers, e.g. "Your academies". */
   label: string;
   /** Gives the host access to the scrolling element, e.g. to scroll it back to the top. */
@@ -23,7 +23,7 @@ interface HomeScrollRegionProps {
  * @param props - The accessible name, an optional ref to the scroller, and the content.
  * @returns The scrolling region.
  */
-export function HomeScrollRegion({ label, ref, children }: HomeScrollRegionProps): ReactElement {
+export function CardScrollRegion({ label, ref, children }: CardScrollRegionProps): ReactElement {
   return (
     <div
       ref={ref}

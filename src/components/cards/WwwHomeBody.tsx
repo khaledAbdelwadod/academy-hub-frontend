@@ -5,7 +5,7 @@ import type { ReactElement } from "react";
 import { useMyAcademies } from "../../hooks/useMyAcademies";
 import { DARK_ERROR_CLASS, DARK_MUTED_TEXT_CLASS } from "../ui/darkGlass";
 import { AcademyTile } from "./AcademyTile";
-import { HomeScrollRegion } from "./HomeScrollRegion";
+import { CardScrollRegion } from "./CardScrollRegion";
 
 /** A message that sits in the middle of the scrolling region: grey text, or a coral panel for an alert. */
 function CenteredMessage({
@@ -33,7 +33,7 @@ export function WwwHomeBody(): ReactElement {
   const state = useMyAcademies();
 
   return (
-    <HomeScrollRegion label="Your academies">
+    <CardScrollRegion label="Your academies">
       {state.status === "loading" && <CenteredMessage role="status">Loading…</CenteredMessage>}
       {state.status === "error" && (
         <CenteredMessage role="alert">Could not load your academies.</CenteredMessage>
@@ -43,6 +43,6 @@ export function WwwHomeBody(): ReactElement {
       )}
       {state.status === "ready" &&
         state.academies.map((academy) => <AcademyTile key={academy.subdomain} academy={academy} />)}
-    </HomeScrollRegion>
+    </CardScrollRegion>
   );
 }

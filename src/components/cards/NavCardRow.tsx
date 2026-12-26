@@ -5,7 +5,6 @@ import type { ReactElement, ReactNode } from "react";
 import type { AuthUser } from "../../api/authApi";
 import type { MyMembership } from "../../api/membershipApi";
 import { useAuth } from "../../state/AuthContext";
-import type { AccountWindowName } from "../profile/AccountWindows";
 import { AcademyHomeBody } from "./AcademyHomeBody";
 import { AccountCard } from "./AccountCard";
 import { BlockedHomeBody } from "./BlockedHomeBody";
@@ -74,7 +73,6 @@ interface BuildCardsInput {
   user: AuthUser;
   scope: NavCardScope;
   showSubscriptionsToken: string | null;
-  onOpenAccountWindow: (name: AccountWindowName, opener: HTMLElement) => void;
 }
 
 /**
@@ -88,12 +86,7 @@ function homeTitle(scope: NavCardScope): string {
 }
 
 /** The cards in display order: account, Home, then the page cards this user may open. */
-function buildCards({
-  user,
-  scope,
-  showSubscriptionsToken,
-  onOpenAccountWindow,
-}: BuildCardsInput): RowCard[] {
+function buildCards({ user, scope, showSubscriptionsToken }: BuildCardsInput): RowCard[] {
   const roles = scope.kind === "academy" ? scope.membership.roles : [];
   const isBlocked = scope.kind === "academy" && scope.membership.subscription_blocked;
   const pageCardIds = listPageCardIds({ roles, isSuperuser: user.is_superuser, isBlocked });
@@ -104,7 +97,7 @@ function buildCards({
       label: "Account",
       title: "Account",
       icon: <AccountIcon className={RAIL_ICON_CLASS} />,
-      content: <AccountCard user={user} roles={roles} onOpenWindow={onOpenAccountWindow} />,
+      content: <AccountCard user={user} roles={roles} />,
     },
     {
       id: "home",
@@ -135,7 +128,6 @@ interface NavCardRowProps {
   returnPath: string | null;
   /** Changes when the warning strip's "View" is pressed; the row then slides to Home. Null otherwise. */
   showSubscriptionsToken: string | null;
-  onOpenAccountWindow: (name: AccountWindowName, opener: HTMLElement) => void;
   /** The academy whose logo heads the rail; null on www. */
   academy: RailAcademy | null;
   /** The notification bell for the top bar, or null when there is none. */
@@ -145,7 +137,7 @@ interface NavCardRowProps {
 /**
  * Build the cards for the signed-in user and show them as a row.
  *
- * @param props - Where the row is shown, the page just left, the "View" token, the window opener, the logo
+ * @param props - Where the row is shown, the page just left, the "View" token, the logo
  * and the bell.
  * @returns The row, or nothing when nobody is signed in.
  */
@@ -153,14 +145,13 @@ export function NavCardRow({
   scope,
   returnPath,
   showSubscriptionsToken,
-  onOpenAccountWindow,
   academy,
   bell,
 }: NavCardRowProps): ReactElement | null {
   const { user } = useAuth();
   if (!user) return null;
 
-  const cards = buildCards({ user, scope, showSubscriptionsToken, onOpenAccountWindow });
+  const cards = buildCards({ user, scope, showSubscriptionsToken });
 
   // Open on Home; after a page, on that page's card; "View" on the strip always means Home.
   const returnedCardId = pageCardIdForPath(returnPath);

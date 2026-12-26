@@ -6,6 +6,7 @@ import type { FormEvent, ReactElement } from "react";
 import { changePassword } from "../../api/authApi";
 import { logger } from "../../utils/logger";
 import { AuthButton } from "../ui/AuthButton";
+import { DARK_ERROR_TEXT_CLASS } from "../ui/darkGlass";
 import { PasswordField } from "../ui/PasswordField";
 
 type SaveState =
@@ -46,23 +47,25 @@ export function ChangePasswordForm(): ReactElement {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <PasswordField
+        theme="glass"
         name="current_password"
         label="Current password"
         autoComplete="current-password"
         required
       />
-      <PasswordField name="new_password" label="New password" autoComplete="new-password" required />
+      <PasswordField theme="glass" name="new_password" label="New password" autoComplete="new-password" required />
       <PasswordField
+        theme="glass"
         name="confirm_password"
         label="Confirm new password"
         autoComplete="new-password"
         required
       />
 
-      {state.status === "error" && <p className="text-sm text-red-400">{state.message}</p>}
-      {state.status === "success" && <p className="text-sm text-teal">Password updated.</p>}
+      {state.status === "error" && <p className={DARK_ERROR_TEXT_CLASS}>{state.message}</p>}
+      {state.status === "success" && <p className="text-sm text-white">Password updated.</p>}
 
-      <AuthButton type="submit" fullWidth={false} disabled={state.status === "saving"}>
+      <AuthButton type="submit" theme="glass" fullWidth={false} disabled={state.status === "saving"}>
         {state.status === "saving" ? "Updating…" : "Update password"}
       </AuthButton>
     </form>

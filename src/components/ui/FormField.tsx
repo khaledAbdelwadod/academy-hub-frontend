@@ -1,18 +1,22 @@
 /** A labeled text input. Light theme by default (white bg, mint border); the
- * still-dark login/register/forgot pages opt into the original dark-glass styling. */
+ * still-dark login/register/forgot pages opt into the original dark-glass styling, and the
+ * Account window's panels into "glass". */
 
 import type { InputHTMLAttributes, ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 
+import { DARK_INPUT_CLASS, DARK_LABEL_CLASS, DARK_MUTED_TEXT_CLASS } from "./darkGlass";
+
 interface FormFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
   optional?: boolean;
-  theme?: "light" | "dark";
+  theme?: "light" | "dark" | "glass";
   /** Hide the label visually but keep it for screen readers (the input stays labelled). */
   hideLabel?: boolean;
 }
 
-const THEME_CLASSES: Record<"light" | "dark", { label: string; optional: string; input: string }> = {
+const THEME_CLASSES: Record<"light" | "dark" | "glass", { label: string; optional: string; input: string }> = {
+  glass: { label: DARK_LABEL_CLASS, optional: DARK_MUTED_TEXT_CLASS, input: DARK_INPUT_CLASS },
   light: {
     label: "text-black/80",
     optional: "text-black/40",

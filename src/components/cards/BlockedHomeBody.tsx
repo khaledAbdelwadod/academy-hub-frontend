@@ -3,7 +3,7 @@
 import type { ReactElement } from "react";
 
 import { SubscriptionBlockedGate } from "../subscriptions/SubscriptionBlockedGate";
-import { HomeScrollRegion } from "./HomeScrollRegion";
+import { CardScrollRegion } from "./CardScrollRegion";
 
 interface BlockedHomeBodyProps {
   subdomain: string;
@@ -24,10 +24,10 @@ export function BlockedHomeBody({
   reason,
 }: BlockedHomeBodyProps): ReactElement {
   return (
-    <HomeScrollRegion label="Subscription payment">
+    <CardScrollRegion label="Subscription payment">
       <div className="my-auto">
         <SubscriptionBlockedGate subdomain={subdomain} academyName={academyName} reason={reason} />
       </div>
-    </HomeScrollRegion>
+    </CardScrollRegion>
   );
 }
