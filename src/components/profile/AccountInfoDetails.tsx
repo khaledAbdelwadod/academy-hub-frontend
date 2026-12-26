@@ -21,8 +21,6 @@ function listDetails(profile: AuthUser): ReadonlyArray<{ label: string; value: s
     { label: "Email verified", value: yesNo(profile.email_verified) },
     { label: "Phone verified", value: yesNo(profile.phone_verified) },
     { label: "Account active", value: yesNo(profile.is_active) },
-    { label: "Staff access", value: yesNo(profile.is_staff) },
-    { label: "Super admin", value: yesNo(profile.is_superuser) },
     { label: "Member since", value: formatDateTime(profile.created_at) },
     { label: "Last login", value: formatDateTime(profile.last_login) },
   ];
