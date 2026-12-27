@@ -293,7 +293,7 @@ export async function changePassword(currentPassword: string, newPassword: strin
  *
  * @param file - The image file to upload (max 5MB).
  * @returns The updated profile.
- * @throws {AuthError} If the file is invalid, too large, or the request fails.
+ * @throws {AuthError} If the file is invalid or too large (with the server's reason), or the request fails.
  */
 export async function uploadAvatar(file: File): Promise<AuthUser> {
   const csrfToken = await fetchCsrfToken();
@@ -310,7 +310,9 @@ export async function uploadAvatar(file: File): Promise<AuthUser> {
 
   if (!response.ok) {
     if (response.status === 400) {
-      throw new AuthError("Could not upload that image. Make sure it's a valid image under 5MB.");
+      throw new AuthError(
+        await extractErrorMessage(response, "Could not upload that image. Make sure it's a valid image under 5MB."),
+      );
     }
     throw new AuthError("Upload failed due to a server issue. Try again shortly.");
   }

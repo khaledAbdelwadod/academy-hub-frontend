@@ -7,6 +7,9 @@ import { DARK_ERROR_CLASS, DARK_MUTED_TEXT_CLASS } from "../ui/darkGlass";
 import { AcademyTile } from "./AcademyTile";
 import { CardScrollRegion } from "./CardScrollRegion";
 
+/** How many tiles are on the first screen and load their logo at once. */
+const EAGER_TILE_COUNT = 2;
+
 /** A message that sits in the middle of the scrolling region: grey text, or a coral panel for an alert. */
 function CenteredMessage({
   role,
@@ -42,7 +45,9 @@ export function WwwHomeBody(): ReactElement {
         <CenteredMessage>You haven&apos;t joined an academy yet.</CenteredMessage>
       )}
       {state.status === "ready" &&
-        state.academies.map((academy) => <AcademyTile key={academy.subdomain} academy={academy} />)}
+        state.academies.map((academy, index) => (
+          <AcademyTile key={academy.subdomain} academy={academy} isEager={index < EAGER_TILE_COUNT} />
+        ))}
     </CardScrollRegion>
   );
 }

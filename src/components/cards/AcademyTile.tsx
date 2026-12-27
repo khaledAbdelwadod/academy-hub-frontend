@@ -3,18 +3,21 @@
 import type { ReactElement } from "react";
 
 import type { MyAcademy } from "../../api/membershipApi";
+import { FadeInImage } from "../ui/FadeInImage";
 
 interface AcademyTileProps {
   academy: MyAcademy;
+  /** True for a tile on the first screen, whose logo loads at once. */
+  isEager: boolean;
 }
 
 /**
  * One academy as a tile; tapping it leaves www for that academy's own address.
  *
- * @param props - The academy to show.
+ * @param props - The academy to show, and whether to load its logo at once.
  * @returns The tile button.
  */
-export function AcademyTile({ academy }: AcademyTileProps): ReactElement {
+export function AcademyTile({ academy, isEager }: AcademyTileProps): ReactElement {
   function handlePick(): void {
     window.location.href = `https://${academy.subdomain}.academy-hub.net/myaccount/home`;
   }
@@ -32,6 +35,7 @@ export function AcademyTile({ academy }: AcademyTileProps): ReactElement {
           muted
           loop
           playsInline
+          preload="metadata"
           className="absolute inset-0 size-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105"
         />
       ) : (
@@ -41,10 +45,12 @@ export function AcademyTile({ academy }: AcademyTileProps): ReactElement {
 
       <div className="relative flex h-full flex-col items-center justify-center gap-2 p-4 text-center">
         {academy.logo && (
-          <img
+          <FadeInImage
             src={academy.logo}
             alt=""
-            className="max-h-12 max-w-[65%] object-contain drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)]"
+            isEager={isEager}
+            frameClassName="h-12 w-[65%] rounded-lg"
+            className="size-full object-contain drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)]"
           />
         )}
         <p className="text-lg font-semibold text-white [text-shadow:0_2px_10px_rgba(0,0,0,0.7)]">

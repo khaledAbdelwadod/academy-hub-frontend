@@ -4,6 +4,7 @@ import type { ReactElement } from "react";
 
 import type { AuthUser } from "../../api/authApi";
 import { PageCardIcon } from "../cards/pageCardIcons";
+import { FadeInImage } from "../ui/FadeInImage";
 
 /** A square of up to 240 px; `shrink-0` keeps the scrolling column from squashing it. */
 const FRAME_CLASS =
@@ -23,10 +24,12 @@ export function ProfilePicture({ user }: { user: AuthUser }): ReactElement {
   return (
     <div className={FRAME_CLASS}>
       {user.avatar ? (
-        <img
+        // Lazy: the Account card is off the first screen of the card row.
+        <FadeInImage
           src={user.avatar}
           alt="Your profile picture"
-          className="absolute inset-0 size-full object-cover object-center"
+          frameClassName="absolute inset-0"
+          className="size-full object-cover object-center"
         />
       ) : (
         <PageCardIcon id="users" className="size-1/2 text-white/70" />

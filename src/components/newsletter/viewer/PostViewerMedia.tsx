@@ -4,6 +4,7 @@ import type { ReactElement } from "react";
 
 import type { PostMedia } from "../../../api/newsletterApi";
 import { ChevronEndIcon, ChevronStartIcon } from "../../ui/DirectionIcons";
+import { FadeInImage } from "../../ui/FadeInImage";
 import { ROUND_ICON_BUTTON_CLASS } from "../../ui/roundIconButton";
 import { useMediaCarousel } from "./useMediaCarousel";
 import { BACKDROP_PROPS } from "./viewerLayout";
@@ -28,7 +29,14 @@ const SLIDE_CLASS =
  * A picture or a video, never cropped: on a phone it is the full width of the screen and at most three
  * quarters of its height; on a wide screen it is as large as the column allows.
  */
-const PICTURE_CLASS = "max-h-[75dvh] w-full object-contain lg:h-full lg:max-h-full";
+const VIDEO_CLASS = "max-h-[75dvh] w-full object-contain lg:h-full lg:max-h-full";
+
+/**
+ * A picture's box is fixed before the picture arrives, so the text under it does not jump: on a phone 4:5
+ * (upright), as wide as the screen and at most three quarters of its height; on a wide screen the whole column.
+ */
+const PICTURE_FRAME_CLASS =
+  "aspect-4/5 max-h-[75dvh] w-full lg:aspect-auto lg:h-full lg:max-h-full";
 
 /**
  * The arrows are for a wider screen than a phone: below 640 px the member swipes (or uses the keys). They
@@ -59,13 +67,15 @@ function MediaSlide({ item, position, total, isStart }: MediaSlideProps): ReactE
       className={SLIDE_CLASS}
     >
       {item.media_type === "video" ? (
-        <video src={item.file} controls playsInline preload="metadata" className={PICTURE_CLASS} />
+        <video src={item.file} controls playsInline preload="metadata" className={VIDEO_CLASS} />
       ) : (
-        <img
+        <FadeInImage
           src={item.file}
           alt=""
-          loading={isStart ? "eager" : "lazy"}
-          className={PICTURE_CLASS}
+          isEager={isStart}
+          frameClassName={PICTURE_FRAME_CLASS}
+          placeholderClassName="bg-white/10"
+          className="size-full object-contain"
         />
       )}
     </div>

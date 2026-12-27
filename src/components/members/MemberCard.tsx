@@ -45,6 +45,8 @@ function MemberHeading({ member }: { member: ManagerMemberRow }): ReactElement {
 interface MemberCardProps {
   member: ManagerMemberRow;
   actions: MemberCardActions;
+  /** True for a card at the top of the list, whose picture loads at once. */
+  isEager: boolean;
 }
 
 /**
@@ -54,14 +56,14 @@ interface MemberCardProps {
  * The list item is raised while its menu is open: each card's blur makes its own layer, so the menu
  * would otherwise slide under the next card.
  *
- * @param props - The member and the card's actions.
+ * @param props - The member, the card's actions and whether to load the picture at once.
  * @returns The list item.
  */
-export function MemberCard({ member, actions }: MemberCardProps): ReactElement {
+export function MemberCard({ member, actions, isEager }: MemberCardProps): ReactElement {
   return (
     <li className="relative flex min-w-0 has-[[aria-expanded=true]]:z-20">
       <article className={`flex ${PERSON_CARD_CLASS}`}>
-        <PersonCardSummary avatar={member.avatar}>
+        <PersonCardSummary avatar={member.avatar} isEager={isEager}>
           <MemberHeading member={member} />
           <MemberContacts phone={member.phone} email={member.email} />
         </PersonCardSummary>

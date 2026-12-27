@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent, FormEvent, ReactElement } from "react";
 
 import type { Post, PostList } from "../../api/newsletterApi";
-import { createPost, listPosts, uploadPostMedia } from "../../api/newsletterApi";
+import { createPost, listPosts } from "../../api/newsletterApi";
 import { logger } from "../../utils/logger";
 import { SmallButton } from "../ui/SmallButton";
 import { EmojiPickerButton } from "./EmojiPickerButton";
@@ -12,6 +12,7 @@ import type { FeedSurface } from "./feedSurface";
 import { SURFACE_BUTTON_VARIANT } from "./feedSurface";
 import { FeedStatusMessage } from "./FeedStatusMessage";
 import { PostCard } from "./PostCard";
+import { uploadPostFiles } from "./uploadPostFiles";
 
 type LoadState = { status: "loading" } | { status: "error"; message: string } | { status: "ready"; page: PostList };
 
@@ -102,8 +103,10 @@ export function PostFeed({
     setComposerError(null);
     createPost(subdomain, body)
       .then(async (post) => {
-        for (const file of composerFiles) {
-          await uploadPostMedia(subdomain, post.id, file);
+        // The post now exists: clear and reload even if some files were refused, and say which.
+        const failures = await uploadPostFiles(subdomain, post.id, composerFiles);
+        if (failures.length > 0) {
+          setComposerError(["Your post was published without these files:", ...failures].join("\n"));
         }
         setComposerBody("");
         setComposerFiles([]);
@@ -220,7 +223,11 @@ export function PostFeed({
                 </div>
               )}
             </div>
-            {composerError && <p className="text-sm text-red-400">{composerError}</p>}
+            {composerError && (
+              <p role="alert" className="whitespace-pre-line text-sm text-red-400 [overflow-wrap:anywhere]">
+                {composerError}
+              </p>
+            )}
             <SmallButton type="submit" variant="primary" disabled={posting || !composerBody.trim()}>
               {posting ? "Posting…" : "Post"}
             </SmallButton>
@@ -237,9 +244,10 @@ export function PostFeed({
       )}
 
       {state.status === "ready" &&
-        state.page.results.map((post) => (
+        state.page.results.map((post, index) => (
           <PostCard
             key={post.id}
+            isFirst={index === 0}
             subdomain={subdomain}
             post={post}
             currentUserId={currentUserId}

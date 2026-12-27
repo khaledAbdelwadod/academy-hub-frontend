@@ -11,6 +11,7 @@ import type { JoinRequestField } from "../../api/joinRequestApi";
 import { listJoinRequestFields, submitJoinRequest } from "../../api/joinRequestApi";
 import { useLogout } from "../../hooks/useLogout";
 import { AuthButton } from "../ui/AuthButton";
+import { FadeInImage } from "../ui/FadeInImage";
 import { FormField } from "../ui/FormField";
 
 /** A quiet way to sign out from a card that has no top bar around it (see AppShell). */
@@ -48,10 +49,12 @@ function AcademyHomeShell({
     <div className="flex min-h-full flex-col items-center justify-center px-5 py-10">
       <div className={`flex w-full flex-col items-center ${maxWidthClassName}`}>
         {logo && (
-          <img
+          <FadeInImage
             src={logo}
             alt={academyName}
-            className="mb-7 max-h-24 max-w-[280px] object-contain"
+            isEager
+            frameClassName="mb-7 h-24 w-[280px] max-w-full rounded-xl"
+            className="size-full object-contain"
           />
         )}
         {children}

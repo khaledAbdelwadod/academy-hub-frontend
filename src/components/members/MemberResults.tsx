@@ -7,6 +7,7 @@ import type { PagedListState } from "../../hooks/usePagedList";
 import { CardList } from "./CardList";
 import type { MemberCardActions } from "./MemberActionsMenu";
 import { MemberCard } from "./MemberCard";
+import { EAGER_CARD_COUNT } from "./PersonCardSummary";
 
 /** What an empty list says when nothing was searched for, for each role filter ("" is everyone). */
 const NOBODY_YET: Record<MemberRole | "", string> = {
@@ -48,7 +49,14 @@ export function MemberResults({ actions, ...list }: MemberResultsProps): ReactEl
       noun="members"
       label="Members"
       renderEmpty={emptyMessage}
-      renderItem={(member) => <MemberCard key={member.id} member={member} actions={actions} />}
+      renderItem={(member, index) => (
+        <MemberCard
+          key={member.id}
+          member={member}
+          actions={actions}
+          isEager={index < EAGER_CARD_COUNT}
+        />
+      )}
     />
   );
 }

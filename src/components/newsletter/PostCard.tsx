@@ -31,6 +31,8 @@ interface PostCardProps {
   isManager: boolean;
   /** What the post sits on. Defaults to "video". */
   surface?: FeedSurface;
+  /** True for the post at the top of the feed: it is on the first screen, so its pictures load at once. */
+  isFirst?: boolean;
   onChanged: (updated: Post) => void;
   onDeleted: (postId: number) => void;
 }
@@ -84,6 +86,7 @@ export function PostCard({
   currentUserId,
   isManager,
   surface = "video",
+  isFirst = false,
   onChanged,
   onDeleted,
 }: PostCardProps): ReactElement {
@@ -142,6 +145,7 @@ export function PostCard({
             avatarUrl={post.author_avatar}
             firstName={post.author_first_name}
             lastName={post.author_last_name}
+            isEager={isFirst}
           />
           <div>
             <p className={`text-sm font-semibold ${tone.name}`}>
@@ -193,12 +197,13 @@ export function PostCard({
         <PostImageGallery
           images={images}
           surface={surface}
+          isEager={isFirst}
           onOpen={(image, opener) => viewer.open({ mediaId: image.id, showComments: false }, opener)}
         />
       )}
 
       {videos.map((item) => (
-        <video key={item.id} src={item.file} controls className="mt-3 w-full rounded-lg" />
+        <video key={item.id} src={item.file} controls preload="metadata" className="mt-3 w-full rounded-lg" />
       ))}
 
       {error && <p className={`mt-2 text-sm ${tone.error}`}>{error}</p>}

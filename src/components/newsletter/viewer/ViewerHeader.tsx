@@ -51,6 +51,7 @@ export function ViewerHeader({ post, onClose, className }: ViewerHeaderProps): R
           avatarUrl={post.author_avatar}
           firstName={post.author_first_name}
           lastName={post.author_last_name}
+          isEager
         />
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-black">

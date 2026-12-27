@@ -35,8 +35,8 @@ interface CardListProps<Item, Filter extends string> {
   label: string;
   /** The line shown when the list is empty; `q` and `filter` are the search and filter it answers. */
   renderEmpty: (q: string, filter: Filter | "") => ReactNode;
-  /** One `<li>` with a key. */
-  renderItem: (item: Item) => ReactNode;
+  /** One `<li>` with a key; `index` is its place in the list, counted from 0. */
+  renderItem: (item: Item, index: number) => ReactNode;
   onLoadMore: () => void;
   onRetry: () => void;
 }

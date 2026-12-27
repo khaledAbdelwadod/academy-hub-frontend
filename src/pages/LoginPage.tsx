@@ -16,6 +16,7 @@ import { AuthCard } from "../components/auth/AuthCard";
 import type { AuthMode } from "../components/auth/AuthCard";
 import { AuthTopBar } from "../components/auth/AuthTopBar";
 import { VideoBackdrop } from "../components/auth/VideoBackdrop";
+import { FadeInImage } from "../components/ui/FadeInImage";
 import { getAcademySubdomain } from "../utils/subdomain";
 
 type BrandingState =
@@ -56,7 +57,13 @@ export function LoginPage(): ReactElement {
       <div className="flex w-full max-w-[760px] flex-col items-center">
         {academy ? (
           academy.logo ? (
-            <img src={academy.logo} alt={academy.name} className="mb-7 max-h-24 max-w-[280px] object-contain" />
+            <FadeInImage
+              src={academy.logo}
+              alt={academy.name}
+              isEager
+              frameClassName="mb-7 h-24 w-[280px] max-w-full rounded-xl"
+              className="size-full object-contain"
+            />
           ) : (
             <p className="mb-7 text-center text-3xl font-bold uppercase tracking-wider text-white sm:text-5xl">
               {academy.name}

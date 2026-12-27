@@ -85,6 +85,14 @@ export async function updateMyAcademyProfile(
   return (await response.json()) as ManagerAcademyProfile;
 }
 
+/** The first message the server gave for one form field, or null when the body has none. */
+async function readFieldMessage(response: Response, fieldName: string): Promise<string | null> {
+  const body: unknown = await response.json().catch(() => null);
+  if (!body || typeof body !== "object") return null;
+  const value: unknown = Object.entries(body).find(([key]) => key === fieldName)?.[1];
+  return Array.isArray(value) && typeof value[0] === "string" ? value[0] : null;
+}
+
 async function uploadAcademyFile(
   subdomain: string,
   path: string,
@@ -104,7 +112,9 @@ async function uploadAcademyFile(
 
   if (!response.ok) {
     if (response.status === 400) {
-      throw new ManagerAcademyError("Could not upload that file. Check its type and size.");
+      // A refused logo comes back as {"logo": ["why"]}; show that reason.
+      const reason = fieldName === "logo" ? await readFieldMessage(response, fieldName) : null;
+      throw new ManagerAcademyError(reason ?? "Could not upload that file. Check its type and size.");
     }
     throw new ManagerAcademyError("Upload failed due to a server issue. Try again shortly.");
   }

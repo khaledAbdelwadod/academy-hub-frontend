@@ -3,6 +3,7 @@
 import type { ReactElement, Ref } from "react";
 
 import { DARK_GLASS_CLASS } from "../ui/darkGlass";
+import { FadeInImage } from "../ui/FadeInImage";
 import { LineIcon } from "../ui/LineIcon";
 import { ROUND_ICON_BUTTON_DARK_CLASS } from "../ui/roundIconButton";
 import type { RailAcademy } from "./railTypes";
@@ -17,9 +18,12 @@ function AcademyLogo({ academy }: { academy: RailAcademy }): ReactElement {
   if (academy.logo) {
     return (
       <span className={`${LOGO_CIRCLE_CLASS} p-0.5`}>
-        <img
+        <FadeInImage
           src={academy.logo}
           alt={academy.name}
+          isEager
+          frameClassName="size-full rounded-full"
+          placeholderClassName="bg-neutral-800"
           className="size-full rounded-full bg-white object-contain p-px"
         />
       </span>

@@ -36,16 +36,18 @@ function Answers({ answers }: { answers: JoinRequestAnswerEntry[] }): ReactEleme
 interface RequestCardProps {
   request: ManagerMembershipRequestRow;
   actions: RequestActions;
+  /** True for a card at the top of the list, whose picture loads at once. */
+  isEager: boolean;
 }
 
 /**
  * The picture with the name, request age, phone, email, gender and birth date beside it; the answers under
  * them; and the two buttons at the bottom, with the last failure above them.
  *
- * @param props - The request and the card's actions.
+ * @param props - The request, the card's actions and whether to load the picture at once.
  * @returns The list item.
  */
-export function RequestCard({ request, actions }: RequestCardProps): ReactElement {
+export function RequestCard({ request, actions, isEager }: RequestCardProps): ReactElement {
   const fullName = `${request.first_name} ${request.last_name}`;
   const isBusy = actions.busyIds.has(request.id);
   const error = actions.errors[request.id];
@@ -54,7 +56,7 @@ export function RequestCard({ request, actions }: RequestCardProps): ReactElemen
     <li className="flex min-w-0">
       <article aria-busy={isBusy} className={`flex flex-col ${PERSON_CARD_CLASS}`}>
         <div className="flex border-b border-white/10">
-          <PersonCardSummary avatar={request.avatar}>
+          <PersonCardSummary avatar={request.avatar} isEager={isEager}>
             <h2 className="px-1 text-base font-bold leading-6 [overflow-wrap:anywhere] sm:text-lg">
               <bdi>{fullName}</bdi>
             </h2>

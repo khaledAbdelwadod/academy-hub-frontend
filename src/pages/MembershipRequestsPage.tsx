@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 
-import { CardList, SearchBox } from "../components/members";
+import { CardList, EAGER_CARD_COUNT, SearchBox } from "../components/members";
 import { RequestCard } from "../components/requests";
 import { useMembershipRequestList } from "../hooks/useMembershipRequestList";
 import { useRequestActions } from "../hooks/useRequestActions";
@@ -38,7 +38,9 @@ function MembershipRequests({ subdomain }: { subdomain: string }): ReactElement 
         noun="requests"
         label="Membership requests"
         renderEmpty={emptyMessage}
-        renderItem={(request) => <RequestCard key={request.id} request={request} actions={actions} />}
+        renderItem={(request, index) => (
+          <RequestCard key={request.id} request={request} actions={actions} isEager={index < EAGER_CARD_COUNT} />
+        )}
         onLoadMore={loadMore}
         onRetry={retry}
       />
