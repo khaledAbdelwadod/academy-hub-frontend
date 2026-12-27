@@ -1,0 +1,85 @@
+/** A grid of person cards and everything shown instead of it: placeholders, empty, error. */
+
+import type { ReactElement, ReactNode } from "react";
+
+import type { PagedListState } from "../../hooks/usePagedList";
+import { SmallButton } from "../ui/SmallButton";
+import { DARK_ERROR_CLASS, DARK_GLASS_CLASS } from "../ui/darkGlass";
+import { LoadMore } from "./LoadMore";
+
+const GRID_CLASS = "grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3";
+const PLACEHOLDER_COUNT = 8;
+
+/** Empty glass cards standing in while the first page loads. */
+function Placeholders({ noun }: { noun: string }): ReactElement {
+  return (
+    <>
+      <p role="status" className="sr-only">
+        Loading {noun}…
+      </p>
+      <div aria-hidden="true" className={GRID_CLASS}>
+        {Array.from({ length: PLACEHOLDER_COUNT }, (_, index) => (
+          <div key={index} className={`h-40 xl:h-48 rounded-[22px] motion-safe:animate-pulse ${DARK_GLASS_CLASS}`} />
+        ))}
+      </div>
+    </>
+  );
+}
+
+interface CardListProps<Item> {
+  state: PagedListState<Item>;
+  isUpdating: boolean;
+  /** What is listed, plural and lower case, for the status and loading lines. */
+  noun: string;
+  /** The accessible name of the list. */
+  label: string;
+  /** The line shown when the list is empty; `q` is the search it answers. */
+  renderEmpty: (q: string) => ReactNode;
+  /** One `<li>` with a key. */
+  renderItem: (item: Item) => ReactNode;
+  onLoadMore: () => void;
+  onRetry: () => void;
+}
+
+/**
+ * The list in whichever state it is.
+ *
+ * @param props - The list state, its wording, how to draw an item, and how to load more or retry.
+ * @returns The cards or the matching message.
+ */
+export function CardList<Item>(props: CardListProps<Item>): ReactElement {
+  const { state, isUpdating, noun, label, renderEmpty, renderItem, onLoadMore, onRetry } = props;
+
+  if (state.status === "loading") return <Placeholders noun={noun} />;
+
+  if (state.status === "error") {
+    return (
+      <div role="alert" className={`flex flex-col items-center gap-3 ${DARK_ERROR_CLASS}`}>
+        <p>{state.message}</p>
+        <SmallButton variant="dark" onClick={onRetry}>
+          Try again
+        </SmallButton>
+      </div>
+    );
+  }
+
+  return (
+    <div aria-busy={isUpdating} className={`flex flex-col gap-3 ${isUpdating ? "opacity-60" : ""}`}>
+      <p role="status" className="sr-only">
+        {isUpdating ? "Updating…" : `${state.count} ${noun}`}
+      </p>
+      {state.items.length === 0 ? (
+        <p className={`rounded-[22px] px-4 py-8 text-center text-white [overflow-wrap:anywhere] ${DARK_GLASS_CLASS}`}>
+          {renderEmpty(state.q)}
+        </p>
+      ) : (
+        <ul role="list" aria-label={label} className={GRID_CLASS}>
+          {state.items.map(renderItem)}
+        </ul>
+      )}
+      {state.next && !isUpdating && (
+        <LoadMore noun={noun} hasFailed={state.more === "error"} onLoadMore={onLoadMore} />
+      )}
+    </div>
+  );
+}

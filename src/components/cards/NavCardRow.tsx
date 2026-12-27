@@ -17,6 +17,7 @@ import { HomeCard } from "./HomeCard";
 import { MemberCountBoxes } from "./MemberCountBoxes";
 import { PageCard } from "./PageCard";
 import { AccountIcon, HomeIcon, PageCardIcon } from "./pageCardIcons";
+import { PendingRequestsBox } from "./PendingRequestsBox";
 import type { RailAcademy } from "./railTypes";
 import { WwwHomeBody } from "./WwwHomeBody";
 
@@ -125,6 +126,9 @@ function buildCards({ user, scope, showSubscriptionsToken, accountView }: BuildC
       content: (
         <PageCard id={id}>
           {id === "members" && scope.kind === "academy" && <MemberCountBoxes subdomain={scope.subdomain} />}
+          {id === "membership-requests" && scope.kind === "academy" && (
+            <PendingRequestsBox subdomain={scope.subdomain} />
+          )}
         </PageCard>
       ),
     })),
