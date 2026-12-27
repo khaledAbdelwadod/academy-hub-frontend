@@ -5,4 +5,5 @@ export { MemberContacts } from "./MemberContacts";
 export { MemberResults } from "./MemberResults";
 export { MemberSearchBar } from "./MemberSearchBar";
 export { PERSON_CARD_CLASS, PersonCardSummary } from "./PersonCardSummary";
+export { RoleFilter } from "./RoleFilter";
 export { SearchBox } from "./SearchBox";

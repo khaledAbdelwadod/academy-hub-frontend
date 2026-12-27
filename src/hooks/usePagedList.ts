@@ -1,4 +1,4 @@
-/** A searchable list shown as cards: debounced search, loading page by page, and refreshing after a change. */
+/** A searchable list shown as cards: debounced search, a filter, loading page by page, and refreshing after a change. */
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -17,30 +17,32 @@ export interface ListPage<Item> {
 }
 
 /** Where a list comes from. Pass a module-level constant: the hook reloads when it changes. */
-export interface PagedListSource<Item> {
+export interface PagedListSource<Item, Filter extends string = never> {
   /** What is listed, plural and lower case, for error messages and logs. */
   noun: string;
-  /** The first page's address for a search and page size. */
-  buildUrl: (subdomain: string, query: { q: string; limit: string }) => string;
+  /** The first page's address for a search, a filter ("" for none) and a page size. */
+  buildUrl: (subdomain: string, query: { q: string; filter: Filter | ""; limit: string }) => string;
   fetchPage: (url: string, signal: AbortSignal) => Promise<ListPage<Item>>;
   /** Fetch the page a previous response's `next` link points to. */
   fetchNextPage: (next: string, signal: AbortSignal) => Promise<ListPage<Item>>;
 }
 
 /** What the list was last asked for. A new `version` means "fetch again". */
-interface ListRequest {
+interface ListRequest<Filter extends string> {
   q: string;
+  filter: Filter | "";
   limit: number;
   version: number;
 }
 
-export type PagedListState<Item> =
+export type PagedListState<Item, Filter extends string = never> =
   | { status: "loading" }
   | { status: "error"; message: string }
   | {
       status: "ready";
-      /** The search and the request these items answer. */
+      /** The search, the filter and the request these items answer. */
       q: string;
+      filter: Filter | "";
       version: number;
       items: Item[];
       count: number;
@@ -48,9 +50,13 @@ export type PagedListState<Item> =
       more: "idle" | "loading" | "error";
     };
 
-export interface PagedList<Item> {
-  state: PagedListState<Item>;
-  /** True while the shown items are older than the search box or the last change. */
+export interface PagedList<Item, Filter extends string = never> {
+  state: PagedListState<Item, Filter>;
+  /** The chosen filter, "" for none. */
+  filter: Filter | "";
+  /** Choose a filter: the list starts again from its first page, with what is in the search box. */
+  setFilter: (filter: Filter | "") => void;
+  /** True while the shown items are older than the search box, the filter or the last change. */
   isUpdating: boolean;
   loadMore: () => void;
   /** Fetch the items already shown again, keeping them on screen meanwhile. */
@@ -66,22 +72,22 @@ function appendPage<Item extends { id: number }>(shown: Item[], added: Item[]): 
 }
 
 /** Fetch the first page for each new request; a newer request cancels the one before. */
-function useFirstPage<Item>(
-  source: PagedListSource<Item>,
+function useFirstPage<Item, Filter extends string>(
+  source: PagedListSource<Item, Filter>,
   subdomain: string,
-  request: ListRequest,
-  setState: (state: PagedListState<Item>) => void,
+  request: ListRequest<Filter>,
+  setState: (state: PagedListState<Item, Filter>) => void,
 ): void {
   useEffect(() => {
     const controller = new AbortController();
-    const { q, limit, version } = request;
-    const url = source.buildUrl(subdomain, { q, limit: String(limit) });
+    const { q, filter, limit, version } = request;
+    const url = source.buildUrl(subdomain, { q, filter, limit: String(limit) });
 
     async function load(): Promise<void> {
       try {
         const page = await source.fetchPage(url, controller.signal);
         const { results: items, count, next } = page;
-        setState({ status: "ready", q, version, items, count, next, more: "idle" });
+        setState({ status: "ready", q, filter, version, items, count, next, more: "idle" });
       } catch (error) {
         if (controller.signal.aborted) return;
         const message = toErrorMessage(error, `Could not load ${source.noun}.`);
@@ -96,12 +102,12 @@ function useFirstPage<Item>(
 }
 
 /** Ask for the following page and add it to the list, unless the list has been asked for anew meanwhile. */
-function useLoadMore<Item extends { id: number }>(
-  source: PagedListSource<Item>,
-  state: PagedListState<Item>,
-  setState: (change: (current: PagedListState<Item>) => PagedListState<Item>) => void,
+function useLoadMore<Item extends { id: number }, Filter extends string>(
+  source: PagedListSource<Item, Filter>,
+  state: PagedListState<Item, Filter>,
+  setState: (change: (current: PagedListState<Item, Filter>) => PagedListState<Item, Filter>) => void,
   isUpdating: boolean,
-  request: ListRequest,
+  request: ListRequest<Filter>,
 ): () => void {
   const moreController = useRef<AbortController | null>(null);
 
@@ -113,7 +119,7 @@ function useLoadMore<Item extends { id: number }>(
     const { next, version } = state;
     const controller = new AbortController();
     moreController.current = controller;
-    type Ready = Extract<PagedListState<Item>, { status: "ready" }>;
+    type Ready = Extract<PagedListState<Item, Filter>, { status: "ready" }>;
     const update = (change: (ready: Ready) => Ready): void =>
       setState((current) => (current.status === "ready" && current.version === version ? change(current) : current));
 
@@ -139,20 +145,20 @@ function useLoadMore<Item extends { id: number }>(
 }
 
 /**
- * Keep an academy's list for a search term.
+ * Keep an academy's list for a search term and a filter.
  *
  * @param source - Where the list comes from.
  * @param subdomain - The academy's subdomain.
  * @param term - What is in the search box, as typed.
- * @returns The list state and the actions to load more, refresh and retry.
+ * @returns The list state, the chosen filter and the actions to filter, load more, refresh and retry.
  */
-export function usePagedList<Item extends { id: number }>(
-  source: PagedListSource<Item>,
+export function usePagedList<Item extends { id: number }, Filter extends string = never>(
+  source: PagedListSource<Item, Filter>,
   subdomain: string,
   term: string,
-): PagedList<Item> {
-  const [request, setRequest] = useState<ListRequest>({ q: "", limit: PAGE_SIZE, version: 0 });
-  const [state, setState] = useState<PagedListState<Item>>({ status: "loading" });
+): PagedList<Item, Filter> {
+  const [request, setRequest] = useState<ListRequest<Filter>>({ q: "", filter: "", limit: PAGE_SIZE, version: 0 });
+  const [state, setState] = useState<PagedListState<Item, Filter>>({ status: "loading" });
   const q = term.trim();
 
   useFirstPage(source, subdomain, request, setState);
@@ -160,11 +166,21 @@ export function usePagedList<Item extends { id: number }>(
   useEffect(() => {
     const timeout = window.setTimeout(() => {
       setRequest((current) =>
-        current.q === q ? current : { q, limit: PAGE_SIZE, version: current.version + 1 },
+        current.q === q ? current : { ...current, q, limit: PAGE_SIZE, version: current.version + 1 },
       );
     }, SEARCH_DELAY_MS);
     return () => window.clearTimeout(timeout);
   }, [q]);
+
+  // A click is not typing: the filter is asked for at once, taking the search text along without its delay.
+  const setFilter = useCallback(
+    (filter: Filter | "") => {
+      setRequest((current) =>
+        current.filter === filter ? current : { q, filter, limit: PAGE_SIZE, version: current.version + 1 },
+      );
+    },
+    [q],
+  );
 
   const isUpdating = state.status === "ready" && (state.version !== request.version || state.q !== q);
   const loadMore = useLoadMore(source, state, setState, isUpdating, request);
@@ -183,5 +199,5 @@ export function usePagedList<Item extends { id: number }>(
     setRequest((current) => ({ ...current, limit: PAGE_SIZE, version: current.version + 1 }));
   }, []);
 
-  return { state, isUpdating, loadMore, refresh, retry };
+  return { state, filter: request.filter, setFilter, isUpdating, loadMore, refresh, retry };
 }

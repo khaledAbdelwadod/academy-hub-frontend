@@ -26,15 +26,15 @@ function Placeholders({ noun }: { noun: string }): ReactElement {
   );
 }
 
-interface CardListProps<Item> {
-  state: PagedListState<Item>;
+interface CardListProps<Item, Filter extends string> {
+  state: PagedListState<Item, Filter>;
   isUpdating: boolean;
   /** What is listed, plural and lower case, for the status and loading lines. */
   noun: string;
   /** The accessible name of the list. */
   label: string;
-  /** The line shown when the list is empty; `q` is the search it answers. */
-  renderEmpty: (q: string) => ReactNode;
+  /** The line shown when the list is empty; `q` and `filter` are the search and filter it answers. */
+  renderEmpty: (q: string, filter: Filter | "") => ReactNode;
   /** One `<li>` with a key. */
   renderItem: (item: Item) => ReactNode;
   onLoadMore: () => void;
@@ -47,7 +47,7 @@ interface CardListProps<Item> {
  * @param props - The list state, its wording, how to draw an item, and how to load more or retry.
  * @returns The cards or the matching message.
  */
-export function CardList<Item>(props: CardListProps<Item>): ReactElement {
+export function CardList<Item, Filter extends string = never>(props: CardListProps<Item, Filter>): ReactElement {
   const { state, isUpdating, noun, label, renderEmpty, renderItem, onLoadMore, onRetry } = props;
 
   if (state.status === "loading") return <Placeholders noun={noun} />;
@@ -70,7 +70,7 @@ export function CardList<Item>(props: CardListProps<Item>): ReactElement {
       </p>
       {state.items.length === 0 ? (
         <p className={`rounded-[22px] px-4 py-8 text-center text-white [overflow-wrap:anywhere] ${DARK_GLASS_CLASS}`}>
-          {renderEmpty(state.q)}
+          {renderEmpty(state.q, state.filter)}
         </p>
       ) : (
         <ul role="list" aria-label={label} className={GRID_CLASS}>
