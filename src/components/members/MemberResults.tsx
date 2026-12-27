@@ -9,7 +9,7 @@ import { LoadMore } from "./LoadMore";
 import type { MemberCardActions } from "./MemberActionsMenu";
 import { MemberCard } from "./MemberCard";
 
-const GRID_CLASS = "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4";
+const GRID_CLASS = "grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3";
 const PLACEHOLDER_COUNT = 8;
 
 /** Empty glass cards standing in while the first page loads. */
@@ -21,7 +21,7 @@ function MemberPlaceholders(): ReactElement {
       </p>
       <div aria-hidden="true" className={GRID_CLASS}>
         {Array.from({ length: PLACEHOLDER_COUNT }, (_, index) => (
-          <div key={index} className={`h-56 rounded-[22px] motion-safe:animate-pulse ${DARK_GLASS_CLASS}`} />
+          <div key={index} className={`h-40 xl:h-48 rounded-[22px] motion-safe:animate-pulse ${DARK_GLASS_CLASS}`} />
         ))}
       </div>
     </>
@@ -37,7 +37,7 @@ function EmptyMessage({ q }: { q: string }): ReactElement {
           No members match “<bdi>{q}</bdi>”.
         </>
       ) : (
-        'No members yet. Use "Add member" to add the first one.'
+        'No members yet. Use "+ Member" to add the first one.'
       )}
     </p>
   );

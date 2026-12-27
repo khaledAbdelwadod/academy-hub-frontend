@@ -1,6 +1,6 @@
 /**
  * Layout for signed-in screens: the backdrop (the grass picture on the card row and the Members page, the login
- * video elsewhere), the pages' top bar (back arrow, title over the grass, bell), alert strip, and the active screen. The card row draws its own rail and
+ * video elsewhere), the pages' title bar (Back, title, bell), alert strip, and the active screen. The card row draws its own rail and
  * top bar; the shell hands it the academy's logo and the bell.
  */
 
@@ -26,7 +26,7 @@ import type { HomeRouteState, ShellContext } from "./shellContext";
 
 /**
  * The signed-in layout: backdrop (the grass on the card row and the Members page, the video on other pages), the
- * pages' top bar, warning
+ * pages' title bar, warning
  * strip, and the routed screen in `<main>`.
  *
  * @returns The layout, or a redirect to the login page when nobody is signed in.
@@ -83,11 +83,7 @@ export function AppShell(): ReactElement {
 
   const bell =
     showBell && subdomain ? (
-      <NotificationBell
-        subdomain={subdomain}
-        onOpenNotification={handleOpenNotification}
-        tone={isOnPage && location.pathname !== PAGE_CARDS.members.path ? "light" : "dark"}
-      />
+      <NotificationBell subdomain={subdomain} onOpenNotification={handleOpenNotification} />
     ) : null;
   // Only an academy member gets the academy's logo on the card row's rail (not www, not a non-member).
   const cardRowAcademy =
@@ -108,8 +104,8 @@ export function AppShell(): ReactElement {
   // generic pool on www - because the translucent white panels of the pages (and of the non-member screen,
   // which is also at the card row's address) are made for a video behind them.
   const isNonMemberScreen = membership.status === "ready" && !isMember;
-  const grassTitle = location.pathname === PAGE_CARDS.members.path ? PAGE_CARDS.members.label : null;
-  const hasVideoBackdrop = (isOnPage && grassTitle === null) || isNonMemberScreen;
+  const isGrassPage = location.pathname === PAGE_CARDS.members.path;
+  const hasVideoBackdrop = (isOnPage && !isGrassPage) || isNonMemberScreen;
   const academyVideo = membership.status === "ready" ? membership.membership.academy_login_background_video : null;
 
   return (
@@ -122,7 +118,7 @@ export function AppShell(): ReactElement {
 
       <div className="flex min-h-0 flex-1 flex-col">
         {showTopBar && isOnPage && (
-          <AppTopBar onBack={goBackToCards} grassTitle={grassTitle}>
+          <AppTopBar pathname={location.pathname} onBack={goBackToCards}>
             {bell}
           </AppTopBar>
         )}

@@ -1,32 +1,30 @@
-/** The fixed bar over the windows: the title of the window in view, and the bell. */
+/** The fixed bar over the windows: the standard title bar, lined up with the windows below it. */
 
 import type { ReactElement, ReactNode } from "react";
 
-import { DARK_GLASS_CLASS } from "../ui/darkGlass";
-
-/** Its side margins match the windows' (see the row slots in `CardRow.tsx`), so the edges line up. */
-const BAR_CLASS =
-  "relative z-20 mx-1.5 mt-1.5 flex h-14 shrink-0 items-center justify-between gap-2 rounded-2xl " +
-  `ps-4 pe-1.5 text-white lg:mx-14 lg:ps-6 ${DARK_GLASS_CLASS}`;
+import { TitleBar } from "../ui/TitleBar";
 
 interface CardRowHeaderProps {
   title: string;
+  /** Set while the window in view shows an inner view; the bar then has a Back button that leaves it. */
+  onBack?: (() => void) | undefined;
   /** What sits at the end of the bar: the notification bell, or nothing. */
   children?: ReactNode;
 }
 
 /**
- * The top bar of the card row. It stays still while the windows slide; only its title changes. A long
- * title takes a second line and is then cut off.
+ * The top bar of the card row. It stays still while the windows slide; only its title and Back button change.
  *
- * @param props - The title of the window in view, and the content for the end of the bar.
+ * @param props - The title of the window in view, its Back action if any, and the content for the end of the bar.
  * @returns The bar.
  */
-export function CardRowHeader({ title, children }: CardRowHeaderProps): ReactElement {
+export function CardRowHeader({ title, onBack, children }: CardRowHeaderProps): ReactElement {
+  // From `lg` the windows have wider side margins for the arrow buttons (see the row slots in `CardRow.tsx`).
   return (
-    <header className={BAR_CLASS}>
-      <h1 className="line-clamp-2 min-w-0 text-lg font-semibold leading-tight [overflow-wrap:anywhere]">{title}</h1>
-      {children}
-    </header>
+    <div className="shrink-0 lg:px-12.5">
+      <TitleBar title={title} onBack={onBack}>
+        {children}
+      </TitleBar>
+    </div>
   );
 }

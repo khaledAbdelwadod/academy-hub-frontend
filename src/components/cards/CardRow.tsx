@@ -20,6 +20,8 @@ export interface RowCard {
   label: string;
   /** What the top bar says while the card is in view; also the name of the card's icon in the rail. */
   title: string;
+  /** Set while the card shows an inner view: the top bar's Back button, which returns from it. */
+  onBack?: (() => void) | undefined;
   /** The card's icon in the rail and the sidebar. */
   icon: ReactNode;
   /** The card itself. Its outer element carries `CARD_SURFACE_CLASS`; its main control carries `data-card-focus`. */
@@ -126,7 +128,9 @@ export function CardRow({
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <CardRowHeader title={cards[current]?.title ?? ""}>{bell}</CardRowHeader>
+        <CardRowHeader title={cards[current]?.title ?? ""} onBack={cards[current]?.onBack}>
+          {bell}
+        </CardRowHeader>
 
         <div ref={regionRef} className="relative min-h-0 flex-1">
           <ul ref={rowRef} role="list" aria-label="Navigation cards" className={ROW_CLASS}>

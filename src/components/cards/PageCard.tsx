@@ -1,4 +1,4 @@
-/** A card that opens one page (Members, Teams, ...): icon, optional extra content and a green "Open" button. The whole card is one link. */
+/** A card that opens one page (Members, Teams, ...): an icon or its own content, and a green "Open" button. The whole card is one link. */
 
 import type { ReactElement, ReactNode } from "react";
 import { Link } from "react-router-dom";
@@ -18,7 +18,7 @@ const OPEN_BUTTON_CLASS =
 
 interface PageCardProps {
   id: PageCardId;
-  /** Shown between the icon and the button. It sits inside the link, so it must hold no controls. */
+  /** Shown instead of the icon, above the button. It sits inside the link, so it must hold no controls. */
   children?: ReactNode;
 }
 
@@ -26,7 +26,7 @@ interface PageCardProps {
  * A card that opens one page. The page's name is shown by the row's top bar, so on the card it is only
  * part of the link's accessible name.
  *
- * @param props - Which page card this is, and anything extra to show on it.
+ * @param props - Which page card this is, and its own content if the icon is not wanted.
  * @returns The card as a link.
  */
 export function PageCard({ id, children }: PageCardProps): ReactElement {
@@ -39,13 +39,14 @@ export function PageCard({ id, children }: PageCardProps): ReactElement {
       className={`${CARD_SURFACE_CLASS} ${CARD_FOCUS_RING_CLASS} ${CARD_PADDING_CLASS} items-center motion-safe:active:scale-[0.98] motion-safe:hover:-translate-y-1`}
     >
       <span className="sr-only">{label} </span>
-      <span
-        aria-hidden="true"
-        className="my-auto flex size-[92px] shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white min-[900px]:size-28"
-      >
-        <PageCardIcon id={id} className="size-[46px] min-[900px]:size-14" />
-      </span>
-      {children}
+      {children || (
+        <span
+          aria-hidden="true"
+          className="my-auto flex size-[92px] shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white min-[900px]:size-28"
+        >
+          <PageCardIcon id={id} className="size-[46px] min-[900px]:size-14" />
+        </span>
+      )}
       <span className={OPEN_BUTTON_CLASS}>Open</span>
     </Link>
   );

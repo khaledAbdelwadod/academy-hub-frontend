@@ -5,6 +5,8 @@ import type { ReactElement, ReactNode } from "react";
 import type { AuthUser } from "../../api/authApi";
 import type { MyMembership } from "../../api/membershipApi";
 import { useAuth } from "../../state/AuthContext";
+import { useAccountSettingsView } from "../profile/useAccountSettingsView";
+import type { AccountSettingsViewControls } from "../profile/useAccountSettingsView";
 import { AcademyHomeBody } from "./AcademyHomeBody";
 import { AccountCard } from "./AccountCard";
 import { BlockedHomeBody } from "./BlockedHomeBody";
@@ -74,6 +76,7 @@ interface BuildCardsInput {
   user: AuthUser;
   scope: NavCardScope;
   showSubscriptionsToken: string | null;
+  accountView: AccountSettingsViewControls;
 }
 
 /**
@@ -87,7 +90,7 @@ function homeTitle(scope: NavCardScope): string {
 }
 
 /** The cards in display order: account, Home, then the page cards this user may open. */
-function buildCards({ user, scope, showSubscriptionsToken }: BuildCardsInput): RowCard[] {
+function buildCards({ user, scope, showSubscriptionsToken, accountView }: BuildCardsInput): RowCard[] {
   const roles = scope.kind === "academy" ? scope.membership.roles : [];
   const isBlocked = scope.kind === "academy" && scope.membership.subscription_blocked;
   const pageCardIds = listPageCardIds({ roles, isSuperuser: user.is_superuser, isBlocked });
@@ -98,7 +101,8 @@ function buildCards({ user, scope, showSubscriptionsToken }: BuildCardsInput): R
       label: "Account",
       title: "Account",
       icon: <AccountIcon className={RAIL_ICON_CLASS} />,
-      content: <AccountCard user={user} roles={roles} />,
+      onBack: accountView.panel === null ? undefined : accountView.close,
+      content: <AccountCard user={user} roles={roles} view={accountView} />,
     },
     {
       id: "home",
@@ -154,9 +158,11 @@ export function NavCardRow({
   bell,
 }: NavCardRowProps): ReactElement | null {
   const { user } = useAuth();
+  // Held here, not in the Account card: the row's top bar shows the settings view's Back button.
+  const accountView = useAccountSettingsView();
   if (!user) return null;
 
-  const cards = buildCards({ user, scope, showSubscriptionsToken });
+  const cards = buildCards({ user, scope, showSubscriptionsToken, accountView });
 
   // Open on Home; after a page, on that page's card; "View" on the strip always means Home.
   const returnedCardId = pageCardIdForPath(returnPath);
