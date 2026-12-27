@@ -28,6 +28,9 @@ export type NavCardScope =
 /** Size of a window's icon in the rail and the sidebar. */
 const RAIL_ICON_CLASS = "size-5 shrink-0";
 
+/** Position of the account card in the row. */
+const ACCOUNT_CARD_INDEX = 0;
+
 /** Position of the Home card in the row: the account card comes first. */
 const HOME_CARD_INDEX = 1;
 
@@ -168,10 +171,13 @@ export function NavCardRow({
 
   const cards = buildCards({ user, scope, showSubscriptionsToken, accountView });
 
-  // Open on Home; after a page, on that page's card; "View" on the strip always means Home.
+  // Open on Home; after a page, on that page's card; "View" on the strip always means Home. Coming back to
+  // the Account forms (the history brings them back) opens on their card, where the row is locked.
   const returnedCardId = pageCardIdForPath(returnPath);
   const returnedIndex = returnedCardId ? cards.findIndex((card) => card.id === returnedCardId) : -1;
   const hasReturned = showSubscriptionsToken === null && returnedIndex !== -1;
+  const pageIndex = hasReturned ? returnedIndex : HOME_CARD_INDEX;
+  const initialIndex = accountView.panel === null ? pageIndex : ACCOUNT_CARD_INDEX;
   const slideTo =
     showSubscriptionsToken === null
       ? null
@@ -180,7 +186,7 @@ export function NavCardRow({
   return (
     <CardRow
       cards={cards}
-      initialIndex={hasReturned ? returnedIndex : HOME_CARD_INDEX}
+      initialIndex={initialIndex}
       focusStartCard={hasReturned}
       slideTo={slideTo}
       academy={academy}

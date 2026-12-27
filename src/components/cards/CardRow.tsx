@@ -12,6 +12,10 @@ import { useBlockRowWheel } from "./useBlockRowWheel";
 import { useCardRowScroll } from "./useCardRowScroll";
 import { useRowKeys } from "./useRowKeys";
 import type { RowKeyMove } from "./useRowKeys";
+import { useRowLock } from "./useRowLock";
+import { useShownCardIndex } from "./useShownCardIndex";
+import { useSlideRequest } from "./useSlideRequest";
+import type { SlideRequest } from "./useSlideRequest";
 
 /** One card in the row. */
 export interface RowCard {
@@ -20,18 +24,15 @@ export interface RowCard {
   label: string;
   /** What the top bar says while the card is in view; also the name of the card's icon in the rail. */
   title: string;
-  /** Set while the card shows an inner view: the top bar's Back button, which returns from it. */
+  /**
+   * Set while the card shows an inner view: the top bar's Back button, which returns from it. The row is held
+   * on the card meanwhile.
+   */
   onBack?: (() => void) | undefined;
   /** The card's icon in the rail and the sidebar. */
   icon: ReactNode;
   /** The card itself. Its outer element carries `CARD_SURFACE_CLASS`; its main control carries `data-card-focus`. */
   content: ReactNode;
-}
-
-/** A request to slide the row to a card; a new `token` makes a new request. */
-export interface SlideRequest {
-  index: number;
-  token: string;
 }
 
 interface CardRowProps {
@@ -40,7 +41,7 @@ interface CardRowProps {
   initialIndex: number;
   /** Give keyboard focus to the starting card (used when coming back from a page). */
   focusStartCard: boolean;
-  /** Slides the row to a card when `token` changes. */
+  /** Slides the row to a card when `token` changes, closing an inner view first. */
   slideTo: SlideRequest | null;
   /** The academy whose logo heads the rail; null on www. */
   academy: RailAcademy | null;
@@ -50,7 +51,7 @@ interface CardRowProps {
 
 /** The row itself: one full-width slot per card, snapping one card at a time. */
 const ROW_CLASS =
-  "absolute inset-0 flex snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
+  "absolute inset-0 flex snap-x snap-mandatory overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
 
 /**
  * A slot is as wide as the row, so the neighbouring cards are out of sight; its padding is the card's
@@ -68,6 +69,7 @@ function focusSlot(row: HTMLUListElement, index: number): void {
  * The card row screen. The rail and the top bar stay still; the row between them holds one full-width card
  * at a time and moves by the arrows, the keys, a swipe or the rail's icons and sidebar (never by the mouse
  * wheel or trackpad). The next card comes from the end side: the right in English, the left in Arabic.
+ * While a card shows an inner view the row is locked on it: no swipe, keys, arrows or rail jumps.
  *
  * @param props - The cards, where to start, whether to focus the start card, an optional slide request,
  * and what the rail and the top bar show.
@@ -84,19 +86,25 @@ export function CardRow({
   const regionRef = useRef<HTMLDivElement>(null);
   const railRef = useRef<HTMLElement>(null);
   const { rowRef, current, centerOn, setCurrent } = useCardRowScroll(initialIndex);
+  // `current` is where the row rests or is heading; `shownIndex` follows it while it moves.
+  const shownIndex = useShownCardIndex(rowRef, initialIndex);
   const [announcedIndex, setAnnouncedIndex] = useState<number | null>(null);
   const [start] = useState({ index: initialIndex, shouldFocus: focusStartCard });
   const lastIndex = cards.length - 1;
+  const innerViewIndex = cards.findIndex((card) => card.onBack !== undefined);
+  const lockedIndex = innerViewIndex === -1 ? null : innerViewIndex;
+  const isLocked = lockedIndex !== null;
 
   const moveTo = useCallback(
     (index: number, shouldFocus: boolean) => {
+      if (isLocked) return;
       const target = Math.max(0, Math.min(lastIndex, index));
       if (shouldFocus && rowRef.current) focusSlot(rowRef.current, target);
       centerOn(target, true);
       setCurrent(target);
       setAnnouncedIndex(target);
     },
-    [lastIndex, rowRef, centerOn, setCurrent],
+    [isLocked, lastIndex, rowRef, centerOn, setCurrent],
   );
 
   useBlockRowWheel(rowRef);
@@ -110,12 +118,8 @@ export function CardRow({
     if (start.shouldFocus && rowRef.current) focusSlot(rowRef.current, start.index);
   }, [start, rowRef]);
 
-  // A slide request only scrolls; the current card (and so the title) follows once the row has come to rest.
-  const slideToken = slideTo?.token ?? null;
-  const slideIndex = slideTo?.index ?? null;
-  useEffect(() => {
-    if (slideToken !== null && slideIndex !== null) centerOn(slideIndex, true);
-  }, [slideToken, slideIndex, centerOn]);
+  useRowLock({ rowRef, lockedIndex, centerOn, setCurrent });
+  useSlideRequest({ slideTo, isLocked, onLeave: cards[innerViewIndex]?.onBack, centerOn });
 
   return (
     <div className="flex h-full">
@@ -123,30 +127,45 @@ export function CardRow({
         ref={railRef}
         academy={academy}
         windows={cards}
-        currentIndex={current}
+        currentIndex={shownIndex}
+        isLocked={isLocked}
         onJump={(index) => moveTo(index, false)}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <CardRowHeader title={cards[current]?.title ?? ""} onBack={cards[current]?.onBack}>
+        <CardRowHeader title={cards[shownIndex]?.title ?? ""} onBack={cards[shownIndex]?.onBack}>
           {bell}
         </CardRowHeader>
 
         <div ref={regionRef} className="relative min-h-0 flex-1">
-          <ul ref={rowRef} role="list" aria-label="Navigation cards" className={ROW_CLASS}>
+          <ul
+            ref={rowRef}
+            role="list"
+            aria-label="Navigation cards"
+            // Hidden overflow stops swipes and the trackpad while the row is locked.
+            className={`${ROW_CLASS} ${isLocked ? "overflow-x-hidden" : "overflow-x-auto"}`}
+          >
             {cards.map((card, index) => (
-              <li key={card.id} className={SLOT_CLASS} data-current={index === current}>
+              <li
+                key={card.id}
+                className={SLOT_CLASS}
+                data-current={index === current}
+                // While locked, Tab must not reach (and so scroll to) another card.
+                inert={isLocked && index !== lockedIndex}
+              >
                 {card.content}
               </li>
             ))}
           </ul>
 
-          <RowArrows
-            canGoPrevious={current > 0}
-            canGoNext={current < lastIndex}
-            onPrevious={() => moveTo(current - 1, false)}
-            onNext={() => moveTo(current + 1, false)}
-          />
+          {!isLocked && (
+            <RowArrows
+              canGoPrevious={current > 0}
+              canGoNext={current < lastIndex}
+              onPrevious={() => moveTo(current - 1, false)}
+              onNext={() => moveTo(current + 1, false)}
+            />
+          )}
         </div>
       </div>
 

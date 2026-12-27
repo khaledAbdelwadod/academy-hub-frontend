@@ -44,6 +44,8 @@ interface RailTopProps {
   /** The id of the sidebar the button opens and closes. */
   sidebarId: string;
   buttonRef?: Ref<HTMLButtonElement>;
+  /** Dims the button and ignores presses; it stays focusable. */
+  isDisabled?: boolean;
   onToggle: () => void;
 }
 
@@ -51,7 +53,7 @@ interface RailTopProps {
  * The logo and the ☰ button. The rail and the sidebar both draw it, at the same place, so the button seems
  * to stay put while the sidebar slides out.
  *
- * @param props - The academy, whether the sidebar is expanded, its id, and what pressing ☰ does.
+ * @param props - The academy, whether the sidebar is expanded, its id, whether ☰ is off, and what it does.
  * @returns The logo and the button.
  */
 export function RailTop({
@@ -59,6 +61,7 @@ export function RailTop({
   isExpanded,
   sidebarId,
   buttonRef,
+  isDisabled = false,
   onToggle,
 }: RailTopProps): ReactElement {
   return (
@@ -75,8 +78,9 @@ export function RailTop({
         aria-haspopup="dialog"
         aria-expanded={isExpanded}
         aria-controls={sidebarId}
-        onClick={onToggle}
-        className={ROUND_ICON_BUTTON_DARK_CLASS}
+        aria-disabled={isDisabled || undefined}
+        onClick={() => !isDisabled && onToggle()}
+        className={`${ROUND_ICON_BUTTON_DARK_CLASS} aria-disabled:cursor-default aria-disabled:opacity-35`}
       >
         <LineIcon>
           <path d="M4 7h16M4 12h16M4 17h16" />

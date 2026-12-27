@@ -13,22 +13,30 @@ const LIST_CLASS =
 
 const ICON_BUTTON_CLASS =
   "flex size-11 items-center justify-center rounded-xl text-white transition-colors hover:bg-white/10 " +
-  `aria-[current=true]:bg-mint/25 ${DARK_FOCUS_RING_CLASS} focus-visible:-outline-offset-3`;
+  `aria-[current=true]:bg-mint/25 ${DARK_FOCUS_RING_CLASS} focus-visible:-outline-offset-3 ` +
+  "aria-disabled:cursor-default aria-disabled:opacity-35 aria-disabled:hover:bg-transparent";
 
 interface RailIconListProps {
   windows: RailWindow[];
   /** The window now in view: it is highlighted and kept visible in the column. */
   currentIndex: number;
+  /** True while the row is held on one window: the other icons stay focusable but do nothing. */
+  isLocked: boolean;
   onJump: (index: number) => void;
 }
 
 /**
  * The window icons. Pressing one slides the row to that window.
  *
- * @param props - The windows, the one in view, and what jumping to one does.
+ * @param props - The windows, the one in view, whether the row is locked, and what jumping to one does.
  * @returns The list of icon buttons.
  */
-export function RailIconList({ windows, currentIndex, onJump }: RailIconListProps): ReactElement {
+export function RailIconList({
+  windows,
+  currentIndex,
+  isLocked,
+  onJump,
+}: RailIconListProps): ReactElement {
   const listRef = useRef<HTMLUListElement>(null);
 
   // On a short screen the column scrolls, so follow the window in view.
@@ -48,6 +56,7 @@ export function RailIconList({ windows, currentIndex, onJump }: RailIconListProp
             aria-label={entry.title}
             title={entry.title}
             aria-current={index === currentIndex ? "true" : undefined}
+            aria-disabled={(isLocked && index !== currentIndex) || undefined}
             onClick={() => onJump(index)}
             className={ICON_BUTTON_CLASS}
           >

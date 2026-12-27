@@ -20,13 +20,15 @@ interface CardRowRailProps {
   academy: RailAcademy | null;
   windows: RailWindow[];
   currentIndex: number;
+  /** True while the row is held on one window: the ☰ button and the other windows' icons are then off. */
+  isLocked: boolean;
   onJump: (index: number) => void;
 }
 
 /**
  * The rail. It stands outside the sliding row, so it stays still while the windows move.
  *
- * @param props - The academy, the windows, the one in view, and what jumping to one does.
+ * @param props - The academy, the windows, the one in view, whether the row is locked, and what jumping does.
  * @returns The rail with its icons and its sidebar.
  */
 export function CardRowRail({
@@ -34,6 +36,7 @@ export function CardRowRail({
   academy,
   windows,
   currentIndex,
+  isLocked,
   onJump,
 }: CardRowRailProps): ReactElement {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -52,9 +55,15 @@ export function CardRowRail({
         isExpanded={isExpanded}
         sidebarId={sidebarId}
         buttonRef={buttonRef}
+        isDisabled={isLocked}
         onToggle={() => setIsExpanded(true)}
       />
-      <RailIconList windows={windows} currentIndex={currentIndex} onJump={jumpTo} />
+      <RailIconList
+        windows={windows}
+        currentIndex={currentIndex}
+        isLocked={isLocked}
+        onJump={jumpTo}
+      />
       <RailSidebar
         id={sidebarId}
         isOpen={isExpanded}
