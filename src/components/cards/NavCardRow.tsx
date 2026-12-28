@@ -1,5 +1,6 @@
 /** The card row after login: the account card, the Home card, then one card per page the user may open. */
 
+import { useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 
 import type { AuthUser } from "../../api/authApi";
@@ -11,10 +12,12 @@ import { AcademyHomeBody } from "./AcademyHomeBody";
 import { AccountCard } from "./AccountCard";
 import { BlockedHomeBody } from "./BlockedHomeBody";
 import { PAGE_CARDS, listPageCardIds, pageCardIdForPath } from "./cardCatalog";
+import type { PageCardId } from "./cardCatalog";
 import { CardRow } from "./CardRow";
 import type { RowCard } from "./CardRow";
 import { HomeCard } from "./HomeCard";
 import { MemberCountBoxes } from "./MemberCountBoxes";
+import { NewslettersWindow } from "./NewslettersWindow";
 import { PageCard } from "./PageCard";
 import { AccountIcon, HomeIcon, PageCardIcon } from "./pageCardIcons";
 import { PendingRequestsBox } from "./PendingRequestsBox";
@@ -38,6 +41,7 @@ interface HomeCardForScopeProps {
   scope: NavCardScope;
   userId: number;
   showSubscriptionsToken: string | null;
+  newsVersion: number;
 }
 
 /** The Home card for the user's situation: the academy list on www, the payment notice for a blocked player, or the news. */
@@ -45,6 +49,7 @@ function HomeCardForScope({
   scope,
   userId,
   showSubscriptionsToken,
+  newsVersion,
 }: HomeCardForScopeProps): ReactElement {
   if (scope.kind === "www") {
     return (
@@ -69,6 +74,8 @@ function HomeCardForScope({
           academyName={membership.academy_name}
           currentUserId={userId}
           isManager={membership.roles.includes("manager")}
+          canSetAudience={membership.roles.includes("manager") || membership.roles.includes("admin")}
+          newsVersion={newsVersion}
           revealSubscriptionsToken={showSubscriptionsToken}
         />
       )}
@@ -81,6 +88,9 @@ interface BuildCardsInput {
   scope: NavCardScope;
   showSubscriptionsToken: string | null;
   accountView: AccountSettingsViewControls;
+  /** Counts the posts published from the Newsletters window, so the Home card loads its news again. */
+  newsVersion: number;
+  onPosted: () => void;
 }
 
 /**
@@ -93,8 +103,24 @@ function homeTitle(scope: NavCardScope): string {
   return isBlocked ? name : `${name} News`;
 }
 
+/** A page card's content: the Newsletters window with its composer, or the card that only opens the page. */
+function pageWindow(id: PageCardId, scope: NavCardScope, onPosted: () => void): ReactElement {
+  if (id === "newsletters" && scope.kind === "academy") {
+    return <NewslettersWindow subdomain={scope.subdomain} onPosted={onPosted} />;
+  }
+  return (
+    <PageCard id={id}>
+      {id === "members" && scope.kind === "academy" && <MemberCountBoxes subdomain={scope.subdomain} />}
+      {id === "membership-requests" && scope.kind === "academy" && (
+        <PendingRequestsBox subdomain={scope.subdomain} />
+      )}
+    </PageCard>
+  );
+}
+
 /** The cards in display order: account, Home, then the page cards this user may open. */
-function buildCards({ user, scope, showSubscriptionsToken, accountView }: BuildCardsInput): RowCard[] {
+function buildCards(input: BuildCardsInput): RowCard[] {
+  const { user, scope, showSubscriptionsToken, accountView, newsVersion, onPosted } = input;
   const roles = scope.kind === "academy" ? scope.membership.roles : [];
   const isBlocked = scope.kind === "academy" && scope.membership.subscription_blocked;
   const pageCardIds = listPageCardIds({ roles, isSuperuser: user.is_superuser, isBlocked });
@@ -118,6 +144,7 @@ function buildCards({ user, scope, showSubscriptionsToken, accountView }: BuildC
           scope={scope}
           userId={user.id}
           showSubscriptionsToken={showSubscriptionsToken}
+          newsVersion={newsVersion}
         />
       ),
     },
@@ -126,14 +153,7 @@ function buildCards({ user, scope, showSubscriptionsToken, accountView }: BuildC
       label: PAGE_CARDS[id].label,
       title: PAGE_CARDS[id].label,
       icon: <PageCardIcon id={id} className={RAIL_ICON_CLASS} />,
-      content: (
-        <PageCard id={id}>
-          {id === "members" && scope.kind === "academy" && <MemberCountBoxes subdomain={scope.subdomain} />}
-          {id === "membership-requests" && scope.kind === "academy" && (
-            <PendingRequestsBox subdomain={scope.subdomain} />
-          )}
-        </PageCard>
-      ),
+      content: pageWindow(id, scope, onPosted),
     })),
   ];
 }
@@ -167,9 +187,17 @@ export function NavCardRow({
   const { user } = useAuth();
   // Held here, not in the Account card: the row's top bar shows the settings view's Back button.
   const accountView = useAccountSettingsView();
+  const [newsVersion, setNewsVersion] = useState(0);
   if (!user) return null;
 
-  const cards = buildCards({ user, scope, showSubscriptionsToken, accountView });
+  const cards = buildCards({
+    user,
+    scope,
+    showSubscriptionsToken,
+    accountView,
+    newsVersion,
+    onPosted: () => setNewsVersion((version) => version + 1),
+  });
 
   // Open on Home; after a page, on that page's card; "View" on the strip always means Home. Coming back to
   // the Account forms (the history brings them back) opens on their card, where the row is locked.

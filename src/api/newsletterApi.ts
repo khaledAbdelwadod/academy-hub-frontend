@@ -17,8 +17,21 @@ export interface PostMedia {
   order: number;
 }
 
+/** Who may read a post: this academy's members, signed-in people who are not members, or both (decision 0040). */
+export const POST_AUDIENCES = ["members", "visitors", "everyone"] as const;
+
+export type PostAudience = (typeof POST_AUDIENCES)[number];
+
+/** What is sent when a post is written or edited. Without `audience` the server keeps (or defaults) it. */
+export interface PostDraft {
+  body: string;
+  /** Only a manager or admin may send it. */
+  audience?: PostAudience;
+}
+
 export interface Post {
   id: number;
+  audience: PostAudience;
   author_id: number;
   author_first_name: string;
   author_last_name: string;
@@ -108,17 +121,17 @@ export async function listPosts(subdomain: string, url?: string): Promise<PostLi
  * Create a new post (manager/admin only).
  *
  * @param subdomain - The academy's subdomain.
- * @param body - The post's text.
+ * @param draft - The post's text and who may see it.
  * @returns The created post.
  * @throws {NewsletterError} If the request is invalid or fails.
  */
-export async function createPost(subdomain: string, body: string): Promise<Post> {
+export async function createPost(subdomain: string, draft: PostDraft): Promise<Post> {
   const csrfToken = await fetchCsrfToken();
   const response = await fetch(`${API_BASE_URL}/api/academies/${subdomain}/posts/`, {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken },
-    body: JSON.stringify({ body }),
+    body: JSON.stringify(draft),
   });
   if (!response.ok) {
     throw new NewsletterError(await readErrorDetail(response, "Could not create that post."));
@@ -127,21 +140,21 @@ export async function createPost(subdomain: string, body: string): Promise<Post>
 }
 
 /**
- * Edit a post's text (the author or the academy's manager).
+ * Edit a post (the author or the academy's manager; the audience needs a manager or admin).
  *
  * @param subdomain - The academy's subdomain.
  * @param postId - The post's id.
- * @param body - The new text.
+ * @param draft - The new text and, if it may be changed, who may see it.
  * @returns The updated post.
  * @throws {NewsletterError} If the request is invalid or fails.
  */
-export async function updatePost(subdomain: string, postId: number, body: string): Promise<Post> {
+export async function updatePost(subdomain: string, postId: number, draft: PostDraft): Promise<Post> {
   const csrfToken = await fetchCsrfToken();
   const response = await fetch(`${API_BASE_URL}/api/academies/${subdomain}/posts/${postId}/`, {
     method: "PATCH",
     credentials: "include",
     headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken },
-    body: JSON.stringify({ body }),
+    body: JSON.stringify(draft),
   });
   if (!response.ok) {
     throw new NewsletterError(await readErrorDetail(response, "Could not save that post."));

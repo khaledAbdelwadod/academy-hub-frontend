@@ -1,7 +1,8 @@
 /**
  * What a signed-in user sees on an academy address where they are not a member: the academy's own
  * join-request form if its manager has configured one, otherwise the "contact the academy" card.
- * There is no card row here (see AppShell: no top bar either), only a quiet "Log out" link.
+ * There is no card row here (see AppShell: no top bar either), only a quiet "Log out" link, and under it
+ * the academy's public news.
  */
 
 import { useEffect, useState } from "react";
@@ -13,6 +14,7 @@ import { useLogout } from "../../hooks/useLogout";
 import { AuthButton } from "../ui/AuthButton";
 import { FadeInImage } from "../ui/FadeInImage";
 import { FormField } from "../ui/FormField";
+import { VisitorPosts } from "./VisitorPosts";
 
 /** A quiet way to sign out from a card that has no top bar around it (see AppShell). */
 function LogOutLink(): ReactElement {
@@ -30,6 +32,8 @@ function LogOutLink(): ReactElement {
 }
 
 interface AcademyHomeShellProps {
+  /** The academy whose public news follows the card; null shows none. */
+  subdomain: string | null;
   logo: string | null;
   academyName: string;
   maxWidthClassName: string;
@@ -40,6 +44,7 @@ interface AcademyHomeShellProps {
  * same layout as the login/register page. The academy's own login video goes
  * behind this (rendered by AppShell, which already knows the route/academy). */
 function AcademyHomeShell({
+  subdomain,
   logo,
   academyName,
   maxWidthClassName,
@@ -60,23 +65,31 @@ function AcademyHomeShell({
         {children}
       </div>
       <LogOutLink />
+      {subdomain && (
+        <div className={`w-full ${maxWidthClassName}`}>
+          <VisitorPosts subdomain={subdomain} />
+        </div>
+      )}
     </div>
   );
 }
 
 interface NotAMemberCardProps {
+  subdomain: string | null;
   academyName: string;
   academyLogo: string | null;
   contactPhone: string;
 }
 
 function NotAMemberCard({
+  subdomain,
   academyName,
   academyLogo,
   contactPhone,
 }: NotAMemberCardProps): ReactElement {
   return (
     <AcademyHomeShell
+      subdomain={subdomain}
       logo={academyLogo}
       academyName={academyName}
       maxWidthClassName="max-w-[500px]"
@@ -153,6 +166,7 @@ function JoinRequestFormCard({
   if (state.status === "submitted") {
     return (
       <AcademyHomeShell
+        subdomain={subdomain}
         logo={academyLogo}
         academyName={academyName}
         maxWidthClassName="max-w-[500px]"
@@ -169,6 +183,7 @@ function JoinRequestFormCard({
 
   return (
     <AcademyHomeShell
+      subdomain={subdomain}
       logo={academyLogo}
       academyName={academyName}
       maxWidthClassName="max-w-[500px]"
@@ -253,6 +268,7 @@ export function NotAMemberGate({
 
   return (
     <NotAMemberCard
+      subdomain={subdomain}
       academyName={academyName}
       academyLogo={academyLogo}
       contactPhone={contactPhone}

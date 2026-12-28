@@ -24,7 +24,7 @@ import { useReactionLayers } from "./useReactionLayers";
 
 interface PostReactionBarProps {
   post: Post;
-  /** What the line sits on: "video" (the light look, the default) or "card" (the Home card's dark glass). */
+  /** What the line sits on: "video" (the viewer's light panel, the default) or "card" (a feed's dark glass). */
   surface?: FeedSurface;
   /** Called with the reaction that was picked; picking the member's own reaction takes it back. */
   onReact: (type: ReactionType) => void;

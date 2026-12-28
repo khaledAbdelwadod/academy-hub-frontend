@@ -1,7 +1,7 @@
 /** How newsletter posts and comments are written out: safe **bold** / *italic* text, and the time shown with them.
  *
  * User text is HTML-escaped first, then only `**bold**` and `*italic*` markers (inserted by
- * the composer's toolbar, see PostFeed.tsx) are turned into real tags - nothing else about
+ * the composer's toolbar, see ComposerToolbar.tsx) are turned into real tags - nothing else about
  * the input is ever treated as HTML, so this is safe to render via dangerouslySetInnerHTML.
  */
 

@@ -1,6 +1,6 @@
 /**
- * Layout for signed-in screens: the backdrop (the grass picture on the card row, Members and Membership
- * Requests, the login video elsewhere), the pages' title bar (Back, title, bell), alert strip, and the active
+ * Layout for signed-in screens: the backdrop (the grass picture on the card row, Members, Membership
+ * Requests and Newsletters, the login video elsewhere), the pages' title bar (Back, title, bell), alert strip, and the active
  * screen. The card row draws its own rail and top bar; the shell hands it the academy's logo and the bell.
  */
 
@@ -25,8 +25,8 @@ import type { EventsRouteState } from "./EventsRoute";
 import type { HomeRouteState, ShellContext } from "./shellContext";
 
 /**
- * The signed-in layout: backdrop (the grass on the card row, Members and Membership Requests, the video on
- * other pages), the pages' title bar, warning strip, and the routed screen in `<main>`.
+ * The signed-in layout: backdrop (the grass on the card row, Members, Membership Requests and Newsletters,
+ * the video on other pages), the pages' title bar, warning strip, and the routed screen in `<main>`.
  *
  * @returns The layout, or a redirect to the login page when nobody is signed in.
  */
@@ -98,12 +98,16 @@ export function AppShell(): ReactElement {
     cardRowBell: isOnPage ? null : bell,
   };
 
-  // The card row, Members and Membership Requests have the grass picture as their background and load no video
-  // (decisions 0023, 0024, 0032 and 0035). Every other signed-in screen keeps the login video behind it - the
+  // The card row, Members, Membership Requests and Newsletters have the grass picture as their background and load
+  // no video (decisions 0023, 0024, 0032, 0035 and 0040). Every other signed-in screen keeps the login video behind it - the
   // academy's own video on its subdomain, the generic pool on www - because the translucent white panels of the pages (and of the non-member screen,
   // which is also at the card row's address) are made for a video behind them.
   const isNonMemberScreen = membership.status === "ready" && !isMember;
-  const grassPagePaths: string[] = [PAGE_CARDS.members.path, PAGE_CARDS["membership-requests"].path];
+  const grassPagePaths: string[] = [
+    PAGE_CARDS.members.path,
+    PAGE_CARDS["membership-requests"].path,
+    PAGE_CARDS.newsletters.path,
+  ];
   const isGrassPage = grassPagePaths.includes(location.pathname);
   const hasVideoBackdrop = (isOnPage && !isGrassPage) || isNonMemberScreen;
   const academyVideo = membership.status === "ready" ? membership.membership.academy_login_background_video : null;

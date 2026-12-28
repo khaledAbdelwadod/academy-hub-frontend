@@ -64,8 +64,8 @@ export interface LineTone {
 }
 
 /**
- * The colours for each surface: "video" is the light look (a page, and the full-screen viewer, whose panel is
- * white); "card" is the dark glass of the Home card (decision 0024), with white text, a white focus ring and
+ * The colours for each surface: "video" is the light look (the full-screen viewer, whose panel is white);
+ * "card" is the dark glass of every feed (decisions 0024 and 0040), with white text, a white focus ring and
  * `mint` only on the member's own reaction and on hover.
  */
 export const LINE_TONE: Record<FeedSurface, LineTone> = {

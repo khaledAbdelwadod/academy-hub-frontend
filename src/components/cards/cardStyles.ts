@@ -33,6 +33,13 @@ export const CARD_FOCUS_RING_CLASS =
   "focus-visible:outline-3 focus-visible:-outline-offset-4 focus-visible:outline-white";
 
 /**
+ * The green pill that opens a window's page: the one place `mint` is used on a page card. The text is 20 px
+ * bold, which counts as large text, so white on `mint` (about 3.2:1) meets the 3:1 that large text needs.
+ */
+export const CARD_OPEN_BUTTON_CLASS =
+  "flex h-11 shrink-0 items-center justify-center rounded-full bg-mint px-8 text-xl font-bold text-white";
+
+/**
  * Finds the element inside a slot that takes keyboard focus when the row moves focus to that card.
  * A card marks it with the attribute `data-card-focus` (the card itself, or its main control).
  */

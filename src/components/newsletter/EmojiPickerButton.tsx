@@ -3,6 +3,9 @@
 import { useState } from "react";
 import type { ReactElement } from "react";
 
+import { DARK_FOCUS_RING_CLASS } from "../ui/darkGlass";
+import { TOOL_BUTTON_CLASS } from "./composerStyles";
+
 const EMOJI_OPTIONS = [
   "😊", "😂", "😍", "🤩", "🥳", "😢", "😮", "🙏",
   "👍", "👏", "🙌", "💪", "❤️", "🔥", "✨", "💯",
@@ -34,8 +37,9 @@ export function EmojiPickerButton({ onPick }: EmojiPickerButtonProps): ReactElem
         type="button"
         onClick={() => setIsOpen((current) => !current)}
         aria-label="Add emoji"
+        aria-expanded={isOpen}
         title="Add emoji"
-        className="rounded-lg border border-mint bg-white px-2.5 py-1.5 text-sm transition-colors hover:bg-mint/15"
+        className={`${TOOL_BUTTON_CLASS} text-sm`}
       >
         🙂
       </button>
@@ -47,13 +51,14 @@ export function EmojiPickerButton({ onPick }: EmojiPickerButtonProps): ReactElem
             onClick={() => setIsOpen(false)}
             className="fixed inset-0 z-10 cursor-default"
           />
-          <div className="absolute left-0 top-[calc(100%+6px)] z-20 grid w-64 grid-cols-8 gap-1 rounded-xl border border-mint bg-white p-2 shadow-[0_24px_50px_-22px_rgba(0,0,0,0.35)]">
+          {/* Lined up with the start of the tools row (two 32 px buttons and their gaps back), so it stays on a phone's screen. */}
+          <div className="absolute -start-20 top-[calc(100%+6px)] z-20 grid w-64 grid-cols-8 gap-1 rounded-xl border border-white/15 bg-neutral-900 p-2 shadow-[0_24px_50px_-22px_rgba(0,0,0,0.6)]">
             {EMOJI_OPTIONS.map((emoji) => (
               <button
                 key={emoji}
                 type="button"
                 onClick={() => handlePick(emoji)}
-                className="rounded-md p-1 text-base transition-colors hover:bg-mint/15"
+                className={`rounded-md p-1 text-base transition-colors hover:bg-white/10 ${DARK_FOCUS_RING_CLASS}`}
               >
                 {emoji}
               </button>

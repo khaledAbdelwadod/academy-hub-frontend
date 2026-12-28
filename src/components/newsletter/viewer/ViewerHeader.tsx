@@ -15,8 +15,11 @@ import { PersonAvatar } from "../PersonAvatar";
 const CLOSE_BUTTON_CLASS =
   "absolute start-2 top-2 z-10 lg:start-4 lg:top-4 lg:focus-visible:outline-white!";
 
+/** What the author line needs of a post. */
+export type ViewerHeaderPost = Pick<Post, "author_first_name" | "author_last_name" | "author_avatar" | "created_at">;
+
 interface ViewerHeaderProps {
-  post: Post;
+  post: ViewerHeaderPost;
   onClose: () => void;
   /** Grid placement classes from the viewer (the panel's column on a wide screen). */
   className: string;

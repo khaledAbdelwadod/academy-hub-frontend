@@ -1,4 +1,4 @@
-/** The full-screen grass picture behind the card row (0024), Members (0032) and Membership Requests (0035). */
+/** The full-screen grass picture behind the card row (0024), Members (0032), Membership Requests (0035) and Newsletters (0040). */
 
 import type { ReactElement } from "react";
 

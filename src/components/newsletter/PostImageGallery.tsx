@@ -1,14 +1,12 @@
-/** The pictures of a post in the feed: one large picture, or a grid of small ones. Pressing one opens the viewer. */
+/** The pictures of a post in a feed: one large picture, or a grid of small ones. Pressing one opens the viewer. */
 
 import type { ReactElement } from "react";
 
 import type { PostMedia } from "../../api/newsletterApi";
+import { DARK_FOCUS_RING_CLASS } from "../ui/darkGlass";
 import { FadeInImage } from "../ui/FadeInImage";
-import type { FeedSurface } from "./feedSurface";
-import { LINE_TONE } from "./reactionDisplay";
 
-const OPEN_BUTTON_CLASS =
-  "block w-full cursor-zoom-in rounded-lg focus-visible:outline-3 focus-visible:outline-offset-2";
+const OPEN_BUTTON_CLASS = `block w-full cursor-zoom-in rounded-lg ${DARK_FOCUS_RING_CLASS}`;
 /** A picture is never cut or distorted: it is centred whole, and the dark background fills what it does not cover. */
 const WHOLE_PICTURE_CLASS = "w-full bg-black/30 object-contain";
 /**
@@ -26,8 +24,6 @@ const GRID_FRAME_CLASS = "aspect-square w-full rounded-lg";
 interface PostImageGalleryProps {
   /** The post's pictures (not its videos). Never empty. */
   images: PostMedia[];
-  /** What the post sits on; decides the colour of the keyboard focus ring (white on the dark card, dark green on light). */
-  surface: FeedSurface;
   /** True for the first post of the feed, whose pictures load at once. */
   isEager: boolean;
   /** Called with the picture that was pressed and the button, which gets focus back when the viewer closes. */
@@ -38,15 +34,10 @@ interface PostImageGalleryProps {
  * The picture or pictures under a post's text. Each picture is a button, so a keyboard can open it too;
  * its name says which picture it is.
  *
- * @param props - The pictures, what the post sits on, and what to do when one is pressed.
+ * @param props - The pictures, whether to load them at once, and what to do when one is pressed.
  * @returns The picture, or the grid of pictures.
  */
-export function PostImageGallery({
-  images,
-  surface,
-  isEager,
-  onOpen,
-}: PostImageGalleryProps): ReactElement {
+export function PostImageGallery({ images, isEager, onOpen }: PostImageGalleryProps): ReactElement {
   const isSingle = images.length === 1;
 
   return (
@@ -61,7 +52,7 @@ export function PostImageGallery({
             isSingle ? "View picture" : `View picture ${position + 1} of ${images.length}`
           }
           onClick={(event) => onOpen(image, event.currentTarget)}
-          className={`${OPEN_BUTTON_CLASS} ${LINE_TONE[surface].focus}`}
+          className={OPEN_BUTTON_CLASS}
         >
           <FadeInImage
             src={image.file}

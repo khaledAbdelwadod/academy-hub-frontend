@@ -5,16 +5,13 @@ import { Link } from "react-router-dom";
 
 import { PAGE_CARDS } from "./cardCatalog";
 import type { PageCardId } from "./cardCatalog";
-import { CARD_FOCUS_RING_CLASS, CARD_PADDING_CLASS, CARD_SURFACE_CLASS } from "./cardStyles";
+import {
+  CARD_FOCUS_RING_CLASS,
+  CARD_OPEN_BUTTON_CLASS,
+  CARD_PADDING_CLASS,
+  CARD_SURFACE_CLASS,
+} from "./cardStyles";
 import { PageCardIcon } from "./pageCardIcons";
-
-/**
- * The green pill at the bottom of the card: the one place `mint` is used on a page card. It only looks like a
- * button: the whole card is the link, and the word "Open" is part of that link's name. The text is 20 px bold,
- * which counts as large text, so white on `mint` (about 3.2:1) meets the 3:1 that large text needs.
- */
-const OPEN_BUTTON_CLASS =
-  "flex h-11 shrink-0 items-center justify-center rounded-full bg-mint px-8 text-xl font-bold text-white";
 
 interface PageCardProps {
   id: PageCardId;
@@ -47,7 +44,8 @@ export function PageCard({ id, children }: PageCardProps): ReactElement {
           <PageCardIcon id={id} className="size-[46px] min-[900px]:size-14" />
         </span>
       )}
-      <span className={OPEN_BUTTON_CLASS}>Open</span>
+      {/* It only looks like a button: the whole card is the link, and "Open" is part of the link's name. */}
+      <span className={CARD_OPEN_BUTTON_CLASS}>Open</span>
     </Link>
   );
 }

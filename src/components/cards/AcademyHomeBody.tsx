@@ -13,6 +13,10 @@ interface AcademyHomeBodyProps {
   academyName: string;
   currentUserId: number;
   isManager: boolean;
+  /** Whether the viewer is a manager or admin: sees and may change each post's audience. */
+  canSetAudience: boolean;
+  /** Changes when a post was published from the Newsletters window, to load the news again. */
+  newsVersion: number;
   /**
    * Changes each time the warning strip's "View" is pressed: the body then scrolls to the top and
    * puts keyboard focus on "Your subscriptions". Null when nothing was requested.
@@ -57,6 +61,8 @@ export function AcademyHomeBody({
   academyName,
   currentUserId,
   isManager,
+  canSetAudience,
+  newsVersion,
   revealSubscriptionsToken,
 }: AcademyHomeBodyProps): ReactElement {
   const { scrollRef, subscriptionsRef } = useRevealSubscriptions(revealSubscriptionsToken);
@@ -68,8 +74,8 @@ export function AcademyHomeBody({
         subdomain={subdomain}
         currentUserId={currentUserId}
         isManager={isManager}
-        canPost={false}
-        surface="card"
+        canSetAudience={canSetAudience}
+        reloadToken={newsVersion}
         onPageChange={() => scrollRef.current?.scrollTo({ top: 0 })}
       />
     </CardScrollRegion>
