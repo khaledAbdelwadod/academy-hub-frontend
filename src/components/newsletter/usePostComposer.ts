@@ -6,7 +6,6 @@ import { createPost } from "../../api/newsletterApi";
 import type { PostAudience } from "../../api/newsletterApi";
 import { toErrorMessage } from "../../utils/errorMessage";
 import { logger } from "../../utils/logger";
-import { markAudienceHintsSeen } from "./audienceHints";
 import { uploadPostFiles } from "./uploadPostFiles";
 
 const DEFAULT_AUDIENCE: PostAudience = "members";
@@ -18,8 +17,9 @@ export interface PostComposerState {
   setBody: (body: string) => void;
   files: File[];
   setFiles: (files: File[]) => void;
-  audience: PostAudience;
-  setAudience: (audience: PostAudience) => void;
+  /** Null while the user has chosen nobody; the post cannot be sent then. */
+  audience: PostAudience | null;
+  setAudience: (audience: PostAudience | null) => void;
   isPosting: boolean;
   /** True for a moment after a post was published with all its files. */
   isPosted: boolean;
@@ -38,7 +38,7 @@ export interface PostComposerState {
 export function usePostComposer(subdomain: string, onPosted: () => void): PostComposerState {
   const [body, setBody] = useState("");
   const [files, setFiles] = useState<File[]>([]);
-  const [audience, setAudience] = useState<PostAudience>(DEFAULT_AUDIENCE);
+  const [audience, setAudience] = useState<PostAudience | null>(DEFAULT_AUDIENCE);
   const [isPosting, setIsPosting] = useState(false);
   const [isPosted, setIsPosted] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -49,9 +49,9 @@ export function usePostComposer(subdomain: string, onPosted: () => void): PostCo
     return () => window.clearTimeout(timeout);
   }, [isPosted]);
 
-  async function send(text: string): Promise<void> {
+  async function send(text: string, chosenAudience: PostAudience): Promise<void> {
     try {
-      const post = await createPost(subdomain, { body: text, audience });
+      const post = await createPost(subdomain, { body: text, audience: chosenAudience });
       // The post now exists: clear the composer even if some files were refused (so pressing Post again
       // cannot publish it twice), and say which.
       const failures = await uploadPostFiles(subdomain, post.id, files);
@@ -63,8 +63,7 @@ export function usePostComposer(subdomain: string, onPosted: () => void): PostCo
       setBody("");
       setFiles([]);
       setAudience(DEFAULT_AUDIENCE);
-      markAudienceHintsSeen();
-      logger.info("Post published", { postId: post.id, audience, refusedFiles: failures.length });
+      logger.info("Post published", { postId: post.id, audience: chosenAudience, refusedFiles: failures.length });
       onPosted();
     } catch (failure: unknown) {
       logger.error("Failed to create post", { error: toErrorMessage(failure, "unknown") });
@@ -76,11 +75,11 @@ export function usePostComposer(subdomain: string, onPosted: () => void): PostCo
 
   function submit(): void {
     const text = body.trim();
-    if (!text || isPosting) return;
+    if (!text || !audience || isPosting) return;
     setIsPosting(true);
     setIsPosted(false);
     setError(null);
-    void send(text);
+    void send(text, audience);
   }
 
   return { body, setBody, files, setFiles, audience, setAudience, isPosting, isPosted, error, submit };

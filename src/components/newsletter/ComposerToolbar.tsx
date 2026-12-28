@@ -1,6 +1,6 @@
-/** The composer's text tools: bold, italic and emoji, working on the text box's selection. */
+/** The composer's tools row: bold, italic and emoji, working on the text box's selection, and what follows them. */
 
-import type { ReactElement, RefObject } from "react";
+import type { ReactElement, ReactNode, RefObject } from "react";
 
 import { TOOL_BUTTON_CLASS } from "./composerStyles";
 import { EmojiPickerButton } from "./EmojiPickerButton";
@@ -9,6 +9,8 @@ interface ComposerToolbarProps {
   textareaRef: RefObject<HTMLTextAreaElement | null>;
   value: string;
   onChange: (value: string) => void;
+  /** More tools for the same row, after the text tools. */
+  children?: ReactNode;
 }
 
 /** Give the text box focus again with the cursor at `cursor`, once the new text is in it. */
@@ -22,10 +24,10 @@ function restoreCursor(textarea: HTMLTextAreaElement, cursor: number): void {
 /**
  * The tools row.
  *
- * @param props - The text box, its text and how to change it.
- * @returns The three buttons.
+ * @param props - The text box, its text, how to change it, and any further tools.
+ * @returns The row of buttons.
  */
-export function ComposerToolbar({ textareaRef, value, onChange }: ComposerToolbarProps): ReactElement {
+export function ComposerToolbar({ textareaRef, value, onChange, children }: ComposerToolbarProps): ReactElement {
   /** Put `before` + selection (or `fallback`) + `after` where the selection is. */
   function replaceSelection(before: string, fallback: string, after: string): void {
     const textarea = textareaRef.current;
@@ -66,6 +68,7 @@ export function ComposerToolbar({ textareaRef, value, onChange }: ComposerToolba
         I
       </button>
       <EmojiPickerButton onPick={insertEmoji} />
+      {children}
     </div>
   );
 }

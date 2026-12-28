@@ -10,7 +10,6 @@ import type { Post, PostDraft, ReactionType } from "../../api/newsletterApi";
 import { deletePost, updatePost } from "../../api/newsletterApi";
 import { toErrorMessage } from "../../utils/errorMessage";
 import { logger } from "../../utils/logger";
-import { markAudienceHintsSeen } from "./audienceHints";
 import { AudienceTag } from "./AudienceTag";
 import { PostActionsMenu } from "./PostActionsMenu";
 import { PostAuthorLine } from "./PostAuthorLine";
@@ -82,7 +81,6 @@ export function PostCard({
       .then((updated) => {
         onChanged(updated);
         setEditing(false);
-        if (draft.audience) markAudienceHintsSeen();
       })
       .catch((err: unknown) => {
         logger.error("Could not save a post", { postId: post.id, error: toErrorMessage(err, "unknown") });

@@ -3,10 +3,12 @@
 import { useId, useRef } from "react";
 import type { FormEvent, ReactElement } from "react";
 
-import { DARK_ERROR_TEXT_CLASS, DARK_INPUT_CLASS } from "../ui/darkGlass";
+import { DARK_ERROR_TEXT_CLASS } from "../ui/darkGlass";
 import { SmallButton } from "../ui/SmallButton";
+import { AddMediaButton } from "./AddMediaButton";
 import { AudiencePicker } from "./AudiencePicker";
 import { ComposerFiles } from "./ComposerFiles";
+import { POST_TEXTAREA_CLASS } from "./composerStyles";
 import { ComposerToolbar } from "./ComposerToolbar";
 import { usePostComposer } from "./usePostComposer";
 
@@ -45,10 +47,11 @@ export function PostComposer({ subdomain, onPosted, className }: PostComposerPro
         value={composer.body}
         onChange={(event) => composer.setBody(event.target.value)}
         placeholder="Share news with your academy…"
-        rows={3}
-        className={`w-full rounded-lg border px-3 py-2 text-sm ${DARK_INPUT_CLASS}`}
+        className={POST_TEXTAREA_CLASS}
       />
-      <ComposerToolbar textareaRef={textareaRef} value={composer.body} onChange={composer.setBody} />
+      <ComposerToolbar textareaRef={textareaRef} value={composer.body} onChange={composer.setBody}>
+        <AddMediaButton onChoose={composer.setFiles} />
+      </ComposerToolbar>
       <ComposerFiles files={composer.files} onChange={composer.setFiles} />
       <AudiencePicker value={composer.audience} onChange={composer.setAudience} disabled={composer.isPosting} />
 
@@ -60,7 +63,7 @@ export function PostComposer({ subdomain, onPosted, className }: PostComposerPro
       <SmallButton
         type="submit"
         variant="primary"
-        disabled={composer.isPosting || !composer.body.trim()}
+        disabled={composer.isPosting || !composer.body.trim() || composer.audience === null}
         className="py-2.5"
       >
         {composer.isPosting ? "Posting…" : "Post"}

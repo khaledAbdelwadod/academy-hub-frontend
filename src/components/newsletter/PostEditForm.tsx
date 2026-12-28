@@ -3,10 +3,10 @@
 import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 
-import type { Post, PostDraft } from "../../api/newsletterApi";
-import { DARK_INPUT_CLASS } from "../ui/darkGlass";
+import type { Post, PostAudience, PostDraft } from "../../api/newsletterApi";
 import { SmallButton } from "../ui/SmallButton";
 import { AudiencePicker } from "./AudiencePicker";
+import { POST_TEXTAREA_CLASS } from "./composerStyles";
 
 interface PostEditFormProps {
   post: Post;
@@ -25,13 +25,14 @@ interface PostEditFormProps {
  */
 export function PostEditForm({ post, canSetAudience, isBusy, onSave, onCancel }: PostEditFormProps): ReactElement {
   const [body, setBody] = useState(post.body);
-  const [audience, setAudience] = useState(post.audience);
+  const [audience, setAudience] = useState<PostAudience | null>(post.audience);
+  const canSave = !isBusy && body.trim() !== "" && (!canSetAudience || audience !== null);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
+    if (!canSave) return;
     const text = body.trim();
-    if (!text) return;
-    onSave(canSetAudience ? { body: text, audience } : { body: text });
+    onSave(canSetAudience && audience ? { body: text, audience } : { body: text });
   }
 
   return (
@@ -40,12 +41,11 @@ export function PostEditForm({ post, canSetAudience, isBusy, onSave, onCancel }:
         aria-label="Post text"
         value={body}
         onChange={(event) => setBody(event.target.value)}
-        rows={3}
-        className={`w-full rounded-lg border px-3 py-2 text-sm ${DARK_INPUT_CLASS}`}
+        className={POST_TEXTAREA_CLASS}
       />
       {canSetAudience && <AudiencePicker value={audience} onChange={setAudience} disabled={isBusy} />}
       <div className="flex gap-2">
-        <SmallButton type="submit" variant="primary" disabled={isBusy || !body.trim()}>
+        <SmallButton type="submit" variant="primary" disabled={!canSave}>
           Save
         </SmallButton>
         <SmallButton type="button" variant="dark" disabled={isBusy} onClick={onCancel}>

@@ -7,7 +7,12 @@ import { CARD_POST_BOX_CLASS } from "../newsletter/postBox";
 import { PostComposer } from "../newsletter/PostComposer";
 import { PAGE_CARDS } from "./cardCatalog";
 import { CardScrollRegion } from "./CardScrollRegion";
-import { CARD_FOCUS_RING_CLASS, CARD_OPEN_BUTTON_CLASS, CARD_SURFACE_CLASS } from "./cardStyles";
+import {
+  CARD_FOCUS_RING_CLASS,
+  CARD_OPEN_BUTTON_CLASS,
+  CARD_PADDING_CLASS,
+  CARD_SURFACE_CLASS,
+} from "./cardStyles";
 
 interface NewslettersWindowProps {
   subdomain: string;
@@ -16,7 +21,8 @@ interface NewslettersWindowProps {
 }
 
 /**
- * The window. Unlike the other page windows it holds a form, so only "Open" is the link.
+ * The window. Unlike the other page windows it holds a form, so only "Open" is the link. The composer
+ * scrolls on its own above it, so "Open" stays at the bottom of the window, where the other windows have it.
  *
  * @param props - The academy and what to call after posting.
  * @returns The card.
@@ -27,13 +33,18 @@ export function NewslettersWindow({ subdomain, onPosted }: NewslettersWindowProp
   return (
     <section aria-label={label} className={CARD_SURFACE_CLASS}>
       <CardScrollRegion label={label}>
-        <div className="mx-auto flex w-full max-w-2xl flex-col items-center gap-4">
-          <PostComposer subdomain={subdomain} onPosted={onPosted} className={`w-full ${CARD_POST_BOX_CLASS}`} />
-          <Link to={path} className={`${CARD_OPEN_BUTTON_CLASS} ${CARD_FOCUS_RING_CLASS}`}>
-            Open<span className="sr-only"> {label}</span>
-          </Link>
-        </div>
+        <PostComposer
+          subdomain={subdomain}
+          onPosted={onPosted}
+          className={`mx-auto w-full max-w-2xl ${CARD_POST_BOX_CLASS}`}
+        />
       </CardScrollRegion>
+      {/* The card's own padding, so the button sits as far from the edges as on the other windows. */}
+      <div className={`flex shrink-0 justify-center ${CARD_PADDING_CLASS} pt-0!`}>
+        <Link to={path} className={`${CARD_OPEN_BUTTON_CLASS} ${CARD_FOCUS_RING_CLASS}`}>
+          Open<span className="sr-only"> {label}</span>
+        </Link>
+      </div>
     </section>
   );
 }
