@@ -9,7 +9,11 @@ import { useDismissLayer } from "../../hooks/useDismissLayer";
 import { MEMBER_ROLE_OPTIONS } from "../../utils/memberLabels";
 import { DARK_FOCUS_RING_CLASS } from "../ui/darkGlass";
 
-export type MemberCardActions = Pick<MemberActions, "changeRole" | "toggleStatus" | "remove">;
+/** What a member's card can do: this menu's items, and cancelling an invitation (the card's own button). */
+export type MemberCardActions = Pick<
+  MemberActions,
+  "changeRole" | "toggleStatus" | "remove" | "cancelInvitation" | "cancellingIds"
+>;
 
 interface MenuItem {
   label: string;

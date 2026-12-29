@@ -20,9 +20,12 @@ export interface ManagerMemberRow {
   last_name: string;
   email: string;
   phone: string;
-  date_of_birth: string;
-  /** Empty for accounts created before gender was collected. */
-  gender: Gender | "";
+  /** Null when `details_hidden`. */
+  date_of_birth: string | null;
+  /** Empty for accounts created before gender was collected; null when `details_hidden`. */
+  gender: Gender | "" | null;
+  /** True for an invited person: the email and phone are masked and the row can't be changed. */
+  details_hidden: boolean;
   /** The profile picture's URL, or null when the member has none. */
   avatar: string | null;
   /** `parent` memberships are listed too, but cannot be given or changed here. */
@@ -49,15 +52,6 @@ export interface ManagerMemberListQuery {
   ordering?: string;
   /** Page size (the server's default is 20). */
   limit?: string;
-}
-
-/** A minimal, registered-user search result, for picking someone to add as a member. */
-export interface ManagerUserSearchResult {
-  id: number;
-  first_name: string;
-  last_name: string;
-  email: string;
-  phone: string;
 }
 
 export class ManagerMembersError extends Error {}
@@ -162,49 +156,6 @@ export async function countActiveMembers(subdomain: string, role: MemberRole, si
 }
 
 /**
- * Search registered users by email or phone, to pick one to add as a member.
- *
- * @param subdomain - The academy's subdomain.
- * @param q - The search term (email or phone, partial match).
- * @returns Matching users.
- * @throws {ManagerMembersError} If the request fails.
- */
-export async function searchUsersToAdd(subdomain: string, q: string): Promise<ManagerUserSearchResult[]> {
-  const params = new URLSearchParams({ q });
-  const response = await fetch(`${API_BASE_URL}/api/academies/${subdomain}/members/search/?${params.toString()}`, {
-    credentials: "include",
-  });
-  if (!response.ok) {
-    throw new ManagerMembersError("Search failed.");
-  }
-  const data = (await response.json()) as ManagerUserSearchResult[] | { results: ManagerUserSearchResult[] };
-  return Array.isArray(data) ? data : data.results;
-}
-
-/**
- * Add an existing user as an active member of the academy.
- *
- * @param subdomain - The academy's subdomain.
- * @param userId - The user to add.
- * @param role - The role to add them as (admin, coach, or player).
- * @returns The new (or reactivated) member row.
- * @throws {ManagerMembersError} If the request is invalid or fails.
- */
-export async function addMember(subdomain: string, userId: number, role: MemberRole): Promise<ManagerMemberRow> {
-  const csrfToken = await fetchCsrfToken();
-  const response = await fetch(`${API_BASE_URL}/api/academies/${subdomain}/members/add/`, {
-    method: "POST",
-    credentials: "include",
-    headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken },
-    body: JSON.stringify({ user_id: userId, role }),
-  });
-  if (!response.ok) {
-    throw new ManagerMembersError(await readErrorDetail(response, "Could not add that member."));
-  }
-  return (await response.json()) as ManagerMemberRow;
-}
-
-/**
  * Change a member's role and/or status.
  *
  * @param subdomain - The academy's subdomain.
@@ -247,5 +198,25 @@ export async function removeMember(subdomain: string, membershipId: number): Pro
   });
   if (!response.ok) {
     throw new ManagerMembersError(await readErrorDetail(response, "Could not remove that member."));
+  }
+}
+
+/**
+ * Withdraw an invitation nobody has answered.
+ *
+ * @param subdomain - The academy's subdomain.
+ * @param membershipId - The invited row's id.
+ * @throws {ManagerMembersError} If the request fails, including when the person accepted first.
+ */
+export async function cancelInvitation(subdomain: string, membershipId: number): Promise<void> {
+  const csrfToken = await fetchCsrfToken();
+  const url = `${API_BASE_URL}/api/academies/${subdomain}/members/${membershipId}/invitation/`;
+  const response = await fetch(url, {
+    method: "DELETE",
+    credentials: "include",
+    headers: { "X-CSRFToken": csrfToken },
+  });
+  if (!response.ok) {
+    throw new ManagerMembersError(await readErrorDetail(response, "Could not cancel that invitation."));
   }
 }

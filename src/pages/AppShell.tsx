@@ -98,8 +98,8 @@ export function AppShell(): ReactElement {
     cardRowBell: isOnPage ? null : bell,
   };
 
-  // The card row, Members, Membership Requests and Newsletters have the grass picture as their background and load
-  // no video (decisions 0023, 0024, 0032, 0035 and 0040). Every other signed-in screen keeps the login video behind it - the
+  // The card row, Members (with its pages), Membership Requests and Newsletters have the grass picture as their
+  // background and load no video (decisions 0023, 0024, 0032, 0035 and 0040). Every other signed-in screen keeps the login video behind it - the
   // academy's own video on its subdomain, the generic pool on www - because the translucent white panels of the pages (and of the non-member screen,
   // which is also at the card row's address) are made for a video behind them.
   const isNonMemberScreen = membership.status === "ready" && !isMember;
@@ -108,7 +108,9 @@ export function AppShell(): ReactElement {
     PAGE_CARDS["membership-requests"].path,
     PAGE_CARDS.newsletters.path,
   ];
-  const isGrassPage = grassPagePaths.includes(location.pathname);
+  const isGrassPage = grassPagePaths.some(
+    (path) => location.pathname === path || location.pathname.startsWith(`${path}/`),
+  );
   const hasVideoBackdrop = (isOnPage && !isGrassPage) || isNonMemberScreen;
   const academyVideo = membership.status === "ready" ? membership.membership.academy_login_background_video : null;
 

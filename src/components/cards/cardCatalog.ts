@@ -39,6 +39,21 @@ export const PAGE_CARDS: Record<PageCardId, PageCardInfo> = {
   fees: { label: "Fees", path: "/fees" },
 };
 
+/** Pages reached from inside another page, which have their own title rather than the card's. */
+const SUB_PAGE_TITLES: Readonly<Record<string, string>> = {
+  "/academy-members/add": "Add member",
+};
+
+/**
+ * Find the own title of a page that no card opens directly.
+ *
+ * @param pathname - A location path.
+ * @returns The title, or null when the page is named after its card.
+ */
+export function subPageTitleForPath(pathname: string): string | null {
+  return SUB_PAGE_TITLES[pathname] ?? null;
+}
+
 const MANAGER_CARD_IDS: PageCardId[] = [
   "members",
   "membership-requests",

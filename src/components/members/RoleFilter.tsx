@@ -13,7 +13,13 @@ const ROLE_OPTIONS: ReadonlyArray<{ role: MemberRole | ""; label: string }> = [
   { role: "admin", label: "Admins" },
 ];
 
-function pillClassName(isSelected: boolean): string {
+/**
+ * The look of a role pill button, shared with the Add member page's role choice.
+ *
+ * @param isSelected - Whether the pill is the chosen one.
+ * @returns The button's classes.
+ */
+export function pillClassName(isSelected: boolean): string {
   // Near-black on mint, not white: white on mint is below the 4.5:1 contrast that small text needs.
   const look = isSelected
     ? "border border-mint bg-mint text-neutral-950"

@@ -9,7 +9,15 @@ if (!API_BASE_URL) {
 type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 /** A failed API call, carrying a message that is safe to show the user. */
-export class ApiError extends Error {}
+export class ApiError extends Error {
+  /** The HTTP status the server refused with, or null when there was no such answer. */
+  readonly status: number | null;
+
+  constructor(message: string, status: number | null = null) {
+    super(message);
+    this.status = status;
+  }
+}
 
 function readCookie(name: string): string | null {
   const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
@@ -65,6 +73,8 @@ interface RequestOptions {
   body?: unknown;
   /** Shown when the server gives no usable error message. */
   fallbackError: string;
+  /** Cancels the request, for an answer that is no longer wanted. */
+  signal?: AbortSignal | undefined;
 }
 
 /**
@@ -72,7 +82,7 @@ interface RequestOptions {
  *
  * @param method - The HTTP method.
  * @param path - The path after the API host, starting with "/api/".
- * @param options - Optional JSON body and the fallback error text.
+ * @param options - The fallback error text, and an optional JSON body and abort signal.
  * @returns The successful response.
  * @throws {ApiError} If the request fails or the server rejects it.
  */
@@ -90,9 +100,10 @@ export async function apiRequest(method: HttpMethod, path: string, options: Requ
     credentials: "include",
     headers,
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    signal: options.signal ?? null,
   });
   if (!response.ok) {
-    throw new ApiError(await readErrorDetail(response, options.fallbackError));
+    throw new ApiError(await readErrorDetail(response, options.fallbackError), response.status);
   }
   return response;
 }

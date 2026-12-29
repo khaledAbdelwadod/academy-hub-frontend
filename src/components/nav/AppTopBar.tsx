@@ -2,11 +2,11 @@
 
 import type { ReactElement, ReactNode } from "react";
 
-import { PAGE_CARDS, pageCardIdForPath } from "../cards/cardCatalog";
+import { PAGE_CARDS, pageCardIdForPath, subPageTitleForPath } from "../cards/cardCatalog";
 import { TitleBar } from "../ui/TitleBar";
 
 interface AppTopBarProps {
-  /** The page's address; the title is the name of the card that opens it. */
+  /** The page's address; the title is its own, or the name of the card that opens it. */
   pathname: string;
   /** Returns to the card row. */
   onBack: () => void;
@@ -23,8 +23,10 @@ interface AppTopBarProps {
 export function AppTopBar({ pathname, onBack, children }: AppTopBarProps): ReactElement {
   const cardId = pageCardIdForPath(pathname);
 
+  const title = subPageTitleForPath(pathname) ?? (cardId ? PAGE_CARDS[cardId].label : "");
+
   return (
-    <TitleBar title={cardId ? PAGE_CARDS[cardId].label : ""} onBack={onBack}>
+    <TitleBar title={title} onBack={onBack}>
       {children}
     </TitleBar>
   );

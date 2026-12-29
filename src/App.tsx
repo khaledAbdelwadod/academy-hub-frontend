@@ -4,6 +4,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AcademiesRoute } from "./pages/AcademiesRoute";
 import { AcademyMembersRoute } from "./pages/AcademyMembersRoute";
 import { AcademyProfileRoute } from "./pages/AcademyProfileRoute";
+import { AddMemberRoute } from "./pages/AddMemberRoute";
 import { AppShell } from "./pages/AppShell";
 import { EventsRoute } from "./pages/EventsRoute";
 import { FeesRoute } from "./pages/FeesRoute";
@@ -44,7 +45,8 @@ function AppRoutes(): ReactElement {
         <Route path="/fees" element={<FeesRoute />} />
         <Route path="/academy-profile" element={<AcademyProfileRoute />} />
         <Route path="/academy-members" element={<AcademyMembersRoute />} />
-        <Route path="/membership-requests" element={<MembershipRequestsRoute />} />
+        <Route path="/academy-members/add" element={<AddMemberRoute />} />
+        <Route path="/membership-requests"element={<MembershipRequestsRoute />} />
         <Route path="/newsletters" element={<NewslettersRoute />} />
         <Route path="/teams" element={<TeamsRoute />} />
         <Route path="/subscriptions" element={<SubscriptionsRoute />} />

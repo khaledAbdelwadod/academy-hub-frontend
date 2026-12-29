@@ -1,8 +1,8 @@
-/** Changing a member's role or status, and removing a member, from the Members page. */
+/** Changing a member's role or status, removing a member and cancelling an invitation, from the Members page. */
 
 import { useState } from "react";
 
-import { removeMember, updateMember } from "../api/managerMembersApi";
+import { cancelInvitation, removeMember, updateMember } from "../api/managerMembersApi";
 import type { ManagerMemberRow, MemberRole } from "../api/managerMembersApi";
 import { toErrorMessage } from "../utils/errorMessage";
 import { logger } from "../utils/logger";
@@ -15,6 +15,10 @@ export interface MemberActions {
   toggleStatus: (member: ManagerMemberRow) => void;
   /** Remove the member after the manager confirms. */
   remove: (member: ManagerMemberRow) => void;
+  /** Cancel an invited person's invitation after the manager confirms. */
+  cancelInvitation: (member: ManagerMemberRow) => void;
+  /** The invitations being cancelled, or just cancelled and about to leave the list. */
+  cancellingIds: ReadonlySet<number>;
 }
 
 /**
@@ -27,16 +31,34 @@ export interface MemberActions {
 export function useMemberActions(subdomain: string, onChanged: () => void): MemberActions {
   const [actionError, setActionError] = useState<string | null>(null);
 
-  async function run(action: () => Promise<unknown>, membershipId: number, fallback: string): Promise<void> {
+  const [cancellingIds, setCancellingIds] = useState<ReadonlySet<number>>(new Set());
+
+  /** Run an action and report a failure; true when it succeeded. */
+  async function run(action: () => Promise<unknown>, membershipId: number, fallback: string): Promise<boolean> {
     setActionError(null);
     try {
       await action();
       logger.info("Member action succeeded", { membershipId });
       onChanged();
+      return true;
     } catch (error) {
       const message = toErrorMessage(error, fallback);
       logger.error("Member action failed", { membershipId, error: message });
       setActionError(message);
+      return false;
+    }
+  }
+
+  async function runCancel(membershipId: number): Promise<void> {
+    setCancellingIds((current) => new Set(current).add(membershipId));
+    const isCancelled = await run(
+      () => cancelInvitation(subdomain, membershipId),
+      membershipId,
+      "Could not cancel that invitation.",
+    );
+    // A cancelled card stays busy until the new list arrives without it.
+    if (!isCancelled) {
+      setCancellingIds((current) => new Set([...current].filter((id) => id !== membershipId)));
     }
   }
 
@@ -56,5 +78,10 @@ export function useMemberActions(subdomain: string, onChanged: () => void): Memb
       if (!window.confirm(`Remove ${member.first_name} ${member.last_name} from this academy?`)) return;
       void run(() => removeMember(subdomain, member.id), member.id, "Could not remove that member.");
     },
+    cancelInvitation: (member) => {
+      if (!window.confirm(`Cancel the invitation for ${member.first_name} ${member.last_name}?`)) return;
+      void runCancel(member.id);
+    },
+    cancellingIds,
   };
 }
