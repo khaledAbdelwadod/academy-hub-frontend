@@ -4,7 +4,8 @@
  * On www the Home card lists the user's academies. On an academy address it shows that academy's news
  * for an active member (and the payment notice for a blocked player). A non-member gets no row at all, but
  * the academy's own page: what they can do there (join, or answer an invitation), its details and its
- * public news. The link in an invitation email lands here.
+ * public news. The link in an invitation email lands here. The same page shows when the membership check
+ * fails: it then says that the academy is not available, or offers "Try again".
  */
 
 import type { ReactElement } from "react";
@@ -18,7 +19,8 @@ import { useShellContext, wantsSubscriptions } from "./shellContext";
 /**
  * The screen at /myaccount/home.
  *
- * @returns The card row, or the academy's page for a non-member, or a loading/error placeholder.
+ * @returns The card row, or the academy's page (for a non-member or a failed membership check), or an empty
+ * placeholder while loading.
  */
 export function HomePage(): ReactElement {
   const { membership, lastPagePath, cardRowAcademy, cardRowBell } = useShellContext();
@@ -43,15 +45,9 @@ export function HomePage(): ReactElement {
     return <div className="min-h-full" />;
   }
 
-  if (membership.status === "error") {
-    return (
-      <div className="flex min-h-full items-center justify-center px-4">
-        <p className="text-white [text-shadow:0_1px_6px_rgba(0,0,0,0.6)]">Could not load this page.</p>
-      </div>
-    );
-  }
-
-  if (!membership.membership.is_member) {
+  // A failed check (e.g. the academy is switched off) gets the academy page too: it says what is wrong and
+  // keeps "All academies" and "Log out" within reach.
+  if (membership.status === "error" || !membership.membership.is_member) {
     return <AcademyPage key={subdomain} subdomain={subdomain} isOwnAddress />;
   }
 

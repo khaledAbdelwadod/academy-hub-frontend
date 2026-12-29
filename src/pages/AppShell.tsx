@@ -102,9 +102,10 @@ export function AppShell(): ReactElement {
   // One academy's page in the directory draws its own title bar, named after the academy.
   const hasOwnTitleBar = location.pathname.startsWith(`${PAGE_CARDS.directory.path}/`);
 
-  // The card row's address (also the academy page a non-member gets there), Members (with its pages), Membership
-  // Requests, Newsletters and the academies directory have the grass picture as their background and load no
-  // video (decisions 0023, 0024, 0032, 0035, 0040 and 0049). Every other signed-in page keeps the login video
+  // The card row's address (also the academy page shown there to a non-member, or when the membership check
+  // fails), Members (with its pages), Membership Requests, Newsletters and the academies directory have the
+  // grass picture as their background and load no video (decisions 0023, 0024, 0032, 0035, 0040, 0049 and
+  // 0051). Every other signed-in page keeps the login video
   // behind it - the academy's own video on its subdomain, the generic pool on www - because its translucent
   // white panels are made for a video behind them.
   const grassPagePaths: string[] = [
