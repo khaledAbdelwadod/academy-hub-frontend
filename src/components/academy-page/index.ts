@@ -2,4 +2,3 @@
 
 export { AcademyPage } from "./AcademyPage";
 export { InvitationAnswer } from "./InvitationAnswer";
-export { LogOutLink } from "./LogOutLink";

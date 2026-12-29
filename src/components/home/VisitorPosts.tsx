@@ -22,8 +22,8 @@ const VISITOR_POST_SOURCE: PagedListSource<VisitorPost> = {
 
 interface VisitorPostsProps {
   subdomain: string;
-  /** Where the section sits; by default a gap above it. */
-  className?: string;
+  /** Where the section sits in the screen around it. */
+  className: string;
 }
 
 /**
@@ -32,7 +32,7 @@ interface VisitorPostsProps {
  * @param props - The academy's subdomain and the section's placing.
  * @returns The posts, or the empty, loading or error message.
  */
-export function VisitorPosts({ subdomain, className = "mt-8" }: VisitorPostsProps): ReactElement {
+export function VisitorPosts({ subdomain, className }: VisitorPostsProps): ReactElement {
   const { state, loadMore, retry } = usePagedList(VISITOR_POST_SOURCE, subdomain, "");
 
   return (

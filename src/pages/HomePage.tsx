@@ -2,23 +2,23 @@
  * The signed-in landing screen at /myaccount/home: the row of cards (account, Home, and one per page).
  *
  * On www the Home card lists the user's academies. On an academy address it shows that academy's news
- * for an active member (and the payment notice for a blocked player). A non-member gets no row at all:
- * the academy's own join-request form if its manager has configured one, otherwise the "contact the
- * academy" card.
+ * for an active member (and the payment notice for a blocked player). A non-member gets no row at all, but
+ * the academy's own page: what they can do there (join, or answer an invitation), its details and its
+ * public news. The link in an invitation email lands here.
  */
 
 import type { ReactElement } from "react";
 import { useLocation } from "react-router-dom";
 
+import { AcademyPage } from "../components/academy-page";
 import { NavCardRow } from "../components/cards";
-import { NotAMemberGate } from "../components/home/NotAMemberGate";
 import { getAcademySubdomain } from "../utils/subdomain";
 import { useShellContext, wantsSubscriptions } from "./shellContext";
 
 /**
  * The screen at /myaccount/home.
  *
- * @returns The card row, or the non-member screen, or a loading/error placeholder.
+ * @returns The card row, or the academy's page for a non-member, or a loading/error placeholder.
  */
 export function HomePage(): ReactElement {
   const { membership, lastPagePath, cardRowAcademy, cardRowBell } = useShellContext();
@@ -52,14 +52,7 @@ export function HomePage(): ReactElement {
   }
 
   if (!membership.membership.is_member) {
-    return (
-      <NotAMemberGate
-        subdomain={subdomain}
-        academyName={membership.membership.academy_name}
-        academyLogo={membership.membership.academy_logo}
-        contactPhone={membership.membership.academy_contact_phone}
-      />
-    );
+    return <AcademyPage key={subdomain} subdomain={subdomain} isOwnAddress />;
   }
 
   return (
