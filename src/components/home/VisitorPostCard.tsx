@@ -1,4 +1,4 @@
-/** One public post on the academy page:read-only, with its pictures and videos opening full screen. */
+/** One public post on the academy page: read-only, with its pictures and videos opening full screen. */
 
 import type { ReactElement } from "react";
 

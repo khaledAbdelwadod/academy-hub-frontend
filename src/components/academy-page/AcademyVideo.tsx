@@ -31,7 +31,8 @@ export function AcademyVideo({ src }: { src: string }): ReactElement {
       logger.warn("The academy video did not start", { error: String(error) });
       setIsPlaying(false);
     });
-  }, [isPlaying]);
+    // `src` too: a new address stops the video, so it must be started again.
+  }, [isPlaying, src]);
 
   return (
     <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-[22px] border border-white/15 bg-black">

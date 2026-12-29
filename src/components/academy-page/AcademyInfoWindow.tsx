@@ -7,11 +7,10 @@ import { MemberContacts } from "../members";
 import { DARK_FOCUS_RING_CLASS } from "../ui/darkGlass";
 import { BOX_CLASS } from "./actionStyles";
 
-const WEB_PROTOCOLS = ["http:", "https:"];
-
 /** The address if it is a web address, otherwise "" so that no link is made of it. */
 function webAddress(url: string): string {
-  return URL.canParse(url) && WEB_PROTOCOLS.includes(new URL(url).protocol) ? url : "";
+  // A pattern, not `URL.canParse`: browsers the build still targets don't have it.
+  return /^https?:\/\//i.test(url) ? url : "";
 }
 
 /** A link to a map, opening in a new tab; nothing without a usable address. */

@@ -18,10 +18,15 @@ import { BUTTON_CLASS, PRIMARY_BUTTON_CLASS } from "./actionStyles";
 const DECLINE_CLASS = `${BUTTON_CLASS} border-red-300/70 bg-red-500/10 text-red-200 enabled:hover:bg-red-500/25`;
 
 /** The line that takes the buttons' place once there is nothing left to answer. */
-const CLOSING_LINES: Partial<Record<InvitationAnswerState["status"], string>> = {
+export const CLOSING_LINES = {
   declined: "Invitation declined.",
   gone: "This invitation is no longer available.",
 };
+
+/** The closing line of a state, if it has one. */
+function closingLineFor(status: InvitationAnswerState["status"]): string | undefined {
+  return status === "declined" || status === "gone" ? CLOSING_LINES[status] : undefined;
+}
 
 interface AnswerButtonsProps {
   answer: InvitationAnswerActions;
@@ -71,11 +76,11 @@ interface InvitationAnswerProps extends InvitationAnswerListeners {
  * @returns The block.
  */
 export function InvitationAnswer(props: InvitationAnswerProps): ReactElement {
-  const { invitation, academy, prompt, onAccepted, onDeclined } = props;
-  const answer = useInvitationAnswer(invitation.id, academy.name, { onAccepted, onDeclined });
+  const { invitation, academy, prompt, onAccepted, onDeclined, onGone } = props;
+  const answer = useInvitationAnswer(invitation.id, academy.name, { onAccepted, onDeclined, onGone });
   const { state } = answer;
   const outcomeRef = useRef<HTMLDivElement>(null);
-  const closingLine = CLOSING_LINES[state.status];
+  const closingLine = closingLineFor(state.status);
   const isClosed = state.status === "accepted" || closingLine !== undefined;
 
   useEffect(() => {

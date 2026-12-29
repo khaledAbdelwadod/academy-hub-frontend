@@ -12,10 +12,12 @@ export type InvitationAnswerState =
   | { status: "idle" | "accepting" | "accepted" | "declining" | "declined" | "gone" }
   | { status: "failed"; message: string };
 
-/** What to do once an answer has been stored. */
+/** What to do once an answer has been stored, or turns out to be impossible. */
 export interface InvitationAnswerListeners {
   onAccepted?: (() => void) | undefined;
   onDeclined?: (() => void) | undefined;
+  /** The invitation is no longer available. */
+  onGone?: (() => void) | undefined;
 }
 
 export interface InvitationAnswerActions {
@@ -39,13 +41,13 @@ interface Attempt {
  *
  * @param invitationId - The invitation.
  * @param academyName - Named in the question before declining.
- * @param listeners - Called after a successful accept or decline.
+ * @param listeners - Called after an accept or decline, or when the invitation is found to be gone.
  * @returns Where the answer stands, and the two actions.
  */
 export function useInvitationAnswer(
   invitationId: number,
   academyName: string,
-  { onAccepted, onDeclined }: InvitationAnswerListeners,
+  { onAccepted, onDeclined, onGone }: InvitationAnswerListeners,
 ): InvitationAnswerActions {
   const [state, setState] = useState<InvitationAnswerState>({ status: "idle" });
 
@@ -60,6 +62,7 @@ export function useInvitationAnswer(
       if (error instanceof ApiError && error.status === NOT_FOUND) {
         logger.warn("Invitation no longer available", { invitationId });
         setState({ status: "gone" });
+        onGone?.();
         return;
       }
       const message = error instanceof ApiError ? error.message : fallback;

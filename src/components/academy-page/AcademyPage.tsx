@@ -3,6 +3,7 @@
  * the public news. It never shows the legal document or the members.
  */
 
+import { useState } from "react";
 import type { ReactElement } from "react";
 
 import type { AcademyAbout } from "../../api/directoryApi";
@@ -43,7 +44,10 @@ function Placeholders(): ReactElement {
 
 /** On a laptop the news is beside the rest; a member has no news here. */
 function Academy({ academy, onReload }: { academy: AcademyAbout; onReload: () => void }): ReactElement {
-  const hasNews = academy.viewer.status !== "member";
+  // Set on Accept, without fetching again, so that the "You joined" line stays. The server refuses the
+  // visitor feed to members.
+  const [hasJoined, setHasJoined] = useState(false);
+  const hasNews = academy.viewer.status !== "member" && !hasJoined;
   const layoutClass = hasNews ? "grid grid-cols-1 items-start gap-4 lg:grid-cols-2" : "mx-auto w-full max-w-2xl";
 
   return (
@@ -56,7 +60,7 @@ function Academy({ academy, onReload }: { academy: AcademyAbout; onReload: () =>
             <bdi>{academy.name}</bdi>
           </p>
         </div>
-        <AcademyActionBox academy={academy} onReload={onReload} />
+        <AcademyActionBox academy={academy} onReload={onReload} onJoined={() => setHasJoined(true)} />
         <AcademyInfoWindow academy={academy} />
       </div>
       {hasNews && <VisitorPosts subdomain={academy.subdomain} className="min-w-0" />}

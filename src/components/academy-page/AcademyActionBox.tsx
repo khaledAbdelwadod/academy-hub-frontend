@@ -9,7 +9,7 @@ import { academyHomeUrl } from "../../utils/subdomain";
 import { CHIP_CLASS, STATUS_CHIP_CLASSES } from "../members";
 import { DARK_FOCUS_RING_CLASS } from "../ui/darkGlass";
 import { BOX_CLASS, PRIMARY_BUTTON_CLASS } from "./actionStyles";
-import { InvitationAnswer } from "./InvitationAnswer";
+import { CLOSING_LINES, InvitationAnswer } from "./InvitationAnswer";
 import { JoinRequestBox } from "./JoinRequestBox";
 
 const INVITED_AS: Record<MemberRole, string> = {
@@ -50,42 +50,81 @@ function MemberBox({ academy }: { academy: AcademyAbout }): ReactElement {
   );
 }
 
+/**
+ * What became of an invitation, kept once the reloaded page no longer has it. Focus comes here when the
+ * block that had it goes; that block already read the line out.
+ */
+function ClosedInvitation({ line }: { line: string }): ReactElement {
+  const boxRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (document.activeElement === document.body) boxRef.current?.focus({ preventScroll: true });
+  }, []);
+
+  return (
+    <p ref={boxRef} tabIndex={-1} className={`${BOX_CLASS} ${DARK_FOCUS_RING_CLASS}`}>
+      {line}
+    </p>
+  );
+}
+
 interface AcademyActionBoxProps {
   academy: AcademyAbout;
   /** Fetch the academy again, to learn how the person stands now. */
   onReload: () => void;
+  /** Called when the person accepts an invitation here. */
+  onJoined: () => void;
 }
 
 /**
- * The action box.
+ * The action box. While there is an open invitation it shows that; afterwards it shows what the person can
+ * do now, under the line that closed the invitation, if one did.
  *
- * @param props - The academy and how to reload it.
- * @returns The box, or null for a suspended person.
+ * @param props - The academy, how to reload it, and what to do on joining.
+ * @returns The box; nothing for a suspended person.
  */
-export function AcademyActionBox({ academy, onReload }: AcademyActionBoxProps): ReactElement | null {
+export function AcademyActionBox({ academy, onReload, onJoined }: AcademyActionBoxProps): ReactElement {
   // Kept here so "Requested" shows as soon as the request is stored.
   const [isSent, setIsSent] = useState(false);
+  const [closedLine, setClosedLine] = useState<string | null>(null);
   const { status, invitation } = academy.viewer;
 
-  if (status === "member") return <MemberBox academy={academy} />;
-  if (status === "requested" || (status === "none" && isSent)) {
-    return <RequestedBox academyName={academy.name} />;
+  /** A declined or withdrawn invitation changes what the person can do here. */
+  function handleClosed(line: string): void {
+    setClosedLine(line);
+    onReload();
   }
+
   if (status === "invited" && invitation) {
     return (
       <div className={BOX_CLASS}>
-        <InvitationAnswer invitation={invitation} academy={academy} prompt={INVITED_AS[invitation.role]} />
+        <InvitationAnswer
+          key={invitation.id}
+          invitation={invitation}
+          academy={academy}
+          prompt={INVITED_AS[invitation.role]}
+          onAccepted={onJoined}
+          onDeclined={() => handleClosed(CLOSING_LINES.declined)}
+          onGone={() => handleClosed(CLOSING_LINES.gone)}
+        />
       </div>
     );
   }
-  if (status !== "none") return null;
 
+  const isRequested = status === "requested" || (status === "none" && isSent);
+  // One shape for all of these, so a join form keeps what was typed when the page is fetched again.
   return (
-    <JoinRequestBox
-      subdomain={academy.subdomain}
-      academyName={academy.name}
-      onSent={() => setIsSent(true)}
-      onRefused={onReload}
-    />
+    <>
+      {closedLine && <ClosedInvitation line={closedLine} />}
+      {status === "member" && <MemberBox academy={academy} />}
+      {isRequested && <RequestedBox academyName={academy.name} />}
+      {status === "none" && !isSent && (
+        <JoinRequestBox
+          subdomain={academy.subdomain}
+          academyName={academy.name}
+          onSent={() => setIsSent(true)}
+          onRefused={onReload}
+        />
+      )}
+    </>
   );
 }

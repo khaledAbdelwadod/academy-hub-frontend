@@ -19,7 +19,7 @@ export type JoinSendState =
 
 export interface JoinRequestForm {
   questions: JoinFieldsState;
-  /** Load the questions again after a failure. */
+  /** Load the questions again; a form already on screen stays meanwhile. */
   retry: () => void;
   answers: Readonly<Record<string, string>>;
   setAnswer: (fieldId: number, value: string) => void;
@@ -53,7 +53,10 @@ function useJoinFields(subdomain: string): { questions: JoinFieldsState; retry: 
           subdomain,
           error: toErrorMessage(error, "unknown"),
         });
-        if (!cancelled) setQuestions({ status: "error" });
+        // A failed reload keeps the form on screen.
+        if (!cancelled) {
+          setQuestions((current) => (current.status === "ready" ? current : { status: "error" }));
+        }
       }
     }
 
@@ -64,7 +67,7 @@ function useJoinFields(subdomain: string): { questions: JoinFieldsState; retry: 
   }, [subdomain, version]);
 
   const retry = useCallback(() => {
-    setQuestions({ status: "loading" });
+    setQuestions((current) => (current.status === "error" ? { status: "loading" } : current));
     setVersion((current) => current + 1);
   }, []);
 
@@ -84,10 +87,13 @@ export function useJoinRequest(subdomain: string, { onSent, onRefused }: JoinReq
   const [missingField, setMissingField] = useState<JoinRequestField | null>(null);
   const [sending, setSending] = useState<JoinSendState>({ status: "idle" });
 
-  async function submit(): Promise<void> {
+  async function submit(fields: JoinRequestField[]): Promise<void> {
     setSending({ status: "sending" });
+    // Only the questions still asked: the server refuses an answer to one the manager has since removed.
+    const ids = new Set(fields.map((field) => String(field.id)));
+    const asked = Object.fromEntries(Object.entries(answers).filter(([id]) => ids.has(id)));
     try {
-      await submitJoinRequest(subdomain, answers);
+      await submitJoinRequest(subdomain, asked);
       logger.info("Join request sent", { subdomain });
       onSent();
     } catch (error) {
@@ -95,6 +101,8 @@ export function useJoinRequest(subdomain: string, { onSent, onRefused }: JoinReq
       const message = error instanceof JoinRequestError ? error.message : "Could not send your request.";
       logger.error("Join request failed", { subdomain, error: message });
       setSending({ status: "failed", message });
+      // The refusal can mean the questions have changed, or how the person stands.
+      retry();
       onRefused();
     }
   }
@@ -103,7 +111,7 @@ export function useJoinRequest(subdomain: string, { onSent, onRefused }: JoinReq
     const fields = questions.status === "ready" ? questions.fields : [];
     const missing = fields.find((field) => field.required && !answers[String(field.id)]?.trim()) ?? null;
     setMissingField(missing);
-    if (!missing) void submit();
+    if (!missing) void submit(fields);
     return missing;
   }
 
