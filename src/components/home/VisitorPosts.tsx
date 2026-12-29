@@ -7,11 +7,11 @@ import type { VisitorPost } from "../../api/visitorPostApi";
 import { usePagedList } from "../../hooks/usePagedList";
 import type { PagedListSource } from "../../hooks/usePagedList";
 import { LoadMore } from "../members";
-import { DARK_ERROR_CLASS, DARK_GLASS_CLASS } from "../ui/darkGlass";
+import { DARK_ERROR_CLASS, DARK_PANEL_CLASS } from "../ui/darkGlass";
 import { SmallButton } from "../ui/SmallButton";
 import { VisitorPostCard } from "./VisitorPostCard";
 
-const NOTICE_CLASS = `rounded-[22px] px-4 py-6 text-center text-[15px] text-white ${DARK_GLASS_CLASS}`;
+const NOTICE_CLASS = `text-center text-[15px] ${DARK_PANEL_CLASS}`;
 
 const VISITOR_POST_SOURCE: PagedListSource<VisitorPost> = {
   noun: "news",

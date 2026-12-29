@@ -1,4 +1,4 @@
-/** The line icons of the windows: one per page card (also drawn on the card), and the account and Home windows'. */
+/** The line icons of the windows: one per page card (also drawn on the card), and those of the windows without a page. */
 
 import type { ReactElement } from "react";
 
@@ -48,6 +48,36 @@ export function HomeIcon({ className }: { className: string }): ReactElement {
     <LineIcon className={className}>
       <path d="M3.5 11 12 4l8.5 7" />
       <path d="M5.5 9.5V20h13V9.5M10 20v-5h4v5" />
+    </LineIcon>
+  );
+}
+
+/**
+ * The Academy info window's icon.
+ *
+ * @param props - The size classes.
+ * @returns A decorative SVG.
+ */
+export function InfoIcon({ className }: { className: string }): ReactElement {
+  return (
+    <LineIcon className={className}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5.5M12 7.5h.01" />
+    </LineIcon>
+  );
+}
+
+/**
+ * The Join request window's icon.
+ *
+ * @param props - The size classes.
+ * @returns A decorative SVG.
+ */
+export function JoinIcon({ className }: { className: string }): ReactElement {
+  return (
+    <LineIcon className={className}>
+      <circle cx="9.5" cy="8" r="3.4" />
+      <path d="M3 20c.4-3.6 3.1-5.8 6.5-5.8s6.1 2.2 6.5 5.8M18.5 8v6M15.5 11h6" />
     </LineIcon>
   );
 }

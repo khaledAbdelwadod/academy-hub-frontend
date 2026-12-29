@@ -45,10 +45,14 @@ export function AppShell(): ReactElement {
   const isBlocked = isMember && membership.status === "ready" && membership.membership.subscription_blocked;
   const { state: subscriptions } = useMySubscriptions(user && isMember && !isBlocked ? subdomain : null);
 
-  // A page takes keyboard focus when it opens, so Tab starts from the page and not from behind it.
+  // One academy's page in the directory is a card row of its own (or draws its own title bar while it has none).
+  const isAcademyPage = location.pathname.startsWith(`${PAGE_CARDS.directory.path}/`);
+
+  // A page takes keyboard focus when it opens, so Tab starts from the page and not from behind it. The
+  // academy page doesn't: like the card row, its arrow keys work with focus left on the body.
   useEffect(() => {
-    if (isOnPage) mainRef.current?.focus({ preventScroll: true });
-  }, [isOnPage, location.pathname]);
+    if (isOnPage && !isAcademyPage) mainRef.current?.focus({ preventScroll: true });
+  }, [isOnPage, isAcademyPage, location.pathname]);
 
   if (!user) {
     return <Navigate to="/login" replace />;
@@ -99,9 +103,6 @@ export function AppShell(): ReactElement {
     goBack: goBackToCards,
   };
 
-  // One academy's page in the directory draws its own title bar, named after the academy.
-  const hasOwnTitleBar = location.pathname.startsWith(`${PAGE_CARDS.directory.path}/`);
-
   // The card row's address (also the academy page shown there to a non-member, or when the membership check
   // fails), Members (with its pages), Membership Requests, Newsletters and the academies directory have the
   // grass picture as their background and load no video (decisions 0023, 0024, 0032, 0035, 0040, 0049 and
@@ -129,7 +130,7 @@ export function AppShell(): ReactElement {
       )}
 
       <div className="flex min-h-0 flex-1 flex-col">
-        {showTopBar && isOnPage && !hasOwnTitleBar && (
+        {showTopBar && isOnPage && !isAcademyPage && (
           <AppTopBar pathname={location.pathname} onBack={goBackToCards}>
             {bell}
           </AppTopBar>

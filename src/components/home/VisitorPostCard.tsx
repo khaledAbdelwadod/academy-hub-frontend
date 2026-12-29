@@ -7,9 +7,10 @@ import type { VisitorPost } from "../../api/visitorPostApi";
 import { PostAuthorLine } from "../newsletter/PostAuthorLine";
 import { PostBodyText } from "../newsletter/PostBodyText";
 import { PostCounts } from "../newsletter/PostCounts";
+import { CARD_POST_BOX_CLASS } from "../newsletter/postBox";
 import { PostImageGallery } from "../newsletter/PostImageGallery";
 import { ReadOnlyPostViewer, usePostViewer } from "../newsletter/viewer";
-import { DARK_FOCUS_RING_CLASS, DARK_GLASS_CLASS } from "../ui/darkGlass";
+import { DARK_FOCUS_RING_CLASS } from "../ui/darkGlass";
 
 interface VideoTileProps {
   video: PostMedia;
@@ -58,7 +59,7 @@ export function VisitorPostCard({ post, isFirst }: VisitorPostCardProps): ReactE
   }
 
   return (
-    <li className={`rounded-[22px] p-4 text-white sm:p-5 ${DARK_GLASS_CLASS}`}>
+    <li className={CARD_POST_BOX_CLASS}>
       <PostAuthorLine post={post} isEager={isFirst} />
       <PostBodyText body={post.body} className="mt-3 text-sm leading-relaxed [overflow-wrap:anywhere]" />
       {images.length > 0 && (

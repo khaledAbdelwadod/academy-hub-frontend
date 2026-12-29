@@ -47,6 +47,11 @@ interface CardRowProps {
   academy: RailAcademy | null;
   /** The notification bell for the top bar, or null when there is none. */
   bell: ReactNode;
+  /**
+   * The top bar's Back button on a row that is a page of its own. A card's inner view takes its place while
+   * it shows.
+   */
+  onBack?: (() => void) | undefined;
 }
 
 /** The row itself: one full-width slot per card, snapping one card at a time. */
@@ -72,7 +77,7 @@ function focusSlot(row: HTMLUListElement, index: number): void {
  * While a card shows an inner view the row is locked on it: no swipe, keys, arrows or rail jumps.
  *
  * @param props - The cards, where to start, whether to focus the start card, an optional slide request,
- * and what the rail and the top bar show.
+ * what the rail and the top bar show, and the page's Back action if any.
  * @returns The screen, with a screen-reader announcement area.
  */
 export function CardRow({
@@ -82,6 +87,7 @@ export function CardRow({
   slideTo,
   academy,
   bell,
+  onBack,
 }: CardRowProps): ReactElement {
   const regionRef = useRef<HTMLDivElement>(null);
   const railRef = useRef<HTMLElement>(null);
@@ -133,7 +139,7 @@ export function CardRow({
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <CardRowHeader title={cards[shownIndex]?.title ?? ""} onBack={cards[shownIndex]?.onBack}>
+        <CardRowHeader title={cards[shownIndex]?.title ?? ""} onBack={cards[shownIndex]?.onBack ?? onBack}>
           {bell}
         </CardRowHeader>
 

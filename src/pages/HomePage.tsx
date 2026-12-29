@@ -2,10 +2,10 @@
  * The signed-in landing screen at /myaccount/home: the row of cards (account, Home, and one per page).
  *
  * On www the Home card lists the user's academies. On an academy address it shows that academy's news
- * for an active member (and the payment notice for a blocked player). A non-member gets no row at all, but
- * the academy's own page: what they can do there (join, or answer an invitation), its details and its
- * public news. The link in an invitation email lands here. The same page shows when the membership check
- * fails: it then says that the academy is not available, or offers "Try again".
+ * for an active member (and the payment notice for a blocked player). A non-member gets the academy's own
+ * page instead: a row with its public news, its details and the join request (or the invitation to answer).
+ * The link in an invitation email lands here. The same page shows when the membership check fails: it then
+ * says that the academy is not available, or offers "Try again".
  */
 
 import type { ReactElement } from "react";

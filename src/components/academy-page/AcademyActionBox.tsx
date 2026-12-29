@@ -18,12 +18,16 @@ const INVITED_AS: Record<MemberRole, string> = {
   player: "You're invited to join as a Player.",
 };
 
-/** A request is waiting. Focus comes here when it replaces the form that had it. */
-function RequestedBox({ academyName }: { academyName: string }): ReactElement {
+/**
+ * A request is waiting. Focus comes here when it replaces the form that had it, and only then: the box can
+ * be in a window that is not in view, which must not take focus as the page opens.
+ */
+function RequestedBox({ academyName, takesFocus }: { academyName: string; takesFocus: boolean }): ReactElement {
   const boxRef = useRef<HTMLDivElement>(null);
+  const [isReplacingForm] = useState(takesFocus);
   useEffect(() => {
-    if (document.activeElement === document.body) boxRef.current?.focus({ preventScroll: true });
-  }, []);
+    if (isReplacingForm && document.activeElement === document.body) boxRef.current?.focus({ preventScroll: true });
+  }, [isReplacingForm]);
 
   return (
     <div ref={boxRef} tabIndex={-1} role="status" className={`flex flex-col gap-2 ${BOX_CLASS} ${DARK_FOCUS_RING_CLASS}`}>
@@ -80,13 +84,15 @@ interface AcademyActionBoxProps {
  * do now, under the line that closed the invitation, if one did.
  *
  * @param props - The academy, how to reload it, and what to do on joining.
- * @returns The box; nothing for a suspended person.
+ * @returns The box; for a suspended person only a line saying no request can be sent.
  */
 export function AcademyActionBox({ academy, onReload, onJoined }: AcademyActionBoxProps): ReactElement {
   // Kept here so "Requested" shows as soon as the request is stored.
   const [isSent, setIsSent] = useState(false);
   const [closedLine, setClosedLine] = useState<string | null>(null);
   const { status, invitation } = academy.viewer;
+  // True once the person has had something to answer here: what replaces it may then take focus.
+  const [hadForm] = useState(status === "none");
 
   /** A declined or withdrawn invitation changes what the person can do here. */
   function handleClosed(line: string): void {
@@ -116,7 +122,8 @@ export function AcademyActionBox({ academy, onReload, onJoined }: AcademyActionB
     <>
       {closedLine && <ClosedInvitation line={closedLine} />}
       {status === "member" && <MemberBox academy={academy} />}
-      {isRequested && <RequestedBox academyName={academy.name} />}
+      {isRequested && <RequestedBox academyName={academy.name} takesFocus={hadForm} />}
+      {status === "suspended" && <p className={BOX_CLASS}>You can&apos;t send a join request to this academy.</p>}
       {status === "none" && !isSent && (
         <JoinRequestBox
           subdomain={academy.subdomain}

@@ -6,11 +6,11 @@ import type { ReactElement, ReactNode } from "react";
 import type { AuthUser } from "../../api/authApi";
 import type { MyMembership } from "../../api/membershipApi";
 import { useAuth } from "../../state/AuthContext";
-import { DirectoryPreview } from "../directory";
+import { DirectoryWindow } from "../directory";
 import { useAccountSettingsView } from "../profile/useAccountSettingsView";
 import type { AccountSettingsViewControls } from "../profile/useAccountSettingsView";
 import { AcademyHomeBody } from "./AcademyHomeBody";
-import { AccountCard } from "./AccountCard";
+import { accountRowCard } from "./accountRowCard";
 import { BlockedHomeBody } from "./BlockedHomeBody";
 import { PAGE_CARDS, listPageCardIds, pageCardIdForPath } from "./cardCatalog";
 import type { PageCardId } from "./cardCatalog";
@@ -20,7 +20,7 @@ import { HomeCard } from "./HomeCard";
 import { MemberCountBoxes } from "./MemberCountBoxes";
 import { NewslettersWindow } from "./NewslettersWindow";
 import { PageCard } from "./PageCard";
-import { AccountIcon, HomeIcon, PageCardIcon } from "./pageCardIcons";
+import { HomeIcon, PageCardIcon } from "./pageCardIcons";
 import { PendingRequestsBox } from "./PendingRequestsBox";
 import type { RailAcademy } from "./railTypes";
 import { WwwHomeBody } from "./WwwHomeBody";
@@ -104,14 +104,17 @@ function homeTitle(scope: NavCardScope): string {
   return isBlocked ? name : `${name} News`;
 }
 
-/** A page card's content: the Newsletters window with its composer, or the card that only opens the page. */
+/**
+ * A page card's content: the academies list, the Newsletters window with its composer, or the card that only
+ * opens the page.
+ */
 function pageWindow(id: PageCardId, scope: NavCardScope, onPosted: () => void): ReactElement {
+  if (id === "directory") return <DirectoryWindow />;
   if (id === "newsletters" && scope.kind === "academy") {
     return <NewslettersWindow subdomain={scope.subdomain} onPosted={onPosted} />;
   }
   return (
     <PageCard id={id}>
-      {id === "directory" && <DirectoryPreview />}
       {id === "members" && scope.kind === "academy" && <MemberCountBoxes subdomain={scope.subdomain} />}
       {id === "membership-requests" && scope.kind === "academy" && (
         <PendingRequestsBox subdomain={scope.subdomain} />
@@ -133,14 +136,7 @@ function buildCards(input: BuildCardsInput): RowCard[] {
   });
 
   return [
-    {
-      id: "account",
-      label: "Account",
-      title: "Account",
-      icon: <AccountIcon className={RAIL_ICON_CLASS} />,
-      onBack: accountView.panel === null ? undefined : accountView.close,
-      content: <AccountCard user={user} roles={roles} view={accountView} />,
-    },
+    accountRowCard(user, roles, accountView, RAIL_ICON_CLASS),
     {
       id: "home",
       label: "Home",

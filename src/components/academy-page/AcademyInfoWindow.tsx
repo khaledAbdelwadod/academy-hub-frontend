@@ -1,10 +1,11 @@
-/** An academy's info window: description, address, map, branches, phone and email. */
+/** What the Academy info window shows: the video, then description, address, map, branches, phone and email. */
 
 import type { ReactElement } from "react";
 
 import type { AcademyAbout, AcademyBranch } from "../../api/directoryApi";
 import { MemberContacts } from "../members";
 import { DARK_FOCUS_RING_CLASS } from "../ui/darkGlass";
+import { AcademyVideo } from "./AcademyVideo";
 import { BOX_CLASS } from "./actionStyles";
 
 /** The address if it is a web address, otherwise "" so that no link is made of it. */
@@ -47,17 +48,9 @@ function Branches({ branches }: { branches: AcademyBranch[] }): ReactElement {
   );
 }
 
-/**
- * The window. Empty items are left out.
- *
- * @param props - The academy.
- * @returns The window, or null when the academy has filled in none of it.
- */
-export function AcademyInfoWindow({ academy }: { academy: AcademyAbout }): ReactElement | null {
+/** The written details, in one box. Empty items are left out. */
+function Details({ academy }: { academy: AcademyAbout }): ReactElement {
   const { description, address, google_maps_url: mapUrl, contact_phone: phone, contact_email: email } = academy;
-  const hasAnything =
-    [description, address, webAddress(mapUrl), phone, email].some(Boolean) || academy.branches.length > 0;
-  if (!hasAnything) return null;
 
   return (
     <section aria-label="Information" className={`flex flex-col gap-3 [overflow-wrap:anywhere] ${BOX_CLASS}`}>
@@ -75,5 +68,26 @@ export function AcademyInfoWindow({ academy }: { academy: AcademyAbout }): React
       {academy.branches.length > 0 && <Branches branches={academy.branches} />}
       {(phone || email) && <MemberContacts phone={phone} email={email} />}
     </section>
+  );
+}
+
+/**
+ * The window's content: the video at the top, then the details.
+ *
+ * @param props - The academy.
+ * @returns The video and the details, or a line saying there is nothing when neither is filled in.
+ */
+export function AcademyInfoWindow({ academy }: { academy: AcademyAbout }): ReactElement {
+  const { description, address, google_maps_url: mapUrl, contact_phone: phone, contact_email: email } = academy;
+  const hasDetails =
+    [description, address, webAddress(mapUrl), phone, email].some(Boolean) || academy.branches.length > 0;
+  const video = academy.login_background_video;
+
+  return (
+    <>
+      {video && <AcademyVideo src={video} />}
+      {hasDetails && <Details academy={academy} />}
+      {!video && !hasDetails && <p className={`text-center ${BOX_CLASS}`}>No information yet</p>}
+    </>
   );
 }

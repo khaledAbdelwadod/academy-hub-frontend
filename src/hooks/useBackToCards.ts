@@ -4,6 +4,7 @@ import { useCallback } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { HOME_PATH } from "../components/cards";
+import { isAccountSettingsOpen } from "../components/profile/useAccountSettingsView";
 import { hasOpenDialog, isTextEntryTarget } from "../utils/keyboardGuards";
 import { logger } from "../utils/logger";
 import { useEscapeKey } from "./useEscapeKey";
@@ -41,7 +42,8 @@ export function useBackToCards(isOnPage: boolean): () => void {
 
   const handleEscape = useCallback(
     (event: KeyboardEvent) => {
-      if (isTextEntryTarget(event.target) || hasOpenDialog()) return;
+      // The Account window's settings (on the academy page) handle their own Esc.
+      if (isTextEntryTarget(event.target) || hasOpenDialog() || isAccountSettingsOpen()) return;
       event.preventDefault();
       goBack();
     },

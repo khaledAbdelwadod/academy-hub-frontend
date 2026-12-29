@@ -11,6 +11,9 @@ export interface DirectoryAcademy {
   name: string;
   subdomain: string;
   logo: string | null;
+  login_background_video: string | null;
+  /** "" when the academy has not written one. */
+  description: string;
 }
 
 export interface DirectoryPage {

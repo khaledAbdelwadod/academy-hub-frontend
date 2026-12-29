@@ -40,6 +40,16 @@ function readMarkedPanel(): AccountPanelId | null {
 }
 
 /**
+ * Whether the Account window's settings view is the current history entry, so that Esc means "leave the
+ * settings" rather than "leave the page" (the Account window is also on the academy page).
+ *
+ * @returns True while the settings view's entry is current.
+ */
+export function isAccountSettingsOpen(): boolean {
+  return readMarkedPanel() !== null;
+}
+
+/**
  * Switch the Account window between its main view and its settings view.
  *
  * Opening adds a history entry with the same address (the router's own data is copied into it), so the
