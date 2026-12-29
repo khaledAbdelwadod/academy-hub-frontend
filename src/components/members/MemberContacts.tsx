@@ -77,9 +77,9 @@ interface MemberContactsProps {
 }
 
 /**
- * The phone (when there is one) and email rows.
+ * The phone and email rows; an empty value has no row.
  *
- * @param props - The person's phone, which may be empty, their email, and whether to leave out the links.
+ * @param props - The phone and email, either of which may be empty, and whether to leave out the links.
  * @returns The rows.
  */
 export function MemberContacts({ phone, email, asText = false }: MemberContactsProps): ReactElement {
@@ -88,12 +88,14 @@ export function MemberContacts({ phone, email, asText = false }: MemberContactsP
       {phone && (
         <ContactRow href={asText ? undefined : telHref(phone)} icon={PHONE_SHAPE} value={phone} />
       )}
-      <ContactRow
-        href={asText ? undefined : mailHref(email)}
-        title={email}
-        icon={MAIL_SHAPE}
-        value={email}
-      />
+      {email && (
+        <ContactRow
+          href={asText ? undefined : mailHref(email)}
+          title={email}
+          icon={MAIL_SHAPE}
+          value={email}
+        />
+      )}
     </div>
   );
 }

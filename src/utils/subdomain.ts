@@ -3,6 +3,16 @@
 const BASE_DOMAIN = "academy-hub.net";
 
 /**
+ * An address on the main site.
+ *
+ * @param path - The path, starting with "/".
+ * @returns The absolute URL.
+ */
+export function mainSiteUrl(path: string): string {
+  return `https://www.${BASE_DOMAIN}${path}`;
+}
+
+/**
  * The Home page on an academy's own address.
  *
  * @param subdomain - The academy's subdomain.

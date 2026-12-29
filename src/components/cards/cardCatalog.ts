@@ -7,6 +7,7 @@ const ROLE_MANAGER = "manager";
 const ROLE_ADMIN = "admin";
 
 export type PageCardId =
+  | "directory"
   | "members"
   | "membership-requests"
   | "newsletters"
@@ -26,6 +27,7 @@ interface PageCardInfo {
 
 /** Name and address of every page card. */
 export const PAGE_CARDS: Record<PageCardId, PageCardInfo> = {
+  directory: { label: "Academies", path: "/academy-directory" },
   members: { label: "Members", path: "/academy-members" },
   "membership-requests": { label: "Membership Requests", path: "/membership-requests" },
   newsletters: { label: "Newsletters", path: "/newsletters" },
@@ -34,10 +36,20 @@ export const PAGE_CARDS: Record<PageCardId, PageCardInfo> = {
   events: { label: "Events", path: "/events" },
   "academy-profile": { label: "Academy Profile", path: "/academy-profile" },
   users: { label: "Users", path: "/users" },
-  academies: { label: "Academies", path: "/academies" },
+  academies: { label: "Manage academies", path: "/academies" },
   memberships: { label: "Memberships", path: "/memberships" },
   fees: { label: "Fees", path: "/fees" },
 };
+
+/**
+ * The address of one academy's page in the directory.
+ *
+ * @param subdomain - The academy's subdomain.
+ * @returns The path.
+ */
+export function academyPagePath(subdomain: string): string {
+  return `${PAGE_CARDS.directory.path}/${encodeURIComponent(subdomain)}`;
+}
 
 /** Pages reached from inside another page, which have their own title rather than the card's. */
 const SUB_PAGE_TITLES: Readonly<Record<string, string>> = {
@@ -72,18 +84,20 @@ interface PageCardAccess {
   isSuperuser: boolean;
   /** A player blocked by an unpaid platform fee only gets the account and Home cards. */
   isBlocked: boolean;
+  /** True on www, where everyone also gets the academies directory. */
+  isMainSite: boolean;
 }
 
 /**
  * List the page cards a user gets after the account and Home cards, in display order.
  *
- * @param access - The user's roles at the academy, super admin flag and blocked flag.
+ * @param access - The user's roles at the academy, super admin, blocked and main-site flags.
  * @returns The ids of the page cards, in the order they appear in the row.
  */
-export function listPageCardIds({ roles, isSuperuser, isBlocked }: PageCardAccess): PageCardId[] {
+export function listPageCardIds({ roles, isSuperuser, isBlocked, isMainSite }: PageCardAccess): PageCardId[] {
   if (isBlocked) return [];
 
-  const ids: PageCardId[] = [];
+  const ids: PageCardId[] = isMainSite ? ["directory"] : [];
   if (roles.includes(ROLE_MANAGER)) {
     ids.push(...MANAGER_CARD_IDS);
   } else if (roles.includes(ROLE_ADMIN)) {

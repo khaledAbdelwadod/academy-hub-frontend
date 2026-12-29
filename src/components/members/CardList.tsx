@@ -11,7 +11,7 @@ const GRID_CLASS = "grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3";
 const PLACEHOLDER_COUNT = 8;
 
 /** Empty glass cards standing in while the first page loads. */
-function Placeholders({ noun }: { noun: string }): ReactElement {
+function Placeholders({ noun, heightClassName }: { noun: string; heightClassName: string }): ReactElement {
   return (
     <>
       <p role="status" className="sr-only">
@@ -19,7 +19,7 @@ function Placeholders({ noun }: { noun: string }): ReactElement {
       </p>
       <div aria-hidden="true" className={GRID_CLASS}>
         {Array.from({ length: PLACEHOLDER_COUNT }, (_, index) => (
-          <div key={index} className={`h-40 xl:h-48 rounded-[22px] motion-safe:animate-pulse ${DARK_GLASS_CLASS}`} />
+          <div key={index} className={`${heightClassName} rounded-[22px] motion-safe:animate-pulse ${DARK_GLASS_CLASS}`} />
         ))}
       </div>
     </>
@@ -35,6 +35,8 @@ interface CardListProps<Item, Filter extends string> {
   label: string;
   /** The line shown when the list is empty; `q` and `filter` are the search and filter it answers. */
   renderEmpty: (q: string, filter: Filter | "") => ReactNode;
+  /** The height of the loading placeholders, where the items are not person cards. */
+  placeholderClassName?: string;
   /** One `<li>` with a key; `index` is its place in the list, counted from 0. */
   renderItem: (item: Item, index: number) => ReactNode;
   onLoadMore: () => void;
@@ -49,8 +51,9 @@ interface CardListProps<Item, Filter extends string> {
  */
 export function CardList<Item, Filter extends string = never>(props: CardListProps<Item, Filter>): ReactElement {
   const { state, isUpdating, noun, label, renderEmpty, renderItem, onLoadMore, onRetry } = props;
+  const { placeholderClassName = "h-40 xl:h-48" } = props;
 
-  if (state.status === "loading") return <Placeholders noun={noun} />;
+  if (state.status === "loading") return <Placeholders noun={noun} heightClassName={placeholderClassName} />;
 
   if (state.status === "error") {
     return (

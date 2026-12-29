@@ -10,26 +10,11 @@ import type { ChangeEvent, FormEvent, ReactElement, ReactNode } from "react";
 
 import type { JoinRequestField } from "../../api/joinRequestApi";
 import { listJoinRequestFields, submitJoinRequest } from "../../api/joinRequestApi";
-import { useLogout } from "../../hooks/useLogout";
+import { LogOutLink } from "../academy-page";
 import { AuthButton } from "../ui/AuthButton";
 import { FadeInImage } from "../ui/FadeInImage";
 import { FormField } from "../ui/FormField";
 import { VisitorPosts } from "./VisitorPosts";
-
-/** A quiet way to sign out from a card that has no top bar around it (see AppShell). */
-function LogOutLink(): ReactElement {
-  const logOut = useLogout();
-
-  return (
-    <button
-      type="button"
-      onClick={logOut}
-      className="mt-6 text-xs font-bold uppercase tracking-wider text-white underline decoration-transparent underline-offset-4 transition-colors hover:decoration-current [text-shadow:0_1px_6px_rgba(0,0,0,0.6)]"
-    >
-      Log out
-    </button>
-  );
-}
 
 interface AcademyHomeShellProps {
   /** The academy whose public news follows the card; null shows none. */

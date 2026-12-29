@@ -1,4 +1,4 @@
-/** The academy's public news under the non-member screen, loading more as the visitor scrolls (decision 0040). */
+/** An academy's public news for someone who is not its member, loading more as they scroll (decision 0040). */
 
 import type { ReactElement } from "react";
 
@@ -7,7 +7,8 @@ import type { VisitorPost } from "../../api/visitorPostApi";
 import { usePagedList } from "../../hooks/usePagedList";
 import type { PagedListSource } from "../../hooks/usePagedList";
 import { LoadMore } from "../members";
-import { DARK_GLASS_CLASS } from "../ui/darkGlass";
+import { DARK_ERROR_CLASS, DARK_GLASS_CLASS } from "../ui/darkGlass";
+import { SmallButton } from "../ui/SmallButton";
 import { VisitorPostCard } from "./VisitorPostCard";
 
 const NOTICE_CLASS = `rounded-[22px] px-4 py-6 text-center text-[15px] text-white ${DARK_GLASS_CLASS}`;
@@ -19,20 +20,31 @@ const VISITOR_POST_SOURCE: PagedListSource<VisitorPost> = {
   fetchNextPage: (next) => listVisitorPosts(next),
 };
 
-/**
- * The section. It is not shown at all when the feed cannot be loaded: the server refuses it (403) to
- * someone who is a member after all, and the screen above works without it.
- *
- * @param props - The academy's subdomain.
- * @returns The posts, the empty or loading message, or nothing.
- */
-export function VisitorPosts({ subdomain }: { subdomain: string }): ReactElement | null {
-  const { state, loadMore } = usePagedList(VISITOR_POST_SOURCE, subdomain, "");
+interface VisitorPostsProps {
+  subdomain: string;
+  /** Where the section sits; by default a gap above it. */
+  className?: string;
+}
 
-  if (state.status === "error") return null;
+/**
+ * The section. A failure to load shows a message and "Try again"; the rest of the screen stays.
+ *
+ * @param props - The academy's subdomain and the section's placing.
+ * @returns The posts, or the empty, loading or error message.
+ */
+export function VisitorPosts({ subdomain, className = "mt-8" }: VisitorPostsProps): ReactElement {
+  const { state, loadMore, retry } = usePagedList(VISITOR_POST_SOURCE, subdomain, "");
 
   return (
-    <section aria-label="News" className="mt-8 flex w-full flex-col gap-3">
+    <section aria-label="News" className={`flex w-full flex-col gap-3 ${className}`}>
+      {state.status === "error" && (
+        <div role="alert" className={`flex flex-col items-center gap-3 ${DARK_ERROR_CLASS}`}>
+          <p>Could not load news.</p>
+          <SmallButton variant="dark" onClick={retry}>
+            Try again
+          </SmallButton>
+        </div>
+      )}
       {state.status === "loading" && (
         <p role="status" className={NOTICE_CLASS}>
           Loading news…

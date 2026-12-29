@@ -1,4 +1,4 @@
-/** What AppShell hands down to the card row page through the router's outlet. */
+/** What AppShell hands down to the screens through the router's outlet. */
 
 import type { ReactNode } from "react";
 import { useOutletContext } from "react-router-dom";
@@ -15,6 +15,8 @@ export interface ShellContext {
   cardRowAcademy: RailAcademy | null;
   /** The notification bell for the card row's top bar, or null when there is none. */
   cardRowBell: ReactNode;
+  /** Returns from a page to the screen before it, for a page that draws its own title bar. */
+  goBack: () => void;
 }
 
 /** Navigation state set when the warning strip's "View" is pressed: show the Home card's subscriptions. */
@@ -25,7 +27,7 @@ export interface HomeRouteState {
 /**
  * Read the shell's shared values inside a route rendered by AppShell.
  *
- * @returns The membership, last page, and the card row's logo and bell.
+ * @returns The membership, last page, the card row's logo and bell, and the Back action.
  */
 export function useShellContext(): ShellContext {
   return useOutletContext<ShellContext>();

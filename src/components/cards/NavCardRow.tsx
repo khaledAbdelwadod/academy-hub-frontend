@@ -6,6 +6,7 @@ import type { ReactElement, ReactNode } from "react";
 import type { AuthUser } from "../../api/authApi";
 import type { MyMembership } from "../../api/membershipApi";
 import { useAuth } from "../../state/AuthContext";
+import { DirectoryPreview } from "../directory";
 import { useAccountSettingsView } from "../profile/useAccountSettingsView";
 import type { AccountSettingsViewControls } from "../profile/useAccountSettingsView";
 import { AcademyHomeBody } from "./AcademyHomeBody";
@@ -110,6 +111,7 @@ function pageWindow(id: PageCardId, scope: NavCardScope, onPosted: () => void): 
   }
   return (
     <PageCard id={id}>
+      {id === "directory" && <DirectoryPreview />}
       {id === "members" && scope.kind === "academy" && <MemberCountBoxes subdomain={scope.subdomain} />}
       {id === "membership-requests" && scope.kind === "academy" && (
         <PendingRequestsBox subdomain={scope.subdomain} />
@@ -123,7 +125,12 @@ function buildCards(input: BuildCardsInput): RowCard[] {
   const { user, scope, showSubscriptionsToken, accountView, newsVersion, onPosted } = input;
   const roles = scope.kind === "academy" ? scope.membership.roles : [];
   const isBlocked = scope.kind === "academy" && scope.membership.subscription_blocked;
-  const pageCardIds = listPageCardIds({ roles, isSuperuser: user.is_superuser, isBlocked });
+  const pageCardIds = listPageCardIds({
+    roles,
+    isSuperuser: user.is_superuser,
+    isBlocked,
+    isMainSite: scope.kind === "www",
+  });
 
   return [
     {

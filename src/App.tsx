@@ -2,6 +2,8 @@ import type { ReactElement } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 import { AcademiesRoute } from "./pages/AcademiesRoute";
+import { AcademyAboutRoute } from "./pages/AcademyAboutRoute";
+import { AcademyDirectoryRoute } from "./pages/AcademyDirectoryRoute";
 import { AcademyMembersRoute } from "./pages/AcademyMembersRoute";
 import { AcademyProfileRoute } from "./pages/AcademyProfileRoute";
 import { AddMemberRoute } from "./pages/AddMemberRoute";
@@ -41,6 +43,8 @@ function AppRoutes(): ReactElement {
         <Route path="/myaccount/home" element={<HomePage />} />
         <Route path="/users" element={<UsersRoute />} />
         <Route path="/academies" element={<AcademiesRoute />} />
+        <Route path="/academy-directory" element={<AcademyDirectoryRoute />} />
+        <Route path="/academy-directory/:subdomain" element={<AcademyAboutRoute />} />
         <Route path="/memberships" element={<MembershipsRoute />} />
         <Route path="/fees" element={<FeesRoute />} />
         <Route path="/academy-profile" element={<AcademyProfileRoute />} />

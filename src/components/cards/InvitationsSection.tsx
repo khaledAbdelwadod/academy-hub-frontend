@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { ReactElement } from "react";
+import { Link } from "react-router-dom";
 
 import { buildMyInvitationsPath, listMyInvitations } from "../../api/invitationApi";
 import type { MyInvitation } from "../../api/invitationApi";
@@ -11,7 +12,8 @@ import { InvitationAnswer } from "../academy-page";
 import { AcademyLogo } from "../directory";
 import { LoadMore } from "../members";
 import { SmallButton } from "../ui/SmallButton";
-import { DARK_ERROR_CLASS, DARK_PANEL_CLASS } from "../ui/darkGlass";
+import { DARK_ERROR_CLASS, DARK_FOCUS_RING_CLASS, DARK_PANEL_CLASS } from "../ui/darkGlass";
+import { academyPagePath } from "./cardCatalog";
 
 const INVITATION_SOURCE: PagedListSource<MyInvitation> = {
   noun: "invitations",
@@ -37,7 +39,12 @@ function InvitationPanel({
         <div className="flex items-center gap-3">
           <AcademyLogo name={invitation.academy_name} logo={invitation.academy_logo} />
           <h3 className="min-w-0 font-bold [overflow-wrap:anywhere]">
-            <bdi>{invitation.academy_name}</bdi>
+            <Link
+              to={academyPagePath(invitation.academy_subdomain)}
+              className={`rounded underline underline-offset-4 ${DARK_FOCUS_RING_CLASS}`}
+            >
+              <bdi>{invitation.academy_name}</bdi>
+            </Link>
           </h3>
         </div>
       )}

@@ -53,6 +53,12 @@ export function HomeIcon({ className }: { className: string }): ReactElement {
 }
 
 const SHAPES: Record<PageCardId, ReactElement> = {
+  directory: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="m15.5 8.5-2.1 4.9-4.9 2.1 2.1-4.9z" />
+    </>
+  ),
   members: (
     <>
       <circle cx="9" cy="8.5" r="3.2" />

@@ -1,4 +1,4 @@
-/** "Invited as <role>" with Accept and Decline, then what came of it. */
+/** The invitation's line ("Invited as <role>") with Accept and Decline, then what came of it. */
 
 import { useEffect, useRef } from "react";
 import type { ReactElement } from "react";
@@ -13,10 +13,8 @@ import type {
 import { MEMBER_ROLE_LABELS } from "../../utils/memberLabels";
 import { academyHomeUrl } from "../../utils/subdomain";
 import { DARK_ERROR_CLASS, DARK_FOCUS_RING_CLASS, DARK_MUTED_TEXT_CLASS } from "../ui/darkGlass";
+import { BUTTON_CLASS, PRIMARY_BUTTON_CLASS } from "./actionStyles";
 
-const BUTTON_CLASS = `flex min-h-11 flex-1 items-center justify-center rounded-full border px-4 text-base font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${DARK_FOCUS_RING_CLASS}`;
-// Near-black on mint: white on mint is hard to read (decision 0049).
-const PRIMARY_CLASS = `${BUTTON_CLASS} border-mint bg-mint text-neutral-950 hover:bg-mint/85`;
 const DECLINE_CLASS = `${BUTTON_CLASS} border-red-300/70 bg-red-500/10 text-red-200 enabled:hover:bg-red-500/25`;
 
 /** The line that takes the buttons' place once there is nothing left to answer. */
@@ -41,7 +39,7 @@ function AnswerButtons({ answer, academyName }: AnswerButtonsProps): ReactElemen
         aria-label={`Accept invitation from ${academyName}`}
         disabled={isBusy}
         onClick={answer.accept}
-        className={PRIMARY_CLASS}
+        className={PRIMARY_BUTTON_CLASS}
       >
         {status === "accepting" ? "Accepting…" : "Accept"}
       </button>
@@ -61,6 +59,8 @@ function AnswerButtons({ answer, academyName }: AnswerButtonsProps): ReactElemen
 interface InvitationAnswerProps extends InvitationAnswerListeners {
   invitation: Pick<MyInvitation, "id" | "role">;
   academy: { name: string; subdomain: string };
+  /** Replaces the usual "Invited as <role>" line. */
+  prompt?: string;
 }
 
 /**
@@ -71,7 +71,7 @@ interface InvitationAnswerProps extends InvitationAnswerListeners {
  * @returns The block.
  */
 export function InvitationAnswer(props: InvitationAnswerProps): ReactElement {
-  const { invitation, academy, onAccepted, onDeclined } = props;
+  const { invitation, academy, prompt, onAccepted, onDeclined } = props;
   const answer = useInvitationAnswer(invitation.id, academy.name, { onAccepted, onDeclined });
   const { state } = answer;
   const outcomeRef = useRef<HTMLDivElement>(null);
@@ -97,7 +97,7 @@ export function InvitationAnswer(props: InvitationAnswerProps): ReactElement {
             <a
               href={academyHomeUrl(academy.subdomain)}
               aria-label={`Open ${academy.name}`}
-              className={PRIMARY_CLASS}
+              className={PRIMARY_BUTTON_CLASS}
             >
               Open
             </a>
@@ -109,7 +109,7 @@ export function InvitationAnswer(props: InvitationAnswerProps): ReactElement {
 
   return (
     <div className="flex flex-col gap-3">
-      <p className={DARK_MUTED_TEXT_CLASS}>Invited as {MEMBER_ROLE_LABELS[invitation.role]}</p>
+      <p className={DARK_MUTED_TEXT_CLASS}>{prompt ?? `Invited as ${MEMBER_ROLE_LABELS[invitation.role]}`}</p>
       {state.status === "failed" && (
         <p role="alert" className={`text-sm ${DARK_ERROR_CLASS}`}>
           {state.message}
