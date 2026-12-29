@@ -1,15 +1,17 @@
-/** An academy's video in a 16:9 box: silent, repeating, with a pause button. */
+/** An academy's video in a 16:9 box: silent, repeating, with a pause button, playing only while on screen. */
 
 import { useEffect, useRef, useState } from "react";
 import type { ReactElement } from "react";
 
+import { useIsOnScreen } from "../../hooks/useIsOnScreen";
 import { logger } from "../../utils/logger";
 import { DARK_FOCUS_RING_CLASS } from "../ui/darkGlass";
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 /**
- * The video. It starts paused when the device asks for less motion.
+ * The video. It pauses while off screen and resumes when it is back, unless the person paused it. It starts
+ * paused when the device asks for less motion.
  *
  * @param props - The video's address.
  * @returns The box with the video and its button.
@@ -18,10 +20,13 @@ export function AcademyVideo({ src }: { src: string }): ReactElement {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(() => !window.matchMedia(REDUCED_MOTION_QUERY).matches);
 
+  // `isPlaying` is what the person (or the device) wants; being off screen does not change it.
+  const isOnScreen = useIsOnScreen(videoRef);
+
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    if (!isPlaying) {
+    if (!isPlaying || !isOnScreen) {
       video.pause();
       return;
     }
@@ -32,7 +37,7 @@ export function AcademyVideo({ src }: { src: string }): ReactElement {
       setIsPlaying(false);
     });
     // `src` too: a new address stops the video, so it must be started again.
-  }, [isPlaying, src]);
+  }, [isPlaying, isOnScreen, src]);
 
   return (
     <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-[22px] border border-white/15 bg-black">

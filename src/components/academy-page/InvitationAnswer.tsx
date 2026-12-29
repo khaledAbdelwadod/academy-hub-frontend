@@ -84,7 +84,8 @@ export function InvitationAnswer(props: InvitationAnswerProps): ReactElement {
   const isClosed = state.status === "accepted" || closingLine !== undefined;
 
   useEffect(() => {
-    if (isClosed && document.activeElement === document.body) outcomeRef.current?.focus();
+    // No scrolling: a slow reply must not pull the card row back from the window the person moved to.
+    if (isClosed && document.activeElement === document.body) outcomeRef.current?.focus({ preventScroll: true });
   }, [isClosed]);
 
   if (isClosed) {

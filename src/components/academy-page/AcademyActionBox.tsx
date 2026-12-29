@@ -91,8 +91,11 @@ export function AcademyActionBox({ academy, onReload, onJoined }: AcademyActionB
   const [isSent, setIsSent] = useState(false);
   const [closedLine, setClosedLine] = useState<string | null>(null);
   const { status, invitation } = academy.viewer;
-  // True once the person has had something to answer here: what replaces it may then take focus.
-  const [hadForm] = useState(status === "none");
+  // True once the join form has been on screen: what replaces it may then take focus. It can appear later
+  // than the page, after an invitation is declined.
+  const [hadForm, setHadForm] = useState(false);
+  const showsForm = status === "none" && !isSent;
+  if (showsForm && !hadForm) setHadForm(true);
 
   /** A declined or withdrawn invitation changes what the person can do here. */
   function handleClosed(line: string): void {
@@ -124,7 +127,7 @@ export function AcademyActionBox({ academy, onReload, onJoined }: AcademyActionB
       {status === "member" && <MemberBox academy={academy} />}
       {isRequested && <RequestedBox academyName={academy.name} takesFocus={hadForm} />}
       {status === "suspended" && <p className={BOX_CLASS}>You can&apos;t send a join request to this academy.</p>}
-      {status === "none" && !isSent && (
+      {showsForm && (
         <JoinRequestBox
           subdomain={academy.subdomain}
           academyName={academy.name}

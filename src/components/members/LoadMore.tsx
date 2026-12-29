@@ -6,7 +6,7 @@ import type { ReactElement } from "react";
 import { SmallButton } from "../ui/SmallButton";
 import { DARK_ERROR_CLASS, DARK_MUTED_TEXT_CLASS } from "../ui/darkGlass";
 
-/** How far below the screen the end of the list may be when the next page is asked for. */
+/** How far below the visible part of its scrolling area the end of the list may be when the next page is asked for. */
 const PRELOAD_MARGIN = "400px";
 
 interface LoadMoreProps {
@@ -19,8 +19,8 @@ interface LoadMoreProps {
 }
 
 /**
- * Ask for the next page when this element approaches the visible part of the page. Mount it only while
- * there is a next page.
+ * Ask for the next page when this element approaches the visible part of what scrolls it: a card's scrolling
+ * area, or the page. Mount it only while there is a next page.
  *
  * @param props - What is listed, whether the last attempt failed (and why), and how to load.
  * @returns The marker with a loading line, or the error with "Try again".
@@ -36,8 +36,9 @@ export function LoadMore({ noun, hasFailed, errorMessage, onLoadMore }: LoadMore
       ([entry]) => {
         if (entry?.isIntersecting) onLoadMore();
       },
-      // The page scrolls inside `<main>`, so the margin must be measured from it, not from the window.
-      { root: marker.closest("main"), rootMargin: PRELOAD_MARGIN },
+      // The margin only reaches ahead when measured from the element that scrolls the list: the nearest card
+      // scrolling area, or else `<main>`, in which the pages scroll.
+      { root: marker.closest("[data-scroll-root], main"), rootMargin: PRELOAD_MARGIN },
     );
     observer.observe(marker);
     return () => observer.disconnect();

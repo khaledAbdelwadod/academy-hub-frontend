@@ -1,6 +1,7 @@
 /**
- * A non-member's academy page as a card row, like the member app's: the account card, then News (in view
- * first), Academy info and Join request. The rail carries the academy's logo; there is no bell.
+ * A non-member's academy page as a card row, like the member app's: the account card, News, Academy info and
+ * Join request. It opens on Join request when there is an invitation to answer, otherwise on News
+ * (decision 0053). The rail carries the academy's logo; there is no bell.
  */
 
 import { useState } from "react";
@@ -18,6 +19,7 @@ import { InfoWindow, JoinWindow, NewsWindow } from "./AcademyWindows";
 const RAIL_ICON_CLASS = "size-5 shrink-0";
 const ACCOUNT_CARD_INDEX = 0;
 const NEWS_CARD_INDEX = 1;
+const JOIN_CARD_INDEX = 3;
 
 interface AcademyRowProps {
   academy: AcademyAbout;
@@ -40,6 +42,8 @@ export function AcademyRow({ academy, onReload, onBack, isOwnAddress }: AcademyR
   const [hasJoined, setHasJoined] = useState(false);
   if (!user) return null;
 
+  // The row reads this only when it appears, so answering the invitation does not move it.
+  const startIndex = academy.viewer.status === "invited" ? JOIN_CARD_INDEX : NEWS_CARD_INDEX;
   const isMember = academy.viewer.status === "member" || hasJoined;
   const cards: RowCard[] = [
     accountRowCard(user, [], accountView, RAIL_ICON_CLASS),
@@ -70,7 +74,7 @@ export function AcademyRow({ academy, onReload, onBack, isOwnAddress }: AcademyR
     <CardRow
       cards={cards}
       // The history can bring the Account forms back; the row is then held on their card.
-      initialIndex={accountView.panel === null ? NEWS_CARD_INDEX : ACCOUNT_CARD_INDEX}
+      initialIndex={accountView.panel === null ? startIndex : ACCOUNT_CARD_INDEX}
       focusStartCard={false}
       slideTo={null}
       academy={{ name: academy.name, logo: academy.logo }}

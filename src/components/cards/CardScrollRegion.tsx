@@ -31,6 +31,8 @@ export function CardScrollRegion({ label, ref, children }: CardScrollRegionProps
       aria-label={label}
       tabIndex={0}
       data-card-focus
+      // `LoadMore` measures from here, so a list in a card loads its next page before its end is reached.
+      data-scroll-root
       className={`flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overflow-x-hidden overscroll-y-contain ${CARD_PADDING_CLASS} [scrollbar-width:thin] [scrollbar-color:var(--color-white)_transparent] ${CARD_FOCUS_RING_CLASS}`}
     >
       {children}
