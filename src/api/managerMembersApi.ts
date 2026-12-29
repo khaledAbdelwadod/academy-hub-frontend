@@ -1,7 +1,7 @@
 /** API layer for an academy manager viewing/managing their own academy's (non-manager) members. */
 
 import type { Gender } from "../utils/gender";
-import { pathFromUrl } from "./apiClient";
+import { apiRequest, pathFromUrl } from "./apiClient";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
@@ -206,17 +206,9 @@ export async function removeMember(subdomain: string, membershipId: number): Pro
  *
  * @param subdomain - The academy's subdomain.
  * @param membershipId - The invited row's id.
- * @throws {ManagerMembersError} If the request fails, including when the person accepted first.
+ * @throws {ApiError} If the server refuses, including when the person accepted first.
  */
 export async function cancelInvitation(subdomain: string, membershipId: number): Promise<void> {
-  const csrfToken = await fetchCsrfToken();
-  const url = `${API_BASE_URL}/api/academies/${subdomain}/members/${membershipId}/invitation/`;
-  const response = await fetch(url, {
-    method: "DELETE",
-    credentials: "include",
-    headers: { "X-CSRFToken": csrfToken },
-  });
-  if (!response.ok) {
-    throw new ManagerMembersError(await readErrorDetail(response, "Could not cancel that invitation."));
-  }
+  const path = `/api/academies/${subdomain}/members/${membershipId}/invitation/`;
+  await apiRequest("DELETE", path, { fallbackError: "Could not cancel that invitation." });
 }

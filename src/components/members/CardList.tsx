@@ -78,7 +78,12 @@ export function CardList<Item, Filter extends string = never>(props: CardListPro
         </ul>
       )}
       {state.next && !isUpdating && (
-        <LoadMore noun={noun} hasFailed={state.more === "error"} onLoadMore={onLoadMore} />
+        <LoadMore
+          noun={noun}
+          hasFailed={state.more === "error"}
+          errorMessage={state.moreErrorMessage}
+          onLoadMore={onLoadMore}
+        />
       )}
     </div>
   );

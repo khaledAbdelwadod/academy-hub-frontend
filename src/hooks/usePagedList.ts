@@ -25,6 +25,8 @@ export interface PagedListSource<Item, Filter extends string = never> {
   fetchPage: (url: string, signal: AbortSignal) => Promise<ListPage<Item>>;
   /** Fetch the page a previous response's `next` link points to. */
   fetchNextPage: (next: string, signal: AbortSignal) => Promise<ListPage<Item>>;
+  /** The line for a failed "load more" that needs its own wording; undefined keeps the usual one. */
+  describeMoreError?: (error: unknown) => string | undefined;
 }
 
 /** What the list was last asked for. A new `version` means "fetch again". */
@@ -48,6 +50,8 @@ export type PagedListState<Item, Filter extends string = never> =
       count: number;
       next: string | null;
       more: "idle" | "loading" | "error";
+      /** The source's own line for the failed "load more", if it has one. */
+      moreErrorMessage?: string | undefined;
     };
 
 export interface PagedList<Item, Filter extends string = never> {
@@ -139,7 +143,8 @@ function useLoadMore<Item extends { id: number }, Filter extends string>(
         if (controller.signal.aborted) return;
         const message = toErrorMessage(error, `Could not load ${source.noun}.`);
         logger.error(`Failed to load more ${source.noun}`, { error: message });
-        update((ready) => ({ ...ready, more: "error" }));
+        const moreErrorMessage = source.describeMoreError?.(error);
+        update((ready) => ({ ...ready, more: "error", moreErrorMessage }));
       });
   }, [source, state, isUpdating, setState]);
 }

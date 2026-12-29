@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 
-import { cancelInvitation, removeMember, updateMember } from "../api/managerMembersApi";
+import { ApiError } from "../api/apiClient";
+import { cancelInvitation, ManagerMembersError, removeMember, updateMember } from "../api/managerMembersApi";
 import type { ManagerMemberRow, MemberRole } from "../api/managerMembersApi";
-import { toErrorMessage } from "../utils/errorMessage";
 import { logger } from "../utils/logger";
 
 export interface MemberActions {
@@ -42,7 +42,9 @@ export function useMemberActions(subdomain: string, onChanged: () => void): Memb
       onChanged();
       return true;
     } catch (error) {
-      const message = toErrorMessage(error, fallback);
+      // Only the API's own errors carry text fit to show; a network failure would read "Failed to fetch".
+      const isWorded = error instanceof ApiError || error instanceof ManagerMembersError;
+      const message = isWorded ? error.message : fallback;
       logger.error("Member action failed", { membershipId, error: message });
       setActionError(message);
       return false;

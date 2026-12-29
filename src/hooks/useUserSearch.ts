@@ -17,16 +17,23 @@ function isSearchable(text: string): boolean {
   return words.some((word) => [...word].length >= MIN_WORD_LENGTH);
 }
 
+/** The search limit was reached; its message is shown for a first page and for a later one. */
+class TooManySearchesError extends Error {
+  constructor(options: ErrorOptions) {
+    super("Too many searches. Try again later.", options);
+  }
+}
+
 /** Fetch a page, with the page's own wording for a failure. An empty address is a search not made. */
 async function fetchPeople(url: string, signal: AbortSignal): Promise<UserSearchPage> {
   if (!url) return { count: 0, next: null, results: [] };
   try {
     return await searchUsers(url, signal);
   } catch (error) {
-    const isLimited = error instanceof ApiError && error.status === TOO_MANY_REQUESTS;
-    throw new Error(isLimited ? "Too many searches. Try again later." : "Could not search.", {
-      cause: error,
-    });
+    if (error instanceof ApiError && error.status === TOO_MANY_REQUESTS) {
+      throw new TooManySearchesError({ cause: error });
+    }
+    throw new Error("Could not search.", { cause: error });
   }
 }
 
@@ -36,11 +43,14 @@ const PEOPLE_SOURCE: PagedListSource<UserSearchCard> = {
     isSearchable(q) ? buildUserSearchPath(subdomain, q, limit) : "",
   fetchPage: fetchPeople,
   fetchNextPage: fetchPeople,
+  describeMoreError: (error) => (error instanceof TooManySearchesError ? error.message : undefined),
 };
 
 export interface UserSearch extends PagedList<UserSearchCard> {
   /** True while the typed text is too short to be searched for. */
   isTooShort: boolean;
+  /** Which search the latest answer is for (it changes with each new one), or null while there is none. */
+  answeredVersion: number | null;
 }
 
 /**
@@ -58,5 +68,6 @@ export function useUserSearch(subdomain: string, term: string): UserSearch {
     ...list,
     state: isAwaitingFirst ? { status: "loading" } : list.state,
     isTooShort: !isSearchable(term),
+    answeredVersion: list.state.status === "ready" ? list.state.version : null,
   };
 }

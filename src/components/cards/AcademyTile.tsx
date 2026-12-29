@@ -3,6 +3,7 @@
 import type { ReactElement } from "react";
 
 import type { MyAcademy } from "../../api/membershipApi";
+import { academyHomeUrl } from "../../utils/subdomain";
 import { FadeInImage } from "../ui/FadeInImage";
 
 interface AcademyTileProps {
@@ -19,7 +20,7 @@ interface AcademyTileProps {
  */
 export function AcademyTile({ academy, isEager }: AcademyTileProps): ReactElement {
   function handlePick(): void {
-    window.location.href = `https://${academy.subdomain}.academy-hub.net/myaccount/home`;
+    window.location.href = academyHomeUrl(academy.subdomain);
   }
 
   return (

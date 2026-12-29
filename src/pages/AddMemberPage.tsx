@@ -15,7 +15,7 @@ function AddMember({ subdomain }: { subdomain: string }): ReactElement {
   const [term, setTerm] = useState("");
   const [role, setRole] = useState<MemberRole>("player");
   const search = useUserSearch(subdomain, term);
-  const actions = useAddOrInvite(subdomain, role);
+  const actions = useAddOrInvite(subdomain, role, search.answeredVersion);
 
   return (
     <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-4 px-4 pb-6 pt-2 sm:px-8">

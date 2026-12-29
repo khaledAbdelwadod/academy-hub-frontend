@@ -1,6 +1,16 @@
-/** Detects which academy's subdomain (if any) the app is currently running on. */
+/** Academy subdomains: which one (if any) the app is running on, and the address of each. */
 
 const BASE_DOMAIN = "academy-hub.net";
+
+/**
+ * The Home page on an academy's own address.
+ *
+ * @param subdomain - The academy's subdomain.
+ * @returns The absolute URL.
+ */
+export function academyHomeUrl(subdomain: string): string {
+  return `https://${subdomain}.${BASE_DOMAIN}/myaccount/home`;
+}
 
 /**
  * Read the academy subdomain from the current hostname.

@@ -46,7 +46,7 @@ function AppRoutes(): ReactElement {
         <Route path="/academy-profile" element={<AcademyProfileRoute />} />
         <Route path="/academy-members" element={<AcademyMembersRoute />} />
         <Route path="/academy-members/add" element={<AddMemberRoute />} />
-        <Route path="/membership-requests"element={<MembershipRequestsRoute />} />
+        <Route path="/membership-requests" element={<MembershipRequestsRoute />} />
         <Route path="/newsletters" element={<NewslettersRoute />} />
         <Route path="/teams" element={<TeamsRoute />} />
         <Route path="/subscriptions" element={<SubscriptionsRoute />} />
