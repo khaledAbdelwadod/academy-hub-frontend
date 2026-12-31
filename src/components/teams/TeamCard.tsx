@@ -16,7 +16,8 @@ import type { TeamLinkState } from "./teamLinkState";
 function CoachLine({ coach, isEager }: Pick<Team, "coach"> & { isEager: boolean }): ReactElement {
   return (
     <div className="flex min-w-0 items-center gap-3">
-      <span className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/15 bg-black/40">
+      {/* It is positioned, so it paints above the card's stretched link: taps must pass through to the link. */}
+      <span className="pointer-events-none relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/15 bg-black/40">
         {coach?.avatar ? (
           // The name is written beside the picture, so the picture needs no text of its own.
           <FadeInImage

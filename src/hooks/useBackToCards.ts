@@ -13,11 +13,23 @@ import { useEscapeKey } from "./useEscapeKey";
 const FIRST_ENTRY_KEY = "default";
 
 /**
+ * Whether the current history entry is the first of this visit. A page that replaced that first entry has a
+ * key of its own, so the position React Router keeps in the history state (`idx`, unchanged by a replace)
+ * is checked too.
+ */
+function isFirstEntry(key: string): boolean {
+  if (key === FIRST_ENTRY_KEY) return true;
+  const state: unknown = window.history.state;
+  return typeof state === "object" && state !== null && "idx" in state && state.idx === 0;
+}
+
+/**
  * Get the "back to the cards" action, and make Esc do the same while on a page.
  *
  * Opening a page from the row adds a history entry, so "back" simply steps back in history, which is
  * what the browser's own Back button does too. When the page was opened directly (a bookmark, a
- * typed address) there is no entry to step back to, so the row replaces the page instead.
+ * typed address), or has since replaced that first entry, there is no entry to step back to, so the row
+ * replaces the page instead.
  *
  * Esc is left alone while the user types, has a window open, or a layer above the page (the bell
  * list) already handled the key.
@@ -30,8 +42,8 @@ export function useBackToCards(isOnPage: boolean): () => void {
   const location = useLocation();
 
   const goBack = useCallback(() => {
-    if (location.key === FIRST_ENTRY_KEY) {
-      logger.debug("Back to the cards: page was opened directly, replacing it with the row", {
+    if (isFirstEntry(location.key)) {
+      logger.debug("Back to the cards: no earlier page, replacing this one with the row", {
         path: location.pathname,
       });
       navigate(HOME_PATH, { replace: true });

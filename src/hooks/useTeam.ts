@@ -12,10 +12,13 @@ export type TeamState =
   | { status: "loading" }
   | { status: "not-found" }
   | { status: "error"; message: string }
-  | { status: "ready"; team: TeamDetail };
+  /** `version` is the load this team answers. */
+  | { status: "ready"; team: TeamDetail; version: number };
 
 interface UseTeam {
   state: TeamState;
+  /** True while the shown team is older than the last `reload`. */
+  isReloading: boolean;
   /** Fetch the team again, keeping it on screen meanwhile. */
   reload: () => void;
   /** Start over after an error. */
@@ -40,7 +43,7 @@ export function useTeam(subdomain: string, teamId: number | null): UseTeam {
     const controller = new AbortController();
 
     getTeam(subdomain, teamId, controller.signal)
-      .then((team) => setState({ status: "ready", team }))
+      .then((team) => setState({ status: "ready", team, version }))
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
         if (error instanceof ApiError && error.status === 404) {
@@ -60,5 +63,7 @@ export function useTeam(subdomain: string, teamId: number | null): UseTeam {
     setVersion((current) => current + 1);
   }, []);
 
-  return { state, reload, retry };
+  const isReloading = state.status === "ready" && state.version !== version;
+
+  return { state, isReloading, reload, retry };
 }

@@ -93,7 +93,7 @@ function TeamPlaceholders(): ReactElement {
 
 /** The page for one team of one academy. */
 function Team({ subdomain, teamId }: { subdomain: string; teamId: number | null }): ReactElement {
-  const { state, reload, retry } = useTeam(subdomain, teamId);
+  const { state, isReloading, reload, retry } = useTeam(subdomain, teamId);
   const { isDeleting, deleteError, remove } = useDeleteTeam(subdomain);
   const [isEditing, setIsEditing] = useState(false);
   const { setPageTitle } = useShellContext();
@@ -134,7 +134,8 @@ function Team({ subdomain, teamId }: { subdomain: string; teamId: number | null 
           <div className="flex justify-end gap-2">
             <button
               type="button"
-              disabled={isDeleting}
+              // Until the saved team has arrived, the form would start from the old values.
+              disabled={isDeleting || isReloading}
               onClick={() => setIsEditing(true)}
               className={`${ACTION_CLASS} border-mint bg-mint text-white enabled:hover:bg-mint/85`}
             >
