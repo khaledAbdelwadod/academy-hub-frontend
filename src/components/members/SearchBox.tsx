@@ -36,6 +36,8 @@ export function SearchBox({ id, label, term, onTermChange }: SearchBoxProps): Re
         ref={inputRef}
         id={id}
         type="search"
+        // The longest search the server accepts.
+        maxLength={100}
         value={term}
         onChange={(event) => onTermChange(event.target.value)}
         placeholder={label}

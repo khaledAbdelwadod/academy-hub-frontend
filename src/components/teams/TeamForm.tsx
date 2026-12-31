@@ -15,6 +15,7 @@ import {
 } from "../ui/darkGlass";
 import { FormField } from "../ui/FormField";
 import { SelectField } from "../ui/SelectField";
+import { SavingDialog } from "./SavingDialog";
 import { TeamImageField } from "./TeamImageField";
 import { TeamPeoplePicker } from "./TeamPeoplePicker";
 
@@ -48,7 +49,7 @@ function TeamDetailsFields({ form, image }: { form: Form; image: string | null }
         error={errors.image}
         disabled={form.isSaving}
         onChoose={form.choosePicture}
-        onRemove={() => form.setPicture({ kind: "remove" })}
+        onRemove={form.removePicture}
       />
       <div className="flex flex-col gap-1">
         <FormField
@@ -155,11 +156,18 @@ export function TeamForm({ subdomain, team, onSaved, onCancel }: TeamFormProps):
           {errors.form}
         </p>
       )}
+      {/* The picture's message can be far above on a phone, so a short one sits by the buttons. */}
+      {errors.image && (
+        <p className={`sm:self-end ${DARK_ERROR_CLASS}`}>
+          The team was saved, but the picture wasn’t. See above.
+        </p>
+      )}
       <div className="flex gap-2 sm:justify-end">
         <button
           type="button"
+          disabled={form.isSaving}
           onClick={() => onCancel(form.teamId)}
-          className={`${BUTTON_CLASS} border-white/25 bg-neutral-950/75 text-white hover:bg-neutral-800`}
+          className={`${BUTTON_CLASS} border-white/25 bg-neutral-950/75 text-white enabled:hover:bg-neutral-800`}
         >
           Cancel
         </button>
@@ -171,6 +179,7 @@ export function TeamForm({ subdomain, team, onSaved, onCancel }: TeamFormProps):
           {form.isSaving ? "Saving…" : "Save"}
         </button>
       </div>
+      {form.isSaving && <SavingDialog />}
     </form>
   );
 }

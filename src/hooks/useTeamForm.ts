@@ -47,6 +47,10 @@ function useTeamValues(team: TeamDetail | null) {
     setPicture({ kind: "new", file, previewUrl: URL.createObjectURL(file) });
   }
 
+  function removePicture(): void {
+    setPicture({ kind: "remove" });
+  }
+
   function togglePlayer(player: TeamPerson, isChosen: boolean): void {
     setPlayers((current) => {
       const next = new Map(current);
@@ -68,8 +72,8 @@ function useTeamValues(team: TeamDetail | null) {
     players,
     togglePlayer,
     picture,
-    setPicture,
     choosePicture,
+    removePicture,
   };
 }
 
@@ -154,5 +158,20 @@ export function useTeamForm(
     }
   }
 
-  return { ...values, errors, isSaving, teamId, save };
+  /** A message about the last picture says nothing about the next one. */
+  function forgetPictureError(): void {
+    setErrors((current) => ({ ...current, image: undefined }));
+  }
+
+  function choosePicture(file: File): void {
+    forgetPictureError();
+    values.choosePicture(file);
+  }
+
+  function removePicture(): void {
+    forgetPictureError();
+    values.removePicture();
+  }
+
+  return { ...values, choosePicture, removePicture, errors, isSaving, teamId, save };
 }
