@@ -30,6 +30,8 @@ export interface Team {
   description: string;
   /** Empty for teams created before gender was collected. */
   gender: TeamGender | "";
+  /** The team's own picture, or null when it has none. */
+  image: string | null;
   coach: TeamCoach | null;
   players: TeamMemberSummary[];
   player_count: number;
@@ -68,7 +70,19 @@ export interface TeamInput {
   player_ids?: number[];
 }
 
-export class TeamError extends Error {}
+/** A refused team write: its message, and which value the server refused, when it says. */
+export class TeamError extends Error {
+  readonly field: TeamField | null;
+
+  constructor(message: string, field: TeamField | null = null) {
+    super(message);
+    this.field = field;
+  }
+}
+
+const TEAM_FIELDS = ["name", "gender", "description", "coach_id", "player_ids", "image"] as const;
+
+export type TeamField = (typeof TEAM_FIELDS)[number];
 
 function readCookie(name: string): string | null {
   const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
@@ -84,16 +98,17 @@ async function fetchCsrfToken(): Promise<string> {
   return token;
 }
 
-async function readErrorDetail(response: Response, fallback: string): Promise<string> {
+/** The server's refusal as an error: its `detail`, else the first message of a team field. */
+async function readError(response: Response, fallback: string): Promise<TeamError> {
   const body: unknown = await response.json().catch(() => null);
   if (body && typeof body === "object") {
-    for (const key of ["detail", "coach_id", "player_ids", "name", "gender"]) {
+    for (const key of ["detail", ...TEAM_FIELDS] as const) {
       const value = (body as Record<string, unknown>)[key];
-      if (typeof value === "string") return value;
-      if (Array.isArray(value) && typeof value[0] === "string") return value[0] as string;
+      const message: unknown = Array.isArray(value) ? value[0] : value;
+      if (typeof message === "string") return new TeamError(message, key === "detail" ? null : key);
     }
   }
-  return fallback;
+  return new TeamError(fallback);
 }
 
 /**
@@ -101,10 +116,12 @@ async function readErrorDetail(response: Response, fallback: string): Promise<st
  *
  * @param subdomain - The academy's subdomain.
  * @param limit - The page size.
+ * @param q - Search text for the team's or the coach's name; "" for every team.
  * @returns The path and query, starting with "/api/".
  */
-export function buildTeamsPath(subdomain: string, limit: string): string {
-  return `/api/academies/${subdomain}/teams/?${new URLSearchParams({ limit }).toString()}`;
+export function buildTeamsPath(subdomain: string, limit: string, q = ""): string {
+  const params = new URLSearchParams(q ? { q, limit } : { limit });
+  return `/api/academies/${subdomain}/teams/?${params.toString()}`;
 }
 
 /**
@@ -169,7 +186,7 @@ export async function createTeam(subdomain: string, data: TeamInput): Promise<Te
     body: JSON.stringify(data),
   });
   if (!response.ok) {
-    throw new TeamError(await readErrorDetail(response, "Could not create that team."));
+    throw await readError(response, "Could not create that team.");
   }
   return (await response.json()) as Team;
 }
@@ -192,7 +209,7 @@ export async function updateTeam(subdomain: string, teamId: number, data: Partia
     body: JSON.stringify(data),
   });
   if (!response.ok) {
-    throw new TeamError(await readErrorDetail(response, "Could not save that team."));
+    throw await readError(response, "Could not save that team.");
   }
   return (await response.json()) as Team;
 }
@@ -212,6 +229,42 @@ export async function deleteTeam(subdomain: string, teamId: number): Promise<voi
     headers: { "X-CSRFToken": csrfToken },
   });
   if (!response.ok) {
-    throw new TeamError(await readErrorDetail(response, "Could not delete that team."));
+    throw await readError(response, "Could not delete that team.");
   }
+}
+
+/**
+ * Upload a team's picture, replacing the one it has.
+ *
+ * @param subdomain - The academy's subdomain.
+ * @param teamId - The team's id.
+ * @param file - The picture.
+ * @throws {TeamError} If the server refuses the picture or the request fails.
+ */
+export async function uploadTeamImage(subdomain: string, teamId: number, file: File): Promise<void> {
+  const csrfToken = await fetchCsrfToken();
+  const body = new FormData();
+  body.append("image", file);
+  // No Content-Type header: the browser sets the multipart one with its boundary.
+  const response = await fetch(`${API_BASE_URL}/api/academies/${subdomain}/teams/${teamId}/image/`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "X-CSRFToken": csrfToken },
+    body,
+  });
+  if (!response.ok) {
+    throw await readError(response, "Could not upload that picture.");
+  }
+}
+
+/**
+ * Remove a team's picture.
+ *
+ * @param subdomain - The academy's subdomain.
+ * @param teamId - The team's id.
+ * @throws {ApiError} If the request fails.
+ */
+export async function removeTeamImage(subdomain: string, teamId: number): Promise<void> {
+  const path = `/api/academies/${subdomain}/teams/${teamId}/image/`;
+  await apiRequest("DELETE", path, { fallbackError: "Could not remove the picture." });
 }

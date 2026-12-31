@@ -1,9 +1,10 @@
-/** Guards /teams and /teams/:teamId so only that academy's active manager or admin can reach them. */
+/** Guards /teams and the pages under it so only that academy's active manager or admin can reach them. */
 
 import type { ReactElement } from "react";
 import { Navigate } from "react-router-dom";
 
 import { useAcademyMembership } from "../hooks/useAcademyMembership";
+import { EditTeamPage, NewTeamPage } from "./TeamFormPage";
 import { TeamPage } from "./TeamPage";
 import { TeamsPage } from "./TeamsPage";
 
@@ -39,6 +40,22 @@ export function TeamRoute(): ReactElement {
   return (
     <TeamsGuard>
       <TeamPage />
+    </TeamsGuard>
+  );
+}
+
+export function NewTeamRoute(): ReactElement {
+  return (
+    <TeamsGuard>
+      <NewTeamPage />
+    </TeamsGuard>
+  );
+}
+
+export function EditTeamRoute(): ReactElement {
+  return (
+    <TeamsGuard>
+      <EditTeamPage />
     </TeamsGuard>
   );
 }

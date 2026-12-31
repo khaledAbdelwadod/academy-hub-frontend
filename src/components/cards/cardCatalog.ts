@@ -54,6 +54,7 @@ export function academyPagePath(subdomain: string): string {
 /** Pages reached from inside another page, which have their own title rather than the card's. */
 const SUB_PAGE_TITLES: Readonly<Record<string, string>> = {
   "/academy-members/add": "Add member",
+  "/teams/new": "Add team",
 };
 
 /**

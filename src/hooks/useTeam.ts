@@ -1,4 +1,4 @@
-/** One team for its page: loading, not found, error or the team, loaded again after a change. */
+/** One team for its page or its form: loading, not found, error or the team. */
 
 import { useCallback, useEffect, useState } from "react";
 
@@ -12,15 +12,10 @@ export type TeamState =
   | { status: "loading" }
   | { status: "not-found" }
   | { status: "error"; message: string }
-  /** `version` is the load this team answers. */
-  | { status: "ready"; team: TeamDetail; version: number };
+  | { status: "ready"; team: TeamDetail };
 
 interface UseTeam {
   state: TeamState;
-  /** True while the shown team is older than the last `reload`. */
-  isReloading: boolean;
-  /** Fetch the team again, keeping it on screen meanwhile. */
-  reload: () => void;
   /** Start over after an error. */
   retry: () => void;
 }
@@ -30,7 +25,7 @@ interface UseTeam {
  *
  * @param subdomain - The academy's subdomain.
  * @param teamId - The team's id, or null when the address holds no valid one.
- * @returns The state and the actions to reload and retry.
+ * @returns The state and the action to retry.
  */
 export function useTeam(subdomain: string, teamId: number | null): UseTeam {
   const [state, setState] = useState<TeamState>(
@@ -43,7 +38,7 @@ export function useTeam(subdomain: string, teamId: number | null): UseTeam {
     const controller = new AbortController();
 
     getTeam(subdomain, teamId, controller.signal)
-      .then((team) => setState({ status: "ready", team, version }))
+      .then((team) => setState({ status: "ready", team }))
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
         if (error instanceof ApiError && error.status === 404) {
@@ -57,13 +52,10 @@ export function useTeam(subdomain: string, teamId: number | null): UseTeam {
     return () => controller.abort();
   }, [subdomain, teamId, version]);
 
-  const reload = useCallback(() => setVersion((current) => current + 1), []);
   const retry = useCallback(() => {
     setState({ status: "loading" });
     setVersion((current) => current + 1);
   }, []);
 
-  const isReloading = state.status === "ready" && state.version !== version;
-
-  return { state, isReloading, reload, retry };
+  return { state, retry };
 }

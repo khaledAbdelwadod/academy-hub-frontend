@@ -48,7 +48,8 @@ export function LoadMore({ noun, hasFailed, errorMessage, onLoadMore }: LoadMore
     return (
       <div role="alert" className={`flex flex-col items-center gap-2 ${DARK_ERROR_CLASS}`}>
         <p>{errorMessage ?? `Could not load more ${noun}.`}</p>
-        <SmallButton variant="dark" onClick={onLoadMore}>
+        {/* type="button": the list can sit inside a form, which a plain button would submit. */}
+        <SmallButton type="button" variant="dark" onClick={onLoadMore}>
           Try again
         </SmallButton>
       </div>
