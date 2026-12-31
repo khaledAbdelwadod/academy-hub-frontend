@@ -6,7 +6,15 @@ import { useOutletContext } from "react-router-dom";
 import type { RailAcademy } from "../components/cards";
 import type { AcademyMembershipState } from "../hooks/useAcademyMembership";
 
+/** A title a page gives the shell's title bar, such as a team's name, with the address it belongs to. */
+export interface PageTitle {
+  path: string;
+  title: string;
+}
+
 export interface ShellContext {
+  /** Replace the title bar's title on one address; the bar otherwise shows the card's name. */
+  setPageTitle: (pageTitle: PageTitle) => void;
   /** The membership check AppShell already ran, so the card row does not wait for a second one. */
   membership: AcademyMembershipState;
   /** The last page the user was on before the card row, or null. */
@@ -27,7 +35,7 @@ export interface HomeRouteState {
 /**
  * Read the shell's shared values inside a route rendered by AppShell.
  *
- * @returns The membership, last page, the card row's logo and bell, and the Back action.
+ * @returns The membership, last page, the card row's logo and bell, the Back action and the title setter.
  */
 export function useShellContext(): ShellContext {
   return useOutletContext<ShellContext>();

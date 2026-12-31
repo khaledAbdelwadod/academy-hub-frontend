@@ -1,12 +1,14 @@
-/** Guards /teams so only that academy's active manager or admin can reach it. */
+/** Guards /teams and /teams/:teamId so only that academy's active manager or admin can reach them. */
 
 import type { ReactElement } from "react";
 import { Navigate } from "react-router-dom";
 
 import { useAcademyMembership } from "../hooks/useAcademyMembership";
+import { TeamPage } from "./TeamPage";
 import { TeamsPage } from "./TeamsPage";
 
-export function TeamsRoute(): ReactElement {
+/** Show the page to the academy's manager and admins; send everyone else to the card row. */
+function TeamsGuard({ children }: { children: ReactElement }): ReactElement {
   const membership = useAcademyMembership();
 
   if (membership.status === "loading" || membership.status === "not-applicable") {
@@ -22,5 +24,21 @@ export function TeamsRoute(): ReactElement {
     return <Navigate to="/myaccount/home" replace />;
   }
 
-  return <TeamsPage />;
+  return children;
+}
+
+export function TeamsRoute(): ReactElement {
+  return (
+    <TeamsGuard>
+      <TeamsPage />
+    </TeamsGuard>
+  );
+}
+
+export function TeamRoute(): ReactElement {
+  return (
+    <TeamsGuard>
+      <TeamPage />
+    </TeamsGuard>
+  );
 }

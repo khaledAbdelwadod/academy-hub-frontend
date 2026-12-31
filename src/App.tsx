@@ -16,7 +16,7 @@ import { MembershipRequestsRoute } from "./pages/MembershipRequestsRoute";
 import { MembershipsRoute } from "./pages/MembershipsRoute";
 import { NewslettersRoute } from "./pages/NewslettersRoute";
 import { SubscriptionsRoute } from "./pages/SubscriptionsRoute";
-import { TeamsRoute } from "./pages/TeamsRoute";
+import { TeamRoute, TeamsRoute } from "./pages/TeamsRoute";
 import { UsersRoute } from "./pages/UsersRoute";
 import { AuthProvider, useAuth } from "./state/AuthContext";
 
@@ -53,6 +53,7 @@ function AppRoutes(): ReactElement {
         <Route path="/membership-requests" element={<MembershipRequestsRoute />} />
         <Route path="/newsletters" element={<NewslettersRoute />} />
         <Route path="/teams" element={<TeamsRoute />} />
+        <Route path="/teams/:teamId" element={<TeamRoute />} />
         <Route path="/subscriptions" element={<SubscriptionsRoute />} />
         <Route path="/events" element={<EventsRoute />} />
       </Route>

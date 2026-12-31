@@ -1,6 +1,8 @@
 /** API layer for an academy manager/admin managing their academy's teams. */
 
 import type { TeamGender } from "../utils/gender";
+import { apiRequest, pathFromUrl } from "./apiClient";
+import type { MemberStatus, ManagerMemberRow } from "./managerMembersApi";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
@@ -15,15 +17,47 @@ export interface TeamMemberSummary {
   last_name: string;
 }
 
+/** A team's coach in the list: by name and picture. */
+export interface TeamCoach extends TeamMemberSummary {
+  /** The profile picture's URL, or null when the coach has none. */
+  avatar: string | null;
+}
+
+/** A team as the list and the write responses send it. */
 export interface Team {
   id: number;
   name: string;
   description: string;
   /** Empty for teams created before gender was collected. */
   gender: TeamGender | "";
-  coach: TeamMemberSummary | null;
+  coach: TeamCoach | null;
   players: TeamMemberSummary[];
+  player_count: number;
   created_at: string;
+}
+
+/** A coach's or player's card on a team's page. Its `id` is the membership id, as in the form. */
+export interface TeamMemberCard extends TeamCoach {
+  user_id: number;
+  role: ManagerMemberRow["role"];
+  status: MemberStatus;
+  email: string;
+  phone: string;
+  /** True for an invited person: the email and phone are masked. */
+  details_hidden: boolean;
+}
+
+/** One team with its coach and players as cards. */
+export interface TeamDetail extends Team {
+  coach: TeamMemberCard | null;
+  players: TeamMemberCard[];
+}
+
+export interface TeamList {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: Team[];
 }
 
 export interface TeamInput {
@@ -63,19 +97,59 @@ async function readErrorDetail(response: Response, fallback: string): Promise<st
 }
 
 /**
- * List an academy's teams, for that academy's manager/admin.
+ * Build the path of an academy's team list.
  *
  * @param subdomain - The academy's subdomain.
- * @returns The academy's teams.
- * @throws {TeamError} If the request fails.
+ * @param limit - The page size.
+ * @returns The path and query, starting with "/api/".
  */
-export async function listTeams(subdomain: string): Promise<Team[]> {
-  const response = await fetch(`${API_BASE_URL}/api/academies/${subdomain}/teams/`, { credentials: "include" });
-  if (!response.ok) {
-    throw new TeamError("Could not load teams.");
+export function buildTeamsPath(subdomain: string, limit: string): string {
+  return `/api/academies/${subdomain}/teams/?${new URLSearchParams({ limit }).toString()}`;
+}
+
+/**
+ * List one page of an academy's teams.
+ *
+ * @param path - From `buildTeamsPath`, or a previous response's `next` link.
+ * @param signal - Signal to cancel the request.
+ * @returns The page of teams and the total number.
+ * @throws {ApiError} If the request fails.
+ */
+export async function listTeams(path: string, signal: AbortSignal): Promise<TeamList> {
+  // Only the path and query of a `next` link are kept, so the request goes to the configured API host.
+  const response = await apiRequest("GET", pathFromUrl(path), { fallbackError: "Could not load teams.", signal });
+  return (await response.json()) as TeamList;
+}
+
+/**
+ * Count an academy's teams. Asks for one row and reads the total.
+ *
+ * @param subdomain - The academy's subdomain.
+ * @param signal - Signal to cancel the request.
+ * @returns The number of teams.
+ * @throws {ApiError | TeamError} If the request fails or the answer has no count.
+ */
+export async function countTeams(subdomain: string, signal: AbortSignal): Promise<number> {
+  const { count } = await listTeams(buildTeamsPath(subdomain, "1"), signal);
+  if (typeof count !== "number") {
+    throw new TeamError("Could not count teams.");
   }
-  const data = (await response.json()) as Team[] | { results: Team[] };
-  return Array.isArray(data) ? data : data.results;
+  return count;
+}
+
+/**
+ * Load one team with its coach's and players' cards.
+ *
+ * @param subdomain - The academy's subdomain.
+ * @param teamId - The team's id.
+ * @param signal - Signal to cancel the request.
+ * @returns The team.
+ * @throws {ApiError} If the request fails; its status is 404 when there is no such team.
+ */
+export async function getTeam(subdomain: string, teamId: number, signal: AbortSignal): Promise<TeamDetail> {
+  const path = `/api/academies/${subdomain}/teams/${teamId}/`;
+  const response = await apiRequest("GET", path, { fallbackError: "Could not load that team.", signal });
+  return (await response.json()) as TeamDetail;
 }
 
 /**

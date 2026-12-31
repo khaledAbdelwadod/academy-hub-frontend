@@ -4,7 +4,7 @@
  * screen. The card row draws its own rail and top bar; the shell hands it the academy's logo and the bell.
  */
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactElement } from "react";
 import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 
@@ -22,11 +22,11 @@ import { useAuth } from "../state/AuthContext";
 import { toDateKey } from "../utils/calendarDates";
 import { getAcademySubdomain } from "../utils/subdomain";
 import type { EventsRouteState } from "./EventsRoute";
-import type { HomeRouteState, ShellContext } from "./shellContext";
+import type { HomeRouteState, PageTitle, ShellContext } from "./shellContext";
 
 /**
- * The signed-in layout: backdrop (the grass on the card row, Members, Membership Requests, Newsletters and
- * the academies directory, the video on other pages), the pages' title bar, warning strip, and the routed screen in `<main>`.
+ * The signed-in layout: backdrop (the grass on the card row, Members, Membership Requests, Newsletters,
+ * Teams and the academies directory, the video on other pages), the pages' title bar, warning strip, and the routed screen in `<main>`.
  *
  * @returns The layout, or a redirect to the login page when nobody is signed in.
  */
@@ -37,6 +37,7 @@ export function AppShell(): ReactElement {
   const membership = useAcademyMembership();
   const subdomain = getAcademySubdomain();
   const mainRef = useRef<HTMLElement>(null);
+  const [pageTitle, setPageTitle] = useState<PageTitle | null>(null);
   const isOnPage = location.pathname !== HOME_PATH;
   const goBackToCards = useBackToCards(isOnPage);
   const lastPagePath = useLastPagePath(location.pathname, HOME_PATH);
@@ -101,18 +102,20 @@ export function AppShell(): ReactElement {
     cardRowAcademy,
     cardRowBell: isOnPage ? null : bell,
     goBack: goBackToCards,
+    setPageTitle,
   };
 
   // The card row's address (also the academy page shown there to a non-member, or when the membership check
-  // fails), Members (with its pages), Membership Requests, Newsletters and the academies directory have the
-  // grass picture as their background and load no video (decisions 0023, 0024, 0032, 0035, 0040, 0049 and
-  // 0051). Every other signed-in page keeps the login video
+  // fails), Members (with its pages), Membership Requests, Newsletters, Teams (with a team's page) and the
+  // academies directory have the grass picture as their background and load no video (decisions 0023, 0024,
+  // 0032, 0035, 0040, 0049, 0051 and 0054). Every other signed-in page keeps the login video
   // behind it - the academy's own video on its subdomain, the generic pool on www - because its translucent
   // white panels are made for a video behind them.
   const grassPagePaths: string[] = [
     PAGE_CARDS.members.path,
     PAGE_CARDS["membership-requests"].path,
     PAGE_CARDS.newsletters.path,
+    PAGE_CARDS.teams.path,
     PAGE_CARDS.directory.path,
   ];
   const isGrassPage = grassPagePaths.some(
@@ -131,7 +134,11 @@ export function AppShell(): ReactElement {
 
       <div className="flex min-h-0 flex-1 flex-col">
         {showTopBar && isOnPage && !isAcademyPage && (
-          <AppTopBar pathname={location.pathname} onBack={goBackToCards}>
+          <AppTopBar
+            pathname={location.pathname}
+            title={pageTitle?.path === location.pathname ? pageTitle.title : undefined}
+            onBack={goBackToCards}
+          >
             {bell}
           </AppTopBar>
         )}
