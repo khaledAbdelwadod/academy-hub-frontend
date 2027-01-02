@@ -2,8 +2,8 @@
 
 import type { ReactElement } from "react";
 
-import { SavingDialog } from "../teams/SavingDialog";
 import { DARK_ERROR_CLASS } from "../ui/darkGlass";
+import { SavingDialog } from "../ui/SavingDialog";
 import { MINT_BUTTON_CLASS, OUTLINE_BUTTON_CLASS } from "./darkStyles";
 
 interface FormActionsProps {

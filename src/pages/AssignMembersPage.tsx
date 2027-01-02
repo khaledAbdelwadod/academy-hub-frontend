@@ -17,8 +17,9 @@ function AssignMembers({ subdomain }: { subdomain: string }): ReactElement {
 
   function handleAssigned({ created, skipped }: { created: number; skipped: number }): void {
     const already = skipped > 0 ? ` (${skipped} already on that plan)` : "";
-    setListNotice(`Subscribed ${created} member${created === 1 ? "" : "s"}${already}.`);
-    leave();
+    // Only when this page is still open: after the browser's Back, the line would wait and show up much later.
+    // The list is drawn after this function returns, so it still finds the line.
+    if (leave()) setListNotice(`Subscribed ${created} member${created === 1 ? "" : "s"}${already}.`);
   }
 
   function content(): ReactElement {

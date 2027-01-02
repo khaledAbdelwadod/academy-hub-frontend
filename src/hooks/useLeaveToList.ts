@@ -9,9 +9,10 @@ import { cameFromList, SUBSCRIPTIONS_PATH } from "../components/subscriptions/su
  * Get the "back to the list" action. It does nothing once the page is gone, so a save that answers after the
  * user has already gone back does not step back a second time.
  *
- * @returns The action.
+ * @returns The action. It answers whether it left: false means the page was already gone, so there is nothing
+ * to tell the list.
  */
-export function useLeaveToList(): () => void {
+export function useLeaveToList(): () => boolean {
   const navigate = useNavigate();
   const { state } = useLocation();
   const isMounted = useRef(true);
@@ -24,8 +25,9 @@ export function useLeaveToList(): () => void {
   }, []);
 
   return useCallback(() => {
-    if (!isMounted.current) return;
+    if (!isMounted.current) return false;
     if (cameFromList(state)) void navigate(-1);
     else void navigate(SUBSCRIPTIONS_PATH, { replace: true });
+    return true;
   }, [navigate, state]);
 }

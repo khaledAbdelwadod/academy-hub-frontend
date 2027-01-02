@@ -14,8 +14,8 @@ import {
   DARK_LABEL_CLASS,
 } from "../ui/darkGlass";
 import { FormField } from "../ui/FormField";
+import { SavingDialog } from "../ui/SavingDialog";
 import { SelectField } from "../ui/SelectField";
-import { SavingDialog } from "./SavingDialog";
 import { TeamImageField } from "./TeamImageField";
 import { TeamPeoplePicker } from "./TeamPeoplePicker";
 

@@ -119,8 +119,13 @@ export function MemberPickList({ subdomain, selected, onChange }: MemberPickList
           {selected.size} selected
         </span>
       </div>
-      {/* Enter in the search box must not send the form around it. */}
-      <div className="flex" onKeyDown={(event) => event.key === "Enter" && event.preventDefault()}>
+      {/* Enter in the search field must not send the form around it; on "Clear search" it stays a press. */}
+      <div
+        className="flex"
+        onKeyDown={(event) => {
+          if (event.key === "Enter" && event.target instanceof HTMLInputElement) event.preventDefault();
+        }}
+      >
         <SearchBox id="assign-search" label="Search by name" term={search} onTermChange={setSearch} />
       </div>
       {isLoading && (

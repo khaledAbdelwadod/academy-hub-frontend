@@ -71,7 +71,7 @@ export function CardList<Item, Filter extends string = never>(props: CardListPro
     return (
       <div role="alert" className={`flex flex-col items-center gap-3 ${DARK_ERROR_CLASS}`}>
         <p>{state.message}</p>
-        <SmallButton variant="dark" onClick={onRetry}>
+        <SmallButton variant="dark" className="min-h-11" onClick={onRetry}>
           Try again
         </SmallButton>
       </div>

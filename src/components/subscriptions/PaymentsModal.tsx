@@ -45,7 +45,9 @@ function PaymentRow({ payment, currency, onRemove }: { payment: Payment; currenc
 export function PaymentsModal({ subscription, paymentsPath, onClose, onChanged }: PaymentsModalProps): ReactElement {
   const form = usePayments(subscription, paymentsPath, onChanged);
   const { current, payments, formState, isRecurring, reason, coverage, amount } = form;
-  const errorMessage = formState.status === "error" ? formState.message : form.loadError;
+  // A failed history load is shown until the next save or removal, and not once a payment has been recorded.
+  const loadError = payments === null && formState.status === "idle" ? form.loadError : null;
+  const errorMessage = formState.status === "error" ? formState.message : loadError;
 
   const memberName = `${current.member.first_name} ${current.member.last_name}`;
   const title =

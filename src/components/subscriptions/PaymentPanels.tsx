@@ -4,9 +4,9 @@ import type { ChangeEvent, ReactElement } from "react";
 
 import type { PaymentsForm } from "../../hooks/usePayments";
 import { paymentDetails, paymentPeriod } from "../../utils/subscriptionFormat";
-import { SavingDialog } from "../teams/SavingDialog";
 import { DARK_ERROR_CLASS, DARK_MUTED_TEXT_CLASS, DARK_PANEL_CLASS } from "../ui/darkGlass";
 import { FormField } from "../ui/FormField";
+import { SavingDialog } from "../ui/SavingDialog";
 import { DANGER_BUTTON_CLASS, GLASS_CARD_CLASS, MINT_BUTTON_CLASS } from "./darkStyles";
 import { ErrorBox } from "./DarkStatus";
 

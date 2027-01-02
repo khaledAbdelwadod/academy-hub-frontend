@@ -1,10 +1,10 @@
-/** Holds the page while a team is being saved, so it can't be left half way. */
+/** Holds the page while something is being saved, so it can't be left half way. */
 
 import { useRef } from "react";
 import type { ReactElement } from "react";
 
 import { useModalDialog } from "../../hooks/useModalDialog";
-import { DARK_GLASS_CLASS } from "../ui/darkGlass";
+import { DARK_GLASS_CLASS } from "./darkGlass";
 
 /**
  * A modal "Saving…" window for as long as it is mounted. Everything behind it, the title bar's Back

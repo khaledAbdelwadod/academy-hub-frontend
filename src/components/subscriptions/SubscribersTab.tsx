@@ -1,6 +1,6 @@
 /** The Subscriptions page's "Subscribers" section: who is on which plan, who has paid, and the actions on each. */
 
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import type { ReactElement } from "react";
 
 import { endSubscription } from "../../api/academySubscriptionApi";
@@ -47,7 +47,7 @@ export function SubscribersTab(props: SubscribersTabProps): ReactElement {
     term,
     subscriberFilter(plan, status),
   );
-  const [notice] = useState(getListNotice);
+  const [notice, setNotice] = useState(getListNotice);
   const [actionError, setActionError] = useState<string | null>(null);
   const plans = plansState.status === "ready" ? plansState.plans : [];
   const hasActivePlan = plans.some((item) => item.is_active);
@@ -60,10 +60,19 @@ export function SubscribersTab(props: SubscribersTabProps): ReactElement {
     setFilter(subscriberFilter(nextPlan, nextStatus));
   }
 
+  // A plan filter brought back by Back may name a plan that is gone: once the plans are here, show all plans.
+  const isUnknownPlan =
+    plansState.status === "ready" && plan !== "" && !plans.some((item) => String(item.id) === plan);
+  const dropUnknownPlan = useEffectEvent(() => changeFilters("", status));
+  useEffect(() => {
+    if (isUnknownPlan) dropUnknownPlan();
+  }, [isUnknownPlan]);
+
   function handleEnd(subscription: Subscription): void {
     const who = `${subscription.member.first_name} ${subscription.member.last_name}`;
     const planName = subscription.plan?.name ?? "plan";
     if (!window.confirm(`End ${who}'s ${planName} subscription? Their payment history is kept.`)) return;
+    setNotice(null);
     setActionError(null);
     endSubscription(subdomain, subscription.id)
       .then(() => {
