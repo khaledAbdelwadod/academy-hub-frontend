@@ -40,7 +40,7 @@ export function PlanCard({ plan, actions }: { plan: Plan; actions: CardMenuItem[
             {describeInterval(plan.billing_type, plan.interval_count, plan.interval_unit)}
           </p>
           {plan.description && (
-            <p dir="auto" className={`user-text whitespace-pre-line text-sm${DARK_MUTED_TEXT_CLASS}`}>
+            <p dir="auto" className={`user-text whitespace-pre-line text-sm ${DARK_MUTED_TEXT_CLASS}`}>
               {plan.description}
             </p>
           )}

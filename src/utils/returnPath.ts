@@ -1,6 +1,7 @@
 /** Where to go after signing in: back to the page a signed-out visitor asked for, if it is one of this site. */
 
 import { HOME_PATH } from "../components/cards/cardCatalog";
+import { logger } from "./logger";
 
 const LOGIN_PATH = "/login";
 
@@ -15,10 +16,16 @@ export interface ReturnPathState {
  */
 function isSameSitePath(path: string): boolean {
   // eslint-disable-next-line no-control-regex -- control characters are exactly what is being refused.
-  if (!path.startsWith("/") || /[\\\u0000-\u001f]/.test(path)) return false;
-  // Resolved the way the browser would, so that dot segments can't build a "//" path.
-  const url = new URL(path, window.location.origin);
-  return url.origin === window.location.origin && !url.pathname.startsWith("//") && url.pathname !== LOGIN_PATH;
+  if (!path.startsWith("/") || path.startsWith("//") || /[\\\u0000-\u001f]/.test(path)) return false;
+  try {
+    // Resolved the way the browser would, so that dot segments can't build a "//" path.
+    const url = new URL(path, window.location.origin);
+    return url.origin === window.location.origin && !url.pathname.startsWith("//") && url.pathname !== LOGIN_PATH;
+  } catch (error) {
+    // An address the browser can't read must not break the sign-in page.
+    logger.warn("Refused an unreadable return path", { error: String(error) });
+    return false;
+  }
 }
 
 /**

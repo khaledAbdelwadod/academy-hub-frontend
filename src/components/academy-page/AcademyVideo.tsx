@@ -47,7 +47,15 @@ export function AcademyVideo({ src }: { src: string }): ReactElement {
 
   return (
     <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-[22px] border border-white/15 bg-black">
-      <video ref={videoRef} src={needsFirstFrame ? `${src}${FIRST_FRAME_FRAGMENT}` : src} muted loop playsInline preload="metadata" className="size-full object-cover" />
+      <video
+        ref={videoRef}
+        src={needsFirstFrame ? `${src}${FIRST_FRAME_FRAGMENT}` : src}
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        className="size-full object-cover"
+      />
       <button
         type="button"
         aria-label={isPlaying ? "Pause video" : "Play video"}

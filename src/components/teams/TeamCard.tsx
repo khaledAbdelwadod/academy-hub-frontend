@@ -69,7 +69,7 @@ export function TeamCard({ team, isEager }: TeamCardProps): ReactElement {
           {team.description && (
             <p
               dir="auto"
-              className={`user-text whitespace-pre-line text-sm[overflow-wrap:anywhere] ${DARK_MUTED_TEXT_CLASS}`}
+              className={`user-text whitespace-pre-line text-sm [overflow-wrap:anywhere] ${DARK_MUTED_TEXT_CLASS}`}
             >
               {team.description}
             </p>

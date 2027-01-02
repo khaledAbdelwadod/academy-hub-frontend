@@ -78,7 +78,7 @@ export function BranchCard({ branch, menuId, onEdit, onRemove }: BranchCardProps
           </div>
         </div>
         {branch.address && (
-          <p dir="auto" className={`user-text text-sm${DARK_MUTED_TEXT_CLASS}`}>
+          <p dir="auto" className={`user-text text-sm ${DARK_MUTED_TEXT_CLASS}`}>
             {branch.address}
           </p>
         )}

@@ -7,6 +7,7 @@ import type { AuthUser } from "../api/authApi";
 import { fetchProfile } from "../api/authApi";
 import { i18next } from "../i18n/config";
 import { logger } from "../utils/logger";
+import { clearSignedOut, markSignedOut } from "../utils/signOutFlag";
 
 interface AuthContextValue {
   user: AuthUser | null;
@@ -35,6 +36,7 @@ export function AuthProvider({ children }: { children: ReactNode }): ReactElemen
   useEffect(() => {
     fetchProfile()
       .then((profile) => {
+        clearSignedOut();
         setUser(profile);
         applyUserLanguage(profile);
       })
@@ -47,10 +49,15 @@ export function AuthProvider({ children }: { children: ReactNode }): ReactElemen
       user,
       sessionChecked,
       signIn: (nextUser: AuthUser) => {
+        clearSignedOut();
         setUser(nextUser);
         applyUserLanguage(nextUser);
       },
-      signOut: () => setUser(null),
+      signOut: () => {
+        // Before the user is cleared, so that the signed-in layout already sees it when it redirects.
+        markSignedOut();
+        setUser(null);
+      },
     }),
     [user, sessionChecked],
   );
