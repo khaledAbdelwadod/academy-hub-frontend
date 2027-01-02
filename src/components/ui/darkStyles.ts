@@ -1,6 +1,6 @@
-/** The buttons, cards and page frame of the Subscriptions pages. */
+/** The buttons, cards and page frames of the pages on the grass. */
 
-import { DARK_FOCUS_RING_CLASS, DARK_GLASS_CLASS } from "../ui/darkGlass";
+import { DARK_FOCUS_RING_CLASS, DARK_GLASS_CLASS } from "./darkGlass";
 
 const BUTTON_CLASS = `flex min-h-11 items-center justify-center rounded-full border px-5 py-2 text-center text-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${DARK_FOCUS_RING_CLASS}`;
 

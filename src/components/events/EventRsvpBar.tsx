@@ -3,7 +3,12 @@
 import type { ReactElement } from "react";
 
 import type { ResponseState } from "../../api/eventApi";
-import { SmallButton } from "../ui/SmallButton";
+import {
+  DANGER_BUTTON_CLASS,
+  GLASS_CARD_CLASS,
+  MINT_BUTTON_CLASS,
+  OUTLINE_BUTTON_CLASS,
+} from "../ui/darkStyles";
 
 interface EventRsvpBarProps {
   current: ResponseState;
@@ -19,23 +24,29 @@ const ANSWER_TEXT: Record<ResponseState, string> = {
 
 export function EventRsvpBar({ current, disabled, onRespond }: EventRsvpBarProps): ReactElement {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-mint bg-white px-4 py-3">
-      <span className="text-sm font-semibold text-black/80">{ANSWER_TEXT[current]}</span>
+    <div className={`flex flex-wrap items-center justify-between gap-3 ${GLASS_CARD_CLASS}`}>
+      <p role="status" className="font-bold">
+        {ANSWER_TEXT[current]}
+      </p>
       <div className="flex gap-2">
-        <SmallButton
-          variant={current === "accepted" ? "primary" : "default"}
+        <button
+          type="button"
+          aria-pressed={current === "accepted"}
           disabled={disabled}
           onClick={() => onRespond("accepted")}
+          className={current === "accepted" ? MINT_BUTTON_CLASS : OUTLINE_BUTTON_CLASS}
         >
           Accept
-        </SmallButton>
-        <SmallButton
-          variant={current === "declined" ? "danger" : "default"}
+        </button>
+        <button
+          type="button"
+          aria-pressed={current === "declined"}
           disabled={disabled}
           onClick={() => onRespond("declined")}
+          className={current === "declined" ? DANGER_BUTTON_CLASS : OUTLINE_BUTTON_CLASS}
         >
           Decline
-        </SmallButton>
+        </button>
       </div>
     </div>
   );

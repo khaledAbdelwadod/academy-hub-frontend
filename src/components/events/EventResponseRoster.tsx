@@ -3,6 +3,8 @@
 import type { ReactElement } from "react";
 
 import type { EventRecipient, ResponseState } from "../../api/eventApi";
+import { DARK_MUTED_TEXT_CLASS } from "../ui/darkGlass";
+import { GLASS_CARD_CLASS } from "../ui/darkStyles";
 
 interface EventResponseRosterProps {
   recipients: EventRecipient[];
@@ -15,25 +17,24 @@ const GROUPS: { status: ResponseState; label: string }[] = [
 ];
 
 export function EventResponseRoster({ recipients }: EventResponseRosterProps): ReactElement {
-  if (recipients.length === 0) {
-    return <p className="text-sm text-black/50">Nobody is invited yet.</p>;
-  }
-
   return (
-    <div className="flex flex-col gap-2">
-      {GROUPS.map(({ status, label }) => {
-        const names = recipients
-          .filter((recipient) => recipient.status === status)
-          .map((recipient) => `${recipient.first_name} ${recipient.last_name}`);
-        return (
-          <p key={status} className="text-sm text-black/80">
-            <span className="font-bold text-black">
-              {label} ({names.length})
-            </span>
-            {names.length > 0 && <span className="text-black/70">: {names.join(", ")}</span>}
-          </p>
-        );
-      })}
-    </div>
+    <section className={`flex flex-col gap-2 [overflow-wrap:anywhere] ${GLASS_CARD_CLASS}`}>
+      <h2 className={`text-xs font-bold uppercase tracking-wider ${DARK_MUTED_TEXT_CLASS}`}>Responses</h2>
+      {recipients.length === 0 && <p className={DARK_MUTED_TEXT_CLASS}>Nobody is invited yet.</p>}
+      {recipients.length > 0 &&
+        GROUPS.map(({ status, label }) => {
+          const names = recipients
+            .filter((recipient) => recipient.status === status)
+            .map((recipient) => `${recipient.first_name} ${recipient.last_name}`);
+          return (
+            <p key={status}>
+              <span className="font-bold">
+                {label} ({names.length})
+              </span>
+              {names.length > 0 && <span className={DARK_MUTED_TEXT_CLASS}>: {names.join(", ")}</span>}
+            </p>
+          );
+        })}
+    </section>
   );
 }

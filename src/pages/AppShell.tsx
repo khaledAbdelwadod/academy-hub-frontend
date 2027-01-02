@@ -11,6 +11,7 @@ import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 import type { AppNotification } from "../api/notificationApi";
 import { VideoBackdrop } from "../components/auth/VideoBackdrop";
 import { CardRowBackdrop, HOME_PATH, PAGE_CARDS } from "../components/cards";
+import { eventPath } from "../components/events/eventNavigation";
 import { AppTopBar } from "../components/nav/AppTopBar";
 import { NotificationBell } from "../components/nav/NotificationBell";
 import { SubscriptionAlertBanner } from "../components/subscriptions/SubscriptionAlertBanner";
@@ -19,14 +20,12 @@ import { useBackToCards } from "../hooks/useBackToCards";
 import { useLastPagePath } from "../hooks/useLastPagePath";
 import { useMySubscriptions } from "../hooks/useMySubscriptions";
 import { useAuth } from "../state/AuthContext";
-import { toDateKey } from "../utils/calendarDates";
 import { getAcademySubdomain } from "../utils/subdomain";
-import type { EventsRouteState } from "./EventsRoute";
 import type { HomeRouteState, PageTitle, ShellContext } from "./shellContext";
 
 /**
  * The signed-in layout: backdrop (the grass on the card row, Members, Membership Requests, Newsletters,
- * Teams, Subscriptions and the academies directory, the video on other pages), the pages' title bar, warning strip, and the routed screen in `<main>`.
+ * Teams, Subscriptions, Events and the academies directory, the video on other pages), the pages' title bar, warning strip, and the routed screen in `<main>`.
  *
  * @returns The layout, or a redirect to the login page when nobody is signed in.
  */
@@ -71,12 +70,11 @@ export function AppShell(): ReactElement {
   // The bell shows for academy members who are not blocked.
   const showBell = isMember && !isBlocked && subdomain !== null;
 
-  /** Opening a notification lands on that event's day in the calendar, with the event open. */
+  /** Opening a notification opens its event's page (the calendar, should it name no event). */
   function handleOpenNotification(notification: AppNotification): void {
-    const target: EventsRouteState = { day: toDateKey(new Date(notification.event_start)) };
-    if (notification.event !== null) target.eventId = notification.event;
-    // From a page the Events page takes that page's place, so Back still leads to the card row.
-    navigate("/events", { state: target, replace: isOnPage });
+    const target = notification.event === null ? PAGE_CARDS.events.path : eventPath(notification.event);
+    // From a page the event's page takes that page's place, so Back never leads to a form left half way.
+    void navigate(target, { replace: isOnPage });
   }
 
   /** The warning strip's "View": slide the row to Home, where "Your subscriptions" comes first. */
@@ -106,9 +104,9 @@ export function AppShell(): ReactElement {
   };
 
   // The card row's address (also the academy page shown there to a non-member, or when the membership check
-  // fails), Members (with its pages), Membership Requests, Newsletters, Teams and Subscriptions (with their
-  // pages) and the academies directory have the grass picture as their background and load no video (decisions
-  // 0023, 0024, 0032, 0035, 0040, 0049, 0051, 0054 and 0059). Every other signed-in page keeps the login video
+  // fails), Members (with its pages), Membership Requests, Newsletters, Teams, Subscriptions and Events (with
+  // their pages) and the academies directory have the grass picture as their background and load no video
+  // (decisions 0023, 0024, 0032, 0035, 0040, 0049, 0051, 0054 and 0059). Every other signed-in page keeps the login video
   // behind it - the academy's own video on its subdomain, the generic pool on www - because its translucent
   // white panels are made for a video behind them.
   const grassPagePaths: string[] = [
@@ -117,6 +115,7 @@ export function AppShell(): ReactElement {
     PAGE_CARDS.newsletters.path,
     PAGE_CARDS.teams.path,
     PAGE_CARDS.subscriptions.path,
+    PAGE_CARDS.events.path,
     PAGE_CARDS.directory.path,
   ];
   const isGrassPage = grassPagePaths.some(

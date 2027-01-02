@@ -1,10 +1,10 @@
-/** The end of a Subscriptions form page: the failed save's message, then Cancel and the save button. */
+/** The end of a form page: the failed save's message, then Cancel and the save button. */
 
 import type { ReactElement } from "react";
 
-import { DARK_ERROR_CLASS } from "../ui/darkGlass";
-import { SavingDialog } from "../ui/SavingDialog";
+import { DARK_ERROR_CLASS } from "./darkGlass";
 import { MINT_BUTTON_CLASS, OUTLINE_BUTTON_CLASS } from "./darkStyles";
+import { SavingDialog } from "./SavingDialog";
 
 interface FormActionsProps {
   /** The save button's words when idle. */

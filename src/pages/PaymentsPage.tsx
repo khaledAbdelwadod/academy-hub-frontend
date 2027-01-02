@@ -6,18 +6,15 @@ import { useLocation, useParams } from "react-router-dom";
 
 import { subscriptionPaymentsPath } from "../api/academySubscriptionApi";
 import type { Subscription } from "../api/subscriptionApi";
-import { GLASS_CARD_CLASS, PAGE_CLASS } from "../components/subscriptions/darkStyles";
+import { GLASS_CARD_CLASS, PAGE_CLASS } from "../components/ui/darkStyles";
 import { PaymentHistoryPanel, RecordPaymentPanel } from "../components/subscriptions/PaymentPanels";
-import {
-  parseId,
-  recallSubscription,
-  rememberSubscription,
-} from "../components/subscriptions/subscriptionNavigation";
+import { recallSubscription, rememberSubscription } from "../components/subscriptions/subscriptionNavigation";
 import { SubscriptionStatusBadge } from "../components/subscriptions/SubscriptionStatusBadge";
 import { DARK_MUTED_TEXT_CLASS } from "../components/ui/darkGlass";
 import { useLeaveToList } from "../hooks/useLeaveToList";
 import { usePayments } from "../hooks/usePayments";
 import { useAuth } from "../state/AuthContext";
+import { parseId } from "../utils/linkState";
 import { getAcademySubdomain } from "../utils/subdomain";
 import { describeBilling, describeStatus, formatMoney, subscriptionTitle } from "../utils/subscriptionFormat";
 import { useShellContext } from "./shellContext";

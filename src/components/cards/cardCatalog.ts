@@ -57,6 +57,7 @@ const SUB_PAGE_TITLES: Readonly<Record<string, string>> = {
   "/teams/new": "Add team",
   "/subscriptions/plans/new": "New plan",
   "/subscriptions/assign": "Assign members",
+  "/events/new": "New event",
 };
 
 /**

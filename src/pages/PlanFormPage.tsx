@@ -4,12 +4,12 @@ import { useEffect } from "react";
 import type { ReactElement } from "react";
 import { useLocation, useParams } from "react-router-dom";
 
-import { FORM_PAGE_CLASS, GLASS_CARD_CLASS } from "../components/subscriptions/darkStyles";
-import { ErrorBox, LoadingCards } from "../components/subscriptions/DarkStatus";
+import { FORM_PAGE_CLASS, GLASS_CARD_CLASS } from "../components/ui/darkStyles";
+import { ErrorBox, LoadingCards } from "../components/ui/DarkStatus";
 import { PlanForm } from "../components/subscriptions/PlanForm";
-import { parseId } from "../components/subscriptions/subscriptionNavigation";
 import { useLeaveToList } from "../hooks/useLeaveToList";
 import { usePlans } from "../hooks/usePlans";
+import { parseId } from "../utils/linkState";
 import { getAcademySubdomain } from "../utils/subdomain";
 import { useShellContext } from "./shellContext";
 

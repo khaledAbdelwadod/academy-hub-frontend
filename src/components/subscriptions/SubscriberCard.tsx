@@ -6,7 +6,7 @@ import type { Subscription } from "../../api/subscriptionApi";
 import { describeInterval, describeStatus, formatMoney, periodsDueLabel } from "../../utils/subscriptionFormat";
 import { CardMenu } from "../ui/CardMenu";
 import { DARK_MUTED_TEXT_CLASS } from "../ui/darkGlass";
-import { GLASS_CARD_CLASS, MINT_BUTTON_CLASS } from "./darkStyles";
+import { GLASS_CARD_CLASS, MINT_BUTTON_CLASS } from "../ui/darkStyles";
 import { SubscriptionStatusBadge } from "./SubscriptionStatusBadge";
 
 interface SubscriberCardProps {

@@ -8,10 +8,10 @@ import { assignPlan } from "../../api/academySubscriptionApi";
 import { toDateKey } from "../../utils/calendarDates";
 import { toErrorMessage } from "../../utils/errorMessage";
 import { logger } from "../../utils/logger";
+import { GLASS_CARD_CLASS } from "../ui/darkStyles";
+import { FormActions } from "../ui/FormActions";
 import { FormField } from "../ui/FormField";
 import { SelectField } from "../ui/SelectField";
-import { GLASS_CARD_CLASS } from "./darkStyles";
-import { FormActions } from "./FormActions";
 import { MemberPickList } from "./MemberPickList";
 
 type SaveState = { status: "idle" } | { status: "saving" } | { status: "error"; message: string };

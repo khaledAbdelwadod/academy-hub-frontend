@@ -7,7 +7,7 @@ import { describeInterval, formatMoney } from "../../utils/subscriptionFormat";
 import { CardMenu } from "../ui/CardMenu";
 import type { CardMenuItem } from "../ui/CardMenu";
 import { DARK_MUTED_TEXT_CLASS } from "../ui/darkGlass";
-import { GLASS_CARD_CLASS } from "./darkStyles";
+import { GLASS_CARD_CLASS } from "../ui/darkStyles";
 
 /**
  * Name, Active or Archived, the actions menu, then price, billing, description and subscriber count.

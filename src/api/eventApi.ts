@@ -97,6 +97,23 @@ export async function listEvents(subdomain: string, rangeStart: Date, rangeEnd: 
 }
 
 /**
+ * Load one event the viewer can see.
+ *
+ * @param subdomain - The academy's subdomain.
+ * @param eventId - The event's id.
+ * @param signal - Cancels the request, for an answer that is no longer wanted.
+ * @returns The event.
+ * @throws {ApiError} With status 404 when there is no such event for this viewer, or if the request fails.
+ */
+export async function getEvent(subdomain: string, eventId: number, signal: AbortSignal): Promise<CalendarEvent> {
+  const response = await apiRequest("GET", eventsPath(subdomain, `${eventId}/`), {
+    fallbackError: "Could not load that event.",
+    signal,
+  });
+  return (await response.json()) as CalendarEvent;
+}
+
+/**
  * Create an event and notify everyone it invites.
  *
  * @param subdomain - The academy's subdomain.

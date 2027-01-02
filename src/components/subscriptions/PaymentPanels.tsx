@@ -7,8 +7,8 @@ import { paymentDetails, paymentPeriod } from "../../utils/subscriptionFormat";
 import { DARK_ERROR_CLASS, DARK_MUTED_TEXT_CLASS, DARK_PANEL_CLASS } from "../ui/darkGlass";
 import { FormField } from "../ui/FormField";
 import { SavingDialog } from "../ui/SavingDialog";
-import { DANGER_BUTTON_CLASS, GLASS_CARD_CLASS, MINT_BUTTON_CLASS } from "./darkStyles";
-import { ErrorBox } from "./DarkStatus";
+import { DANGER_BUTTON_CLASS, GLASS_CARD_CLASS, MINT_BUTTON_CLASS } from "../ui/darkStyles";
+import { ErrorBox } from "../ui/DarkStatus";
 
 const HEADING_CLASS = "text-sm font-bold uppercase tracking-wider";
 

@@ -25,6 +25,7 @@ import { PendingRequestsBox } from "./PendingRequestsBox";
 import type { RailAcademy } from "./railTypes";
 import { SubscriptionCountBoxes } from "./SubscriptionCountBoxes";
 import { TeamCountBox } from "./TeamCountBox";
+import { UpcomingEventList } from "./UpcomingEventList";
 import { WwwHomeBody } from "./WwwHomeBody";
 
 /** Where the row is shown: on www, or on one academy's address as a member. */
@@ -123,6 +124,7 @@ function pageWindow(id: PageCardId, scope: NavCardScope, onPosted: () => void): 
       )}
       {id === "teams" && scope.kind === "academy" && <TeamCountBox subdomain={scope.subdomain} />}
       {id === "subscriptions" && scope.kind === "academy" && <SubscriptionCountBoxes subdomain={scope.subdomain} />}
+      {id === "events" && scope.kind === "academy" && <UpcomingEventList subdomain={scope.subdomain} />}
     </PageCard>
   );
 }

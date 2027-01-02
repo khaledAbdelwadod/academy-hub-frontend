@@ -3,9 +3,9 @@
 import type { ReactElement } from "react";
 
 import { AssignForm } from "../components/subscriptions/AssignForm";
-import { FORM_PAGE_CLASS, GLASS_CARD_CLASS } from "../components/subscriptions/darkStyles";
-import { ErrorBox, LoadingCards } from "../components/subscriptions/DarkStatus";
 import { setListNotice } from "../components/subscriptions/subscriptionNavigation";
+import { FORM_PAGE_CLASS, GLASS_CARD_CLASS } from "../components/ui/darkStyles";
+import { ErrorBox, LoadingCards } from "../components/ui/DarkStatus";
 import { useLeaveToList } from "../hooks/useLeaveToList";
 import { usePlans } from "../hooks/usePlans";
 import { getAcademySubdomain } from "../utils/subdomain";

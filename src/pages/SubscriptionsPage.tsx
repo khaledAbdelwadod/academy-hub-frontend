@@ -6,13 +6,12 @@ import { useLocation, useNavigate } from "react-router-dom";
 
 import type { Subscription } from "../api/subscriptionApi";
 import { pillClassName } from "../components/members/RoleFilter";
-import { PAGE_CLASS } from "../components/subscriptions/darkStyles";
+import { PAGE_CLASS } from "../components/ui/darkStyles";
 import { PlansTab } from "../components/subscriptions/PlansTab";
 import { SubscribersTab } from "../components/subscriptions/SubscribersTab";
 import {
   ASSIGN_PATH,
   editPlanPath,
-  FROM_LIST_STATE,
   NEW_PLAN_PATH,
   paymentsPagePath,
   readListView,
@@ -21,6 +20,7 @@ import {
 import type { SubscriptionsTab } from "../components/subscriptions/subscriptionNavigation";
 import { usePlans } from "../hooks/usePlans";
 import { useAuth } from "../state/AuthContext";
+import { FROM_LIST_STATE } from "../utils/linkState";
 import { getAcademySubdomain } from "../utils/subdomain";
 
 const TABS: ReadonlyArray<{ id: SubscriptionsTab; label: string }> = [

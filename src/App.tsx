@@ -8,7 +8,7 @@ import { AcademyMembersRoute } from "./pages/AcademyMembersRoute";
 import { AcademyProfileRoute } from "./pages/AcademyProfileRoute";
 import { AddMemberRoute } from "./pages/AddMemberRoute";
 import { AppShell } from "./pages/AppShell";
-import { EventsRoute } from "./pages/EventsRoute";
+import { EditEventRoute, EventRoute, EventsRoute, NewEventRoute } from "./pages/EventsRoute";
 import { FeesRoute } from "./pages/FeesRoute";
 import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
@@ -68,6 +68,9 @@ function AppRoutes(): ReactElement {
         <Route path="/subscriptions/assign" element={<AssignMembersRoute />} />
         <Route path="/subscriptions/:subscriptionId/payments" element={<PaymentsRoute />} />
         <Route path="/events" element={<EventsRoute />} />
+        <Route path="/events/new" element={<NewEventRoute />} />
+        <Route path="/events/:eventId" element={<EventRoute />} />
+        <Route path="/events/:eventId/edit" element={<EditEventRoute />} />
       </Route>
       <Route path="*" element={<Navigate to={user ? "/myaccount/home" : "/login"} replace />} />
     </Routes>

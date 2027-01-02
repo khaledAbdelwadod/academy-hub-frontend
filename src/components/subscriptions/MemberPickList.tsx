@@ -3,14 +3,15 @@
 import { useEffect, useState } from "react";
 import type { ReactElement } from "react";
 
-import type { ManagerMemberList, ManagerMemberRow } from "../../api/managerMembersApi";
+import type { ManagerMemberList } from "../../api/managerMembersApi";
 import { buildMembersUrl, listMembers } from "../../api/managerMembersApi";
 import { toErrorMessage } from "../../utils/errorMessage";
 import { logger } from "../../utils/logger";
-import { SearchBox } from "../members";
-import { DARK_MUTED_TEXT_CLASS, DARK_PANEL_CLASS } from "../ui/darkGlass";
-import { OUTLINE_BUTTON_CLASS } from "./darkStyles";
-import { ErrorBox } from "./DarkStatus";
+import { CheckRow } from "../ui/CheckRow";
+import { DARK_MUTED_TEXT_CLASS } from "../ui/darkGlass";
+import { ErrorBox } from "../ui/DarkStatus";
+import { OUTLINE_BUTTON_CLASS } from "../ui/darkStyles";
+import { InFormSearch } from "../ui/InFormSearch";
 
 const SEARCH_DEBOUNCE_MS = 300;
 /** How many matching members the picker lists at once; more are reached by searching. */
@@ -70,28 +71,6 @@ function useMemberSearch(subdomain: string, search: string): MemberSearch {
   };
 }
 
-function MemberRow({
-  member,
-  isSelected,
-  onToggle,
-}: {
-  member: ManagerMemberRow;
-  isSelected: boolean;
-  onToggle: () => void;
-}): ReactElement {
-  return (
-    <li>
-      <label className={`flex min-h-11 items-center gap-3 ${DARK_PANEL_CLASS} py-2!`}>
-        <input type="checkbox" checked={isSelected} onChange={onToggle} className="size-5 shrink-0 accent-mint" />
-        <bdi className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-          {member.first_name} {member.last_name}
-        </bdi>
-        <span className={`text-xs capitalize ${DARK_MUTED_TEXT_CLASS}`}>{member.role}</span>
-      </label>
-    </li>
-  );
-}
-
 interface MemberPickListProps {
   subdomain: string;
   selected: ReadonlySet<number>;
@@ -119,15 +98,7 @@ export function MemberPickList({ subdomain, selected, onChange }: MemberPickList
           {selected.size} selected
         </span>
       </div>
-      {/* Enter in the search field must not send the form around it; on "Clear search" it stays a press. */}
-      <div
-        className="flex"
-        onKeyDown={(event) => {
-          if (event.key === "Enter" && event.target instanceof HTMLInputElement) event.preventDefault();
-        }}
-      >
-        <SearchBox id="assign-search" label="Search by name" term={search} onTermChange={setSearch} />
-      </div>
+      <InFormSearch id="assign-search" label="Search by name" term={search} onTermChange={setSearch} />
       {isLoading && (
         <p role="status" className={`py-2 text-sm ${DARK_MUTED_TEXT_CLASS}`}>
           Loading members…
@@ -140,10 +111,11 @@ export function MemberPickList({ subdomain, selected, onChange }: MemberPickList
       {page && page.results.length > 0 && (
         <ul role="list" className="flex max-h-96 flex-col gap-2 overflow-y-auto p-1">
           {page.results.map((member) => (
-            <MemberRow
+            <CheckRow
               key={member.id}
-              member={member}
-              isSelected={selected.has(member.id)}
+              name={`${member.first_name} ${member.last_name}`}
+              detail={member.role}
+              isChecked={selected.has(member.id)}
               onToggle={() => toggle(member.id)}
             />
           ))}

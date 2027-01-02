@@ -1,24 +1,20 @@
-/** Guards /events so only active members of that academy reach it; passes on a notification's target. */
+/** Guards /events and the pages under it so only active members of that academy reach them. */
 
 import type { ReactElement } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 
+import { EVENTS_PATH } from "../components/events/eventNavigation";
 import { useAcademyMembership } from "../hooks/useAcademyMembership";
+import { EditEventPage, NewEventPage } from "./EventFormPage";
+import { EventPage } from "./EventPage";
 import { EventsPage } from "./EventsPage";
 
 /** Roles allowed to create events (a coach only for their own teams - the server enforces that). */
 const EVENT_CREATOR_ROLES = ["manager", "admin", "coach"];
 
-/** Set on navigation when a notification asks to open a particular event. */
-export interface EventsRouteState {
-  eventId?: number;
-  /** The event's day, "YYYY-MM-DD" in the viewer's timezone. */
-  day?: string;
-}
-
-export function EventsRoute(): ReactElement {
+/** Draw the page for an active member, telling it whether they may create events. */
+function EventsGuard({ page }: { page: (canCreate: boolean) => ReactElement }): ReactElement {
   const membership = useAcademyMembership();
-  const location = useLocation();
 
   if (membership.status === "loading") {
     return <div className="min-h-full" />;
@@ -28,17 +24,25 @@ export function EventsRoute(): ReactElement {
     return <Navigate to="/myaccount/home" replace />;
   }
 
-  const { roles } = membership.membership;
-  const target = (location.state ?? {}) as EventsRouteState;
+  return page(membership.membership.roles.some((role) => EVENT_CREATOR_ROLES.includes(role)));
+}
 
-  // Keyed on the navigation itself, so opening a notification (or re-clicking the tab)
-  // starts the page afresh instead of leaving it on whatever month it was showing.
+export function EventsRoute(): ReactElement {
+  return <EventsGuard page={(canCreate) => <EventsPage canCreate={canCreate} />} />;
+}
+
+export function NewEventRoute(): ReactElement {
   return (
-    <EventsPage
-      key={location.key}
-      canCreate={roles.some((role) => EVENT_CREATOR_ROLES.includes(role))}
-      initialDay={target.day}
-      initialEventId={target.eventId}
-    />
+    <EventsGuard page={(canCreate) => (canCreate ? <NewEventPage /> : <Navigate to={EVENTS_PATH} replace />)} />
   );
+}
+
+export function EventRoute(): ReactElement {
+  // Keyed on the navigation, so opening a notification for the event on screen loads it again.
+  const { key } = useLocation();
+  return <EventsGuard page={() => <EventPage key={key} />} />;
+}
+
+export function EditEventRoute(): ReactElement {
+  return <EventsGuard page={() => <EditEventPage />} />;
 }

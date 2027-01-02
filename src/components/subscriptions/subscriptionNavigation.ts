@@ -15,16 +15,6 @@ export function paymentsPagePath(subscriptionId: number): string {
   return `${SUBSCRIPTIONS_PATH}/${subscriptionId}/payments`;
 }
 
-/**
- * An id from the address.
- *
- * @param value - The raw route parameter.
- * @returns The id, or null when it is not digits only.
- */
-export function parseId(value: string | undefined): number | null {
-  return value && /^\d{1,15}$/.test(value) ? Number(value) : null;
-}
-
 export type SubscriptionsTab = "subscribers" | "plans";
 
 /** Where the list was when one of its pages was opened, so that Back returns there. */
@@ -59,13 +49,6 @@ export function readListView(state: unknown): ListView {
     plan: asText(plan),
     status: asText(status),
   };
-}
-
-/** Set on a page opened from the list: one step back in history is the list. */
-export const FROM_LIST_STATE = { fromList: true } as const;
-
-export function cameFromList(state: unknown): boolean {
-  return typeof state === "object" && state !== null && "fromList" in state && state.fromList === true;
 }
 
 /*

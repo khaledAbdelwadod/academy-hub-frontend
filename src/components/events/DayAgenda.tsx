@@ -1,44 +1,53 @@
-/** Phone layout's list of the selected day's events (the month grid only has room for dots there). */
+/** On narrow screens, the chosen day's events (the month grid only has room for dots there). */
 
 import type { ReactElement } from "react";
 
 import type { CalendarEvent } from "../../api/eventApi";
-import { formatDayLabel, formatTime } from "../../utils/calendarDates";
-import { SmallButton } from "../ui/SmallButton";
-import { eventToneClassName } from "./eventTone";
+import { formatDayHeading, formatTime } from "../../utils/calendarDates";
+import { AddButton } from "../ui/AddButton";
+import { DARK_FOCUS_RING_CLASS, DARK_MUTED_TEXT_CLASS } from "../ui/darkGlass";
+import { GLASS_CARD_CLASS } from "../ui/darkStyles";
+import { answerWord, eventToneClassName } from "./eventTone";
 
 interface DayAgendaProps {
   dayKey: string;
   events: CalendarEvent[];
+  /** False while the month loads or when it failed: "no events" is then not known. */
+  isKnown: boolean;
   canCreate: boolean;
   onCreate: () => void;
   onOpenEvent: (event: CalendarEvent) => void;
 }
 
-export function DayAgenda({ dayKey, events, canCreate, onCreate, onOpenEvent }: DayAgendaProps): ReactElement {
+export function DayAgenda(props: DayAgendaProps): ReactElement {
+  const { dayKey, events, isKnown, canCreate, onCreate, onOpenEvent } = props;
   return (
-    <div className="flex flex-col gap-3 border-t border-mint p-4 sm:hidden">
-      <div className="flex items-center justify-between">
-        <h2 className="text-base font-extrabold text-black">{formatDayLabel(dayKey)}</h2>
+    <section className={`flex flex-col gap-3 min-[900px]:hidden ${GLASS_CARD_CLASS}`}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg font-bold">{formatDayHeading(dayKey)}</h2>
         {canCreate && (
-          <SmallButton variant="primary" onClick={onCreate}>
-            New event
-          </SmallButton>
+          <AddButton label="New event on this day" onClick={onCreate}>
+            Event
+          </AddButton>
         )}
       </div>
 
-      {events.length === 0 && <p className="text-sm text-black/50">No events this day.</p>}
-      {events.map((event) => (
-        <button
-          key={event.id}
-          type="button"
-          onClick={() => onOpenEvent(event)}
-          className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold ${eventToneClassName(event)}`}
-        >
-          <span className="shrink-0 font-bold">{formatTime(event.start)}</span>
-          <span className="truncate">{event.title}</span>
-        </button>
-      ))}
-    </div>
+      {isKnown && events.length === 0 && <p className={DARK_MUTED_TEXT_CLASS}>No events this day.</p>}
+      {events.map((event) => {
+        const answer = answerWord(event);
+        return (
+          <button
+            key={event.id}
+            type="button"
+            onClick={() => onOpenEvent(event)}
+            className={`flex min-h-11 flex-wrap items-center gap-x-3 rounded-xl px-3 py-2 text-start font-bold ${DARK_FOCUS_RING_CLASS} ${eventToneClassName(event)}`}
+          >
+            <span>{formatTime(event.start)}</span>
+            <bdi className="min-w-0 flex-1 [overflow-wrap:anywhere]">{event.title}</bdi>
+            {answer && <span className="text-xs">{answer}</span>}
+          </button>
+        );
+      })}
+    </section>
   );
 }

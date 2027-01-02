@@ -8,10 +8,10 @@ import { createPlan, updatePlan } from "../../api/academySubscriptionApi";
 import { toErrorMessage } from "../../utils/errorMessage";
 import { logger } from "../../utils/logger";
 import { DARK_INPUT_CLASS, DARK_LABEL_CLASS, DARK_MUTED_TEXT_CLASS } from "../ui/darkGlass";
+import { GLASS_CARD_CLASS } from "../ui/darkStyles";
+import { FormActions } from "../ui/FormActions";
 import { FormField } from "../ui/FormField";
 import { SelectField } from "../ui/SelectField";
-import { GLASS_CARD_CLASS } from "./darkStyles";
-import { FormActions } from "./FormActions";
 
 const BILLING_OPTIONS: { value: PlanBillingType; label: string }[] = [
   { value: "one_time", label: "One-time payment" },

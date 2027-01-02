@@ -11,8 +11,8 @@ import { logger } from "../../utils/logger";
 import { AddButton } from "../ui/AddButton";
 import type { CardMenuItem } from "../ui/CardMenu";
 import { DARK_ERROR_CLASS, DARK_MUTED_TEXT_CLASS } from "../ui/darkGlass";
-import { CARD_GRID_CLASS, GLASS_CARD_CLASS } from "./darkStyles";
-import { ErrorBox, LoadingCards } from "./DarkStatus";
+import { CARD_GRID_CLASS, GLASS_CARD_CLASS } from "../ui/darkStyles";
+import { ErrorBox, LoadingCards } from "../ui/DarkStatus";
 import { PlanCard } from "./PlanCard";
 
 interface PlansTabProps {

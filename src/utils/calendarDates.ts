@@ -116,6 +116,18 @@ export function formatDayLabel(key: string): string {
   );
 }
 
+/** "12 January" - a day of the month grid, as a screen reader says it. */
+export function formatDayName(date: Date): string {
+  return new Intl.DateTimeFormat(undefined, { day: "numeric", month: "long" }).format(date);
+}
+
+/** "Saturday 9 January" - the heading over one day's events. */
+export function formatDayHeading(key: string): string {
+  return new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "long" }).format(
+    parseDateKey(key),
+  );
+}
+
 /** The time of an ISO datetime in the viewer's timezone, e.g. "4:00 PM". */
 export function formatTime(iso: string): string {
   return new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });

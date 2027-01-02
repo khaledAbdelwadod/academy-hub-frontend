@@ -1,8 +1,8 @@
-/** What the Subscriptions pages show while something loads, and when it could not be loaded. */
+/** What a page on the grass shows while something loads, and when it could not be loaded. */
 
 import type { ReactElement } from "react";
 
-import { DARK_ERROR_CLASS, DARK_GLASS_CLASS } from "../ui/darkGlass";
+import { DARK_ERROR_CLASS, DARK_GLASS_CLASS } from "./darkGlass";
 import { OUTLINE_BUTTON_CLASS } from "./darkStyles";
 
 /** Pulsing grey cards, with the wording for a screen reader. */

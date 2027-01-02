@@ -1,8 +1,9 @@
-/** The calendar's header strip: month title, previous/today/next, and the "New event" button. */
+/** The calendar's top card: previous month, the month's name, next month, "Today" and "+ Event". */
 
 import type { ReactElement } from "react";
 
-import { SmallButton } from "../ui/SmallButton";
+import { AddButton } from "../ui/AddButton";
+import { GLASS_CARD_CLASS, OUTLINE_BUTTON_CLASS } from "../ui/darkStyles";
 
 interface CalendarToolbarProps {
   title: string;
@@ -13,37 +14,31 @@ interface CalendarToolbarProps {
   onNewEvent: () => void;
 }
 
-const ARROW_BUTTON_CLASS =
-  "flex size-8 items-center justify-center rounded-lg border border-mint bg-white text-lg leading-none text-black/80 transition-colors hover:bg-mint/15";
+// The `!` wins over the button's own padding and text size.
+const ARROW_CLASS = `size-12 shrink-0 px-0! text-3xl! leading-none! ${OUTLINE_BUTTON_CLASS}`;
 
-export function CalendarToolbar({
-  title,
-  canCreate,
-  onPrevious,
-  onNext,
-  onToday,
-  onNewEvent,
-}: CalendarToolbarProps): ReactElement {
+export function CalendarToolbar(props: CalendarToolbarProps): ReactElement {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-mint px-4 py-3">
-      <div className="flex items-center gap-2">
-        <button type="button" aria-label="Previous month" onClick={onPrevious} className={ARROW_BUTTON_CLASS}>
+    <div className={`flex flex-wrap items-center justify-end gap-2 ${GLASS_CARD_CLASS}`}>
+      <div className="flex min-w-60 flex-1 items-center gap-2">
+        <button type="button" aria-label="Previous month" onClick={props.onPrevious} className={ARROW_CLASS}>
           ‹
         </button>
-        <button type="button" aria-label="Next month" onClick={onNext} className={ARROW_BUTTON_CLASS}>
+        <h2 aria-live="polite" className="min-w-0 flex-1 text-center text-lg font-bold">
+          {props.title}
+        </h2>
+        <button type="button" aria-label="Next month" onClick={props.onNext} className={ARROW_CLASS}>
           ›
         </button>
-        <h1 className="ml-1 text-xl font-extrabold text-black">{title}</h1>
       </div>
-
-      <div className="flex items-center gap-2">
-        <SmallButton onClick={onToday}>Today</SmallButton>
-        {canCreate && (
-          <SmallButton variant="primary" onClick={onNewEvent}>
-            New event
-          </SmallButton>
-        )}
-      </div>
+      <button type="button" onClick={props.onToday} className={`h-12 ${OUTLINE_BUTTON_CLASS}`}>
+        Today
+      </button>
+      {props.canCreate && (
+        <AddButton label="New event" onClick={props.onNewEvent}>
+          Event
+        </AddButton>
+      )}
     </div>
   );
 }
