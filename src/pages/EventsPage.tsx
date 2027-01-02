@@ -83,6 +83,7 @@ function Calendar({ subdomain, canCreate }: CalendarProps): ReactElement {
         month={view.month}
         eventsByDay={eventsByDay}
         selectedDay={view.day}
+        isKnown={!isLoading && !error}
         canCreate={canCreate}
         onSelectDay={(day) => setView((current) => ({ ...current, day }))}
         onCreateOnDay={newEvent}

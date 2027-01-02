@@ -20,6 +20,7 @@ import { useBackToCards } from "../hooks/useBackToCards";
 import { useLastPagePath } from "../hooks/useLastPagePath";
 import { useMySubscriptions } from "../hooks/useMySubscriptions";
 import { useAuth } from "../state/AuthContext";
+import { FROM_LIST_STATE } from "../utils/linkState";
 import { getAcademySubdomain } from "../utils/subdomain";
 import type { HomeRouteState, PageTitle, ShellContext } from "./shellContext";
 
@@ -73,7 +74,13 @@ export function AppShell(): ReactElement {
   /** Opening a notification opens its event's page (the calendar, should it name no event). */
   function handleOpenNotification(notification: AppNotification): void {
     const target = notification.event === null ? PAGE_CARDS.events.path : eventPath(notification.event);
-    // From a page the event's page takes that page's place, so Back never leads to a form left half way.
+    // From the calendar the event's page opens on top of it, as from a click on the calendar itself, so Back
+    // and Delete return there.
+    if (location.pathname === PAGE_CARDS.events.path && notification.event !== null) {
+      void navigate(target, { state: FROM_LIST_STATE });
+      return;
+    }
+    // From any other page the event's page takes that page's place, so Back never leads to a form left half way.
     void navigate(target, { replace: isOnPage });
   }
 

@@ -14,6 +14,8 @@ interface MonthCalendarProps {
   /** Events grouped under their local "YYYY-MM-DD" start day. */
   eventsByDay: Map<string, CalendarEvent[]>;
   selectedDay: string;
+  /** False while the month loads or when it failed. */
+  isKnown: boolean;
   canCreate: boolean;
   onSelectDay: (dayKey: string) => void;
   onCreateOnDay: (dayKey: string) => void;
@@ -43,6 +45,7 @@ export function MonthCalendar(props: MonthCalendarProps): ReactElement {
               isToday={dayKey === todayKey}
               isSelected={dayKey === selectedDay}
               events={eventsByDay.get(dayKey) ?? []}
+              isKnown={props.isKnown}
               canCreate={canCreate}
               onSelect={() => props.onSelectDay(dayKey)}
               onCreate={() => props.onCreateOnDay(dayKey)}

@@ -17,6 +17,8 @@ interface DayCellProps {
   isToday: boolean;
   isSelected: boolean;
   events: CalendarEvent[];
+  /** False while the month loads or when it failed: how many events there are is then not known. */
+  isKnown: boolean;
   canCreate: boolean;
   onSelect: () => void;
   onCreate: () => void;
@@ -38,13 +40,17 @@ function EventChip({ event, onOpen }: { event: CalendarEvent; onOpen: (event: Ca
   );
 }
 
-/** The whole cell as one button, under the event names and the "+". It is read as "12 January, 2 events". */
-function DayButton({ day, isToday, isSelected, events, canCreate, onSelect, onCreate }: DayCellProps): ReactElement {
+/**
+ * The whole cell as one button, under the event names and the "+". It is read as "12 January, 2 events", or
+ * as the day alone while the count is not known.
+ */
+function DayButton(props: DayCellProps): ReactElement {
+  const { day, isToday, isSelected, events, isKnown, canCreate, onSelect, onCreate } = props;
   const count = `${events.length} ${events.length === 1 ? "event" : "events"}`;
   return (
     <button
       type="button"
-      aria-label={`${formatDayName(day)}, ${count}`}
+      aria-label={isKnown ? `${formatDayName(day)}, ${count}` : formatDayName(day)}
       aria-pressed={isSelected}
       aria-current={isToday ? "date" : undefined}
       onClick={onSelect}
@@ -79,8 +85,8 @@ export function DayCell(props: DayCellProps): ReactElement {
       }`}
     >
       <DayButton {...props} />
-      {/* The empty space here lets clicks through to the day's button. */}
-      <div className="pointer-events-none relative hidden flex-col gap-1 px-1 pb-1 pt-9 min-[900px]:flex">
+      {/* The names start below the 44 px "+". The empty space here lets clicks through to the day's button. */}
+      <div className="pointer-events-none relative hidden flex-col gap-1 px-1 pb-1 pt-11 min-[900px]:flex">
         {events.map((event) => (
           <div key={event.id} className="pointer-events-auto">
             <EventChip event={event} onOpen={onOpenEvent} />
@@ -92,7 +98,8 @@ export function DayCell(props: DayCellProps): ReactElement {
           type="button"
           aria-label={`New event on ${formatDayName(day)}`}
           onClick={onCreate}
-          className={`absolute end-0 top-0 hidden size-11 items-center justify-center rounded-full text-2xl leading-none text-mint opacity-0 hover:bg-white/10 focus-visible:opacity-100 group-hover:opacity-100 min-[900px]:flex ${DARK_FOCUS_RING_CLASS}`}
+          // While it is invisible it takes no clicks; the keyboard still reaches it.
+          className={`pointer-events-none absolute end-0 top-0 hidden size-11 items-center justify-center rounded-full text-2xl leading-none text-mint opacity-0 hover:bg-white/10 focus-visible:pointer-events-auto focus-visible:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 min-[900px]:flex ${DARK_FOCUS_RING_CLASS}`}
         >
           +
         </button>

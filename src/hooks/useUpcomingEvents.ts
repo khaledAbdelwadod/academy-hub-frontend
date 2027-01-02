@@ -25,7 +25,8 @@ export function useUpcomingEvents(subdomain: string): UpcomingEvents {
   useEffect(() => {
     let cancelled = false;
     const now = new Date();
-    const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + DAYS_AHEAD);
+    // The range's end is not included, so it is the start of day 61: day 60 counts in full.
+    const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + DAYS_AHEAD + 1);
 
     listEvents(subdomain, now, end)
       .then((events) => {
