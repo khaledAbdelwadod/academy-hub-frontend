@@ -18,6 +18,11 @@ import type { LocationValues } from "./LocationDialog";
 
 const ADD_ID = "add-location";
 
+/** The id of a location's "⋮" button. */
+function menuButtonId(branchId: number): string {
+  return `location-${branchId}-menu`;
+}
+
 interface AcademyLocationsTabProps {
   subdomain: string;
   profile: ManagerAcademyProfile;
@@ -35,14 +40,16 @@ function locationCountLabel(total: number): string {
  */
 export function AcademyLocationsTab({ subdomain, profile }: AcademyLocationsTabProps): ReactElement {
   const { state, reload, retry } = useReloadableList(listBranches, subdomain, "Could not load branches.");
-  const { isBusy, error, run } = useListAction(reload);
+  const { isBusy, error, showError, run } = useListAction(reload);
   // The window: closed, adding (null) or changing one location.
   const [editing, setEditing] = useState<{ branch: Branch | null } | null>(null);
   const branches = state.status === "ready" ? state.items : [];
 
   function handleRemove(branch: Branch): void {
     if (isBusy || !window.confirm(`Remove "${branch.name}"?`)) return;
-    run(() => deleteBranch(subdomain, branch.id), "Could not remove that branch.", [ADD_ID]);
+    // Back to the card's "⋮" if it is still there (the removal failed), else to "+ Location".
+    const focusIds = [menuButtonId(branch.id), ADD_ID];
+    run(() => deleteBranch(subdomain, branch.id), "Could not remove that branch.", focusIds);
   }
 
   /** Resolves once the list shows the change, so the window closes onto it. */
@@ -77,7 +84,7 @@ export function AcademyLocationsTab({ subdomain, profile }: AcademyLocationsTabP
           <BranchCard
             key={branch.id}
             branch={branch}
-            menuId={`location-${branch.id}`}
+            menuId={menuButtonId(branch.id)}
             onEdit={() => setEditing({ branch })}
             onRemove={() => handleRemove(branch)}
           />
@@ -90,7 +97,14 @@ export function AcademyLocationsTab({ subdomain, profile }: AcademyLocationsTabP
         <p className={`text-center ${GLASS_CARD_CLASS} py-8`}>None yet - add another training location.</p>
       )}
 
-      {editing && <LocationDialog branch={editing.branch} onSave={handleSave} onClose={() => setEditing(null)} />}
+      {editing && (
+        <LocationDialog
+          branch={editing.branch}
+          onSave={handleSave}
+          onClose={() => setEditing(null)}
+          onLateFailure={showError}
+        />
+      )}
     </>
   );
 }

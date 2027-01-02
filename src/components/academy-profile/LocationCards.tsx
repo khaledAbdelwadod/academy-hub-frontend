@@ -46,7 +46,7 @@ export function MainLocationCard({ profile }: { profile: ManagerAcademyProfile }
 
 interface BranchCardProps {
   branch: Branch;
-  /** The id of the card's wrapper around "⋮", so focus can come back to it. */
+  /** The id of the card's "⋮" button, so focus can come back to it. */
   menuId: string;
   onEdit: () => void;
   onRemove: () => void;
@@ -55,7 +55,7 @@ interface BranchCardProps {
 /**
  * One extra location with its "⋮" menu.
  *
- * @param props - The location, the id for its menu and what "Edit" and "Remove" do.
+ * @param props - The location, the id for its menu button and what "Edit" and "Remove" do.
  * @returns The list item.
  */
 export function BranchCard({ branch, menuId, onEdit, onRemove }: BranchCardProps): ReactElement {
@@ -66,8 +66,9 @@ export function BranchCard({ branch, menuId, onEdit, onRemove }: BranchCardProps
           <h2 className="min-w-0 flex-1 text-lg font-bold">
             <bdi>{branch.name}</bdi>
           </h2>
-          <div id={menuId} className="-me-2 -mt-2 shrink-0">
+          <div className="-me-2 -mt-2 shrink-0">
             <CardMenu
+              id={menuId}
               label={`Actions for ${branch.name}`}
               items={[
                 { label: "Edit", onSelect: onEdit },

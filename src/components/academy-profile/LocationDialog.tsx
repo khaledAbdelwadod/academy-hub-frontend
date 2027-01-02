@@ -4,8 +4,7 @@ import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 
 import type { Branch } from "../../api/branchApi";
-import { toErrorMessage } from "../../utils/errorMessage";
-import { logger } from "../../utils/logger";
+import { useDialogSave } from "../../hooks/useDialogSave";
 import { DarkDialog } from "../ui/DarkDialog";
 import { DARK_ERROR_CLASS } from "../ui/darkGlass";
 import { MINT_BUTTON_CLASS } from "../ui/darkStyles";
@@ -23,22 +22,24 @@ interface LocationDialogProps {
   /** Save the values. Rejects with the server's reason. */
   onSave: (values: LocationValues) => Promise<unknown>;
   onClose: () => void;
+  /** Shows the message of a save that failed after the window had gone. */
+  onLateFailure: (message: string) => void;
 }
 
 /**
  * A location's name, address and map link.
  *
- * @param props - The location being changed (or null), how to save it, and how to close the window.
+ * @param props - The location being changed (or null), how to save it, how to close the window, and where a
+ *   late failure goes.
  * @returns The window.
  */
-export function LocationDialog({ branch, onSave, onClose }: LocationDialogProps): ReactElement {
+export function LocationDialog({ branch, onSave, onClose, onLateFailure }: LocationDialogProps): ReactElement {
   const [values, setValues] = useState<LocationValues>({
     name: branch?.name ?? "",
     address: branch?.address ?? "",
     google_maps_url: branch?.google_maps_url ?? "",
   });
-  const [isSaving, setIsSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { isSaving, error, save } = useDialogSave(onClose, onLateFailure);
 
   function setValue(key: keyof LocationValues, value: string): void {
     setValues((current) => ({ ...current, [key]: value }));
@@ -49,16 +50,10 @@ export function LocationDialog({ branch, onSave, onClose }: LocationDialogProps)
     const name = values.name.trim();
     if (!name) return;
 
-    setIsSaving(true);
-    setError(null);
-    onSave({ name, address: values.address.trim(), google_maps_url: values.google_maps_url.trim() })
-      .then(onClose)
-      .catch((caught: unknown) => {
-        const message = toErrorMessage(caught, branch ? "Could not save that branch." : "Could not add that branch.");
-        logger.error("Failed to save location", { error: message });
-        setError(message);
-        setIsSaving(false);
-      });
+    save(
+      () => onSave({ name, address: values.address.trim(), google_maps_url: values.google_maps_url.trim() }),
+      branch ? "Could not save that branch." : "Could not add that branch.",
+    );
   }
 
   return (

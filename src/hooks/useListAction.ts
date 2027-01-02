@@ -10,6 +10,8 @@ export interface ListAction {
   isBusy: boolean;
   /** The last action's failure, or null. */
   error: string | null;
+  /** Show a failure that happened outside `run`: a small window's save that outlived its window. */
+  showError: (message: string) => void;
   /**
    * Run an action and load the list again, whether it worked or not.
    *
@@ -25,7 +27,7 @@ export interface ListAction {
  * when the action has finished.
  *
  * @param reload - Loads the list again; it must not reject.
- * @returns Whether an action is running, its error, and `run`.
+ * @returns Whether an action is running, its error, `showError` and `run`.
  */
 export function useListAction(reload: () => Promise<void>): ListAction {
   const [isBusy, setIsBusy] = useState(false);
@@ -55,5 +57,5 @@ export function useListAction(reload: () => Promise<void>): ListAction {
       .finally(() => setIsBusy(false));
   }
 
-  return { isBusy, error, run };
+  return { isBusy, error, showError: setError, run };
 }

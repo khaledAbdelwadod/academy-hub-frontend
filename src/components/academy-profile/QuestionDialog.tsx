@@ -3,8 +3,7 @@
 import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 
-import { toErrorMessage } from "../../utils/errorMessage";
-import { logger } from "../../utils/logger";
+import { useDialogSave } from "../../hooks/useDialogSave";
 import { DarkDialog } from "../ui/DarkDialog";
 import { DARK_ERROR_CLASS } from "../ui/darkGlass";
 import { MINT_BUTTON_CLASS } from "../ui/darkStyles";
@@ -14,35 +13,27 @@ interface QuestionDialogProps {
   /** Save the question. Rejects with the server's reason. */
   onSave: (label: string, required: boolean) => Promise<unknown>;
   onClose: () => void;
+  /** Shows the message of a save that failed after the window had gone. */
+  onLateFailure: (message: string) => void;
 }
 
 /**
  * The question's words and whether it must be answered.
  *
- * @param props - How to save the question, and how to close the window.
+ * @param props - How to save the question, how to close the window, and where a late failure goes.
  * @returns The window.
  */
-export function QuestionDialog({ onSave, onClose }: QuestionDialogProps): ReactElement {
+export function QuestionDialog({ onSave, onClose, onLateFailure }: QuestionDialogProps): ReactElement {
   const [label, setLabel] = useState("");
   const [isRequired, setIsRequired] = useState(true);
-  const [isSaving, setIsSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { isSaving, error, save } = useDialogSave(onClose, onLateFailure);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
     const trimmed = label.trim();
     if (!trimmed) return;
 
-    setIsSaving(true);
-    setError(null);
-    onSave(trimmed, isRequired)
-      .then(onClose)
-      .catch((caught: unknown) => {
-        const message = toErrorMessage(caught, "Could not add that field.");
-        logger.error("Failed to add join question", { error: message });
-        setError(message);
-        setIsSaving(false);
-      });
+    save(() => onSave(trimmed, isRequired), "Could not add that field.");
   }
 
   return (

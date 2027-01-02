@@ -33,12 +33,24 @@ async function fetchCsrfToken(): Promise<string> {
   return token;
 }
 
+/** The form's name for each field the server can refuse. */
+const FIELD_LABELS: Readonly<Record<string, string>> = {
+  name: "Branch name",
+  address: "Branch address",
+  google_maps_url: "Google Maps link",
+};
+
+/** The server's reason: its `detail`, else the first refused field's message, else the fallback. */
 async function readErrorDetail(response: Response, fallback: string): Promise<string> {
   const body: unknown = await response.json().catch(() => null);
-  if (body && typeof body === "object" && "detail" in body) {
-    const detail = (body as { detail: unknown }).detail;
-    if (typeof detail === "string") return detail;
-    if (Array.isArray(detail)) return detail.join(" ");
+  if (!body || typeof body !== "object") return fallback;
+  if ("detail" in body) {
+    if (typeof body.detail === "string") return body.detail;
+    if (Array.isArray(body.detail)) return body.detail.join(" ");
+  }
+  for (const [field, messages] of Object.entries(body)) {
+    const label = FIELD_LABELS[field];
+    if (label && Array.isArray(messages) && typeof messages[0] === "string") return `${label}: ${messages[0]}`;
   }
   return fallback;
 }

@@ -22,7 +22,7 @@ import { QuestionDialog } from "./QuestionDialog";
 const ADD_ID = "add-question";
 
 function fieldCountLabel(total: number): string {
-  return total > 0 ? `${total} field${total === 1 ? "" : "s"}` : "Off";
+  return total > 0 ? `${total} field${total === 1 ? "" : "s"}` : "No questions";
 }
 
 /** What the form is for, and what it never needs to ask. */
@@ -30,8 +30,8 @@ function Explanation(): ReactElement {
   return (
     <div className={`flex flex-col gap-2 text-sm ${GLASS_CARD_CLASS}`}>
       <p className={DARK_MUTED_TEXT_CLASS}>
-        Anyone who isn&apos;t a member yet and visits your academy will see this form instead of the default
-        &quot;contact us&quot; message - as soon as it has at least one field.
+        Anyone who isn&apos;t a member can ask to join your academy. The questions you add here are shown when they
+        send their request; with no questions, the request is sent without any.
       </p>
       <p className={DARK_MUTED_TEXT_CLASS}>
         Name, email, phone, and date of birth are pulled automatically from the applicant&apos;s account - no need to
@@ -49,7 +49,7 @@ function Explanation(): ReactElement {
  */
 export function JoinRequestFormTab({ subdomain }: { subdomain: string }): ReactElement {
   const { state, reload, retry } = useReloadableList(listJoinRequestFields, subdomain, "Could not load the form.");
-  const { isBusy, error, run } = useListAction(reload);
+  const { isBusy, error, showError, run } = useListAction(reload);
   const [isAdding, setIsAdding] = useState(false);
   const fields = state.status === "ready" ? [...state.items].sort((a, b) => a.order - b.order) : [];
 
@@ -61,11 +61,15 @@ export function JoinRequestFormTab({ subdomain }: { subdomain: string }): ReactE
 
     const ids = questionButtonIds(field.id);
     run(
-      () =>
-        Promise.all([
+      async () => {
+        // Both are let finish before the list is loaded again, so it shows what the server really holds.
+        const results = await Promise.allSettled([
           updateJoinRequestField(subdomain, field.id, { order: neighbor.order }),
           updateJoinRequestField(subdomain, neighbor.id, { order: field.order }),
-        ]),
+        ]);
+        const failed = results.find((result) => result.status === "rejected");
+        if (failed) throw failed.reason;
+      },
       "Could not reorder that field.",
       direction === "up" ? [ids.up, ids.down] : [ids.down, ids.up],
     );
@@ -114,7 +118,7 @@ export function JoinRequestFormTab({ subdomain }: { subdomain: string }): ReactE
       )}
 
       {state.status === "ready" && fields.length === 0 && (
-        <p className={`text-center ${GLASS_CARD_CLASS} py-8`}>No fields yet - add one to turn this form on.</p>
+        <p className={`text-center ${GLASS_CARD_CLASS} py-8`}>No questions yet - requests are sent without any.</p>
       )}
       {fields.length > 0 && (
         <ul role="list" aria-label="Questions" aria-busy={isBusy} className="flex flex-col gap-3">
@@ -133,7 +137,9 @@ export function JoinRequestFormTab({ subdomain }: { subdomain: string }): ReactE
         </ul>
       )}
 
-      {isAdding && <QuestionDialog onSave={handleAdd} onClose={() => setIsAdding(false)} />}
+      {isAdding && (
+        <QuestionDialog onSave={handleAdd} onClose={() => setIsAdding(false)} onLateFailure={showError} />
+      )}
     </div>
   );
 }

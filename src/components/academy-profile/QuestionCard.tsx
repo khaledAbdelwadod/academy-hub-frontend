@@ -36,6 +36,9 @@ export function QuestionCard({
   onRemove,
 }: QuestionCardProps): ReactElement {
   const ids = questionButtonIds(field.id);
+  const requirement = field.required ? "Required" : "Optional";
+  // The buttons repeat on every card, so their spoken names say which question they act on.
+  const name = `'${field.label}'`;
   return (
     <li className={`flex flex-col gap-3 ${GLASS_CARD_CLASS}`}>
       <p dir="auto" className="text-lg font-bold [overflow-wrap:anywhere]">
@@ -45,7 +48,7 @@ export function QuestionCard({
         <button
           id={ids.up}
           type="button"
-          aria-label="Move up"
+          aria-label={`Move ${name} up`}
           disabled={isBusy || isFirst}
           onClick={() => onMove("up")}
           className={`min-w-11 px-4! ${OUTLINE_BUTTON_CLASS}`}
@@ -55,7 +58,7 @@ export function QuestionCard({
         <button
           id={ids.down}
           type="button"
-          aria-label="Move down"
+          aria-label={`Move ${name} down`}
           disabled={isBusy || isLast}
           onClick={() => onMove("down")}
           className={`min-w-11 px-4! ${OUTLINE_BUTTON_CLASS}`}
@@ -65,15 +68,16 @@ export function QuestionCard({
         <button
           id={ids.required}
           type="button"
+          aria-label={`${requirement}: ${name}`}
           disabled={isBusy}
           onClick={onToggleRequired}
           className={OUTLINE_BUTTON_CLASS}
         >
-          {field.required ? "Required" : "Optional"}
+          {requirement}
         </button>
         <button
           type="button"
-          aria-label="Remove field"
+          aria-label={`Remove ${name}`}
           disabled={isBusy}
           onClick={onRemove}
           className={`ms-auto min-w-11 px-4! text-xl! ${DANGER_BUTTON_CLASS}`}

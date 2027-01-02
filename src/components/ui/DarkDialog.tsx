@@ -48,8 +48,11 @@ export function DarkDialog({ title, isBusy, onClose, children }: DarkDialogProps
         if (!isBusy) onClose();
       }}
       // A browser may close it on a second Esc whatever `onCancel` says; the page must then let go of it too.
+      // The event also follows our own `close()` above, and arrives late: a window that is gone (no element) or
+      // open again must not report itself closed.
       onClose={() => {
-        if (!dialogRef.current?.open) onClose();
+        const dialog = dialogRef.current;
+        if (dialog && !dialog.open) onClose();
       }}
       className={`m-auto w-[calc(100%-24px)] max-w-md overflow-y-auto rounded-[22px] p-5 text-white backdrop:bg-black/60 ${DARK_GLASS_CLASS}`}
     >

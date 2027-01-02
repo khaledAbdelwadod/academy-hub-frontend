@@ -60,6 +60,8 @@ interface CardMenuProps {
   /** The button's spoken name, e.g. "Actions for Omar". */
   label: string;
   items: CardMenuItem[];
+  /** The button's id, for a page that puts the focus back on it. */
+  id?: string;
 }
 
 /**
@@ -69,7 +71,7 @@ interface CardMenuProps {
  * @param props - The button's name and the actions.
  * @returns The menu.
  */
-export function CardMenu({ label, items }: CardMenuProps): ReactElement {
+export function CardMenu({ label, items, id }: CardMenuProps): ReactElement {
   const [isOpen, setIsOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
@@ -77,6 +79,7 @@ export function CardMenu({ label, items }: CardMenuProps): ReactElement {
     <div className="relative">
       <button
         ref={triggerRef}
+        id={id}
         type="button"
         aria-label={label}
         aria-expanded={isOpen}
