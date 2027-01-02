@@ -22,6 +22,7 @@ import { NewslettersWindow } from "./NewslettersWindow";
 import { PageCard } from "./PageCard";
 import { HomeIcon, PageCardIcon } from "./pageCardIcons";
 import { PendingRequestsBox } from "./PendingRequestsBox";
+import { ProfileCountBoxes } from "./ProfileCountBoxes";
 import type { RailAcademy } from "./railTypes";
 import { SubscriptionCountBoxes } from "./SubscriptionCountBoxes";
 import { TeamCountBox } from "./TeamCountBox";
@@ -125,6 +126,7 @@ function pageWindow(id: PageCardId, scope: NavCardScope, onPosted: () => void): 
       {id === "teams" && scope.kind === "academy" && <TeamCountBox subdomain={scope.subdomain} />}
       {id === "subscriptions" && scope.kind === "academy" && <SubscriptionCountBoxes subdomain={scope.subdomain} />}
       {id === "events" && scope.kind === "academy" && <UpcomingEventList subdomain={scope.subdomain} />}
+      {id === "academy-profile" && scope.kind === "academy" && <ProfileCountBoxes subdomain={scope.subdomain} />}
     </PageCard>
   );
 }

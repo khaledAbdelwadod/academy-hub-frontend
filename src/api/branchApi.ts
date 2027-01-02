@@ -60,6 +60,24 @@ export async function listBranches(subdomain: string): Promise<Branch[]> {
 }
 
 /**
+ * Count an academy's branches: the list asked for one item, whose `count` is the total.
+ *
+ * @param subdomain - The academy's subdomain.
+ * @param signal - Signal to cancel the request.
+ * @returns The number of branches.
+ * @throws {BranchError} If the request fails or the answer has no count.
+ */
+export async function countBranches(subdomain: string, signal: AbortSignal): Promise<number> {
+  const url = `${API_BASE_URL}/api/academies/${subdomain}/branches/?limit=1`;
+  const response = await fetch(url, { credentials: "include", signal });
+  const data: unknown = response.ok ? await response.json() : null;
+  if (!data || typeof data !== "object" || !("count" in data) || typeof data.count !== "number") {
+    throw new BranchError("Could not count branches.");
+  }
+  return data.count;
+}
+
+/**
  * Add a new branch to the academy (manager-only).
  *
  * @param subdomain - The academy's subdomain.

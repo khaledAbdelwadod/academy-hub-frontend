@@ -10,6 +10,8 @@ interface AddButtonProps {
   children: ReactNode;
   /** The spoken name, where the visible word alone does not say what happens. */
   label?: string;
+  /** For a page that puts the focus back on the button. */
+  id?: string;
   disabled?: boolean;
   onClick: () => void;
 }
@@ -17,12 +19,13 @@ interface AddButtonProps {
 /**
  * The button. Its text is near-black: white on mint is below the 4.5:1 contrast that text needs (decision 0059).
  *
- * @param props - The word after the plus, the spoken name, whether it is off, and what it does.
+ * @param props - The word after the plus, the spoken name, an id, whether it is off, and what it does.
  * @returns The button.
  */
-export function AddButton({ children, label, disabled = false, onClick }: AddButtonProps): ReactElement {
+export function AddButton({ children, label, id, disabled = false, onClick }: AddButtonProps): ReactElement {
   return (
     <button
+      id={id}
       type="button"
       aria-label={label}
       disabled={disabled}

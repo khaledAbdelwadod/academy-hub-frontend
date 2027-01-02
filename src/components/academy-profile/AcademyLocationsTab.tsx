@@ -1,14 +1,22 @@
-/** The Academy Profile "Locations" tab: the academy's main location plus any additional branches. */
+/** The Academy Profile "Locations" tab: the academy's main location plus the extra ones, which are edited here. */
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import type { ReactElement } from "react";
 
 import type { Branch } from "../../api/branchApi";
-import { listBranches } from "../../api/branchApi";
+import { createBranch, deleteBranch, listBranches, updateBranch } from "../../api/branchApi";
 import type { ManagerAcademyProfile } from "../../api/managerAcademyApi";
-import { logger } from "../../utils/logger";
-import { BranchBuilderModal } from "../admin/BranchBuilderModal";
-import { SmallButton } from "../ui/SmallButton";
+import { useListAction } from "../../hooks/useListAction";
+import { useReloadableList } from "../../hooks/useReloadableList";
+import { AddButton } from "../ui/AddButton";
+import { DARK_ERROR_CLASS } from "../ui/darkGlass";
+import { CARD_GRID_CLASS, GLASS_CARD_CLASS } from "../ui/darkStyles";
+import { ErrorBox, LoadingCards } from "../ui/DarkStatus";
+import { BranchCard, MainLocationCard } from "./LocationCards";
+import { LocationDialog } from "./LocationDialog";
+import type { LocationValues } from "./LocationDialog";
+
+const ADD_ID = "add-location";
 
 interface AcademyLocationsTabProps {
   subdomain: string;
@@ -19,102 +27,70 @@ function locationCountLabel(total: number): string {
   return total > 0 ? `${total} location${total === 1 ? "" : "s"}` : "None";
 }
 
-function MainLocation({ profile }: { profile: ManagerAcademyProfile }): ReactElement {
-  if (!profile.address) {
-    return <p className="mt-1 text-sm text-black/60">Not set yet - a superadmin sets this when creating the academy.</p>;
-  }
-
-  return (
-    <div className="mt-1 flex items-start gap-2 text-sm text-black/80">
-      <span className="mt-0.5 text-mint">•</span>
-      <span>
-        {profile.address}
-        {profile.google_maps_url && (
-          <>
-            {" "}
-            <a href={profile.google_maps_url} target="_blank" rel="noreferrer" className="text-xs text-mint underline">
-              View on map
-            </a>
-          </>
-        )}
-      </span>
-    </div>
-  );
-}
-
-function BranchList({ branches }: { branches: Branch[] | null }): ReactElement {
-  if (branches === null) return <p className="mt-1 text-sm text-black/60">Loading…</p>;
-  if (branches.length === 0) {
-    return <p className="mt-1 text-sm text-black/60">None yet - add another training location below.</p>;
-  }
-
-  return (
-    <ul className="mt-1 flex flex-col gap-1.5">
-      {branches.map((branch) => (
-        <li key={branch.id} className="flex items-start gap-2 text-sm text-black/80">
-          <span className="mt-0.5 text-mint">•</span>
-          <span>
-            {branch.name}
-            {branch.address && <span className="ml-1.5 text-xs text-black/40">{branch.address}</span>}
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
+/**
+ * The count, "+ Location", the cards and the small window.
+ *
+ * @param props - The academy's subdomain, and its profile for the main location.
+ * @returns The tab's content.
+ */
 export function AcademyLocationsTab({ subdomain, profile }: AcademyLocationsTabProps): ReactElement {
-  const [branches, setBranches] = useState<Branch[] | null>(null);
-  const [showBuilder, setShowBuilder] = useState(false);
+  const { state, reload, retry } = useReloadableList(listBranches, subdomain, "Could not load branches.");
+  const { isBusy, error, run } = useListAction(reload);
+  // The window: closed, adding (null) or changing one location.
+  const [editing, setEditing] = useState<{ branch: Branch | null } | null>(null);
+  const branches = state.status === "ready" ? state.items : [];
 
-  const reloadBranches = useCallback(() => {
-    listBranches(subdomain)
-      .then(setBranches)
-      .catch((error: unknown) => {
-        logger.error("Failed to load branches", { error: error instanceof Error ? error.message : error });
-      });
-  }, [subdomain]);
+  function handleRemove(branch: Branch): void {
+    if (isBusy || !window.confirm(`Remove "${branch.name}"?`)) return;
+    run(() => deleteBranch(subdomain, branch.id), "Could not remove that branch.", [ADD_ID]);
+  }
 
-  useEffect(() => {
-    reloadBranches();
-  }, [reloadBranches]);
-
-  const total = (branches?.length ?? 0) + (profile.address ? 1 : 0);
+  /** Resolves once the list shows the change, so the window closes onto it. */
+  function handleSave(values: LocationValues): Promise<void> {
+    const branch = editing?.branch;
+    const request = branch ? updateBranch(subdomain, branch.id, values) : createBranch(subdomain, values);
+    return request.then(reload);
+  }
 
   return (
-    <div>
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-2xl font-extrabold text-black">Locations</h2>
-        {branches !== null && (
-          <span
-            className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide ${
-              total > 0 ? "bg-teal/15 text-teal" : "bg-gray-100 text-gray-500"
-            }`}
-          >
-            {locationCountLabel(total)}
-          </span>
-        )}
-      </div>
-
-      <p className="mt-3 text-xs font-bold uppercase tracking-wider text-black/50">Main location</p>
-      <MainLocation profile={profile} />
-
-      <p className="mt-4 text-xs font-bold uppercase tracking-wider text-black/50">Additional locations</p>
-      <BranchList branches={branches} />
-
-      <SmallButton variant="primary" onClick={() => setShowBuilder(true)} className="mt-4">
-        Add location
-      </SmallButton>
-
-      {showBuilder && (
-        <BranchBuilderModal
-          subdomain={subdomain}
-          onClose={() => {
-            setShowBuilder(false);
-            reloadBranches();
-          }}
-        />
+    <>
+      {state.status === "ready" && (
+        <div className="flex items-center justify-between gap-3">
+          <p className="rounded-full bg-neutral-950/75 px-3 py-1 text-xs font-bold uppercase text-white">
+            <bdi>{locationCountLabel(branches.length + (profile.address ? 1 : 0))}</bdi>
+          </p>
+          <AddButton id={ADD_ID} label="New location" onClick={() => setEditing({ branch: null })}>
+            Location
+          </AddButton>
+        </div>
       )}
-    </div>
+
+      {error && (
+        <p role="alert" className={DARK_ERROR_CLASS}>
+          {error}
+        </p>
+      )}
+
+      <ul role="list" aria-label="Locations" aria-busy={isBusy} className={CARD_GRID_CLASS}>
+        <MainLocationCard profile={profile} />
+        {branches.map((branch) => (
+          <BranchCard
+            key={branch.id}
+            branch={branch}
+            menuId={`location-${branch.id}`}
+            onEdit={() => setEditing({ branch })}
+            onRemove={() => handleRemove(branch)}
+          />
+        ))}
+      </ul>
+
+      {state.status === "loading" && <LoadingCards label="Loading locations…" gridClassName={CARD_GRID_CLASS} />}
+      {state.status === "error" && <ErrorBox message={state.message} onRetry={retry} />}
+      {state.status === "ready" && branches.length === 0 && (
+        <p className={`text-center ${GLASS_CARD_CLASS} py-8`}>None yet - add another training location.</p>
+      )}
+
+      {editing && <LocationDialog branch={editing.branch} onSave={handleSave} onClose={() => setEditing(null)} />}
+    </>
   );
 }

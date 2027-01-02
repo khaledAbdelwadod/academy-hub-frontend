@@ -1,4 +1,4 @@
-/** An academy manager's "Profile" tab: sub-tabs for Info, Media, Locations, and the Join Request Form. */
+/** An academy manager's "Academy Profile" page: pills for Info, Media, Locations and the Join form. */
 
 import { useEffect, useState } from "react";
 import type { ReactElement } from "react";
@@ -9,7 +9,10 @@ import { AcademyInfoTab } from "../components/academy-profile/AcademyInfoTab";
 import { AcademyLocationsTab } from "../components/academy-profile/AcademyLocationsTab";
 import { AcademyMediaTab } from "../components/academy-profile/AcademyMediaTab";
 import { JoinRequestFormTab } from "../components/academy-profile/JoinRequestFormTab";
-import { TabStrip } from "../components/ui/TabStrip";
+import { pillClassName } from "../components/members/RoleFilter";
+import { PAGE_CLASS } from "../components/ui/darkStyles";
+import { ErrorBox, LoadingCards } from "../components/ui/DarkStatus";
+import { toErrorMessage } from "../utils/errorMessage";
 import { logger } from "../utils/logger";
 import { getAcademySubdomain } from "../utils/subdomain";
 
@@ -24,58 +27,98 @@ const PROFILE_TABS: ReadonlyArray<{ id: ProfileTab; label: string }> = [
   { id: "info", label: "Info" },
   { id: "media", label: "Media" },
   { id: "locations", label: "Locations" },
-  { id: "join-form", label: "Join Request Form" },
+  { id: "join-form", label: "Join form" },
 ];
 
-export function AcademyProfilePage(): ReactElement {
-  const subdomain = getAcademySubdomain();
+interface TabContentProps {
+  tab: ProfileTab;
+  subdomain: string;
+  profile: ManagerAcademyProfile;
+  onProfileChange: (profile: ManagerAcademyProfile) => void;
+}
+
+/** The chosen section. */
+function TabContent({ tab, subdomain, profile, onProfileChange }: TabContentProps): ReactElement {
+  if (tab === "info") return <AcademyInfoTab subdomain={subdomain} profile={profile} onSaved={onProfileChange} />;
+  if (tab === "media") {
+    return <AcademyMediaTab subdomain={subdomain} profile={profile} onProfileChange={onProfileChange} />;
+  }
+  if (tab === "locations") return <AcademyLocationsTab subdomain={subdomain} profile={profile} />;
+  return <JoinRequestFormTab subdomain={subdomain} />;
+}
+
+/** The page for one academy. */
+function AcademyProfile({ subdomain }: { subdomain: string }): ReactElement {
   const [state, setState] = useState<LoadState>({ status: "loading" });
+  const [attempt, setAttempt] = useState(0);
   const [activeTab, setActiveTab] = useState<ProfileTab>("info");
 
   useEffect(() => {
-    if (!subdomain) {
-      return;
-    }
+    let isCancelled = false;
     fetchMyAcademyProfile(subdomain)
-      .then((profile) => setState({ status: "ready", profile }))
+      .then((profile) => {
+        if (!isCancelled) setState({ status: "ready", profile });
+      })
       .catch((error: unknown) => {
-        const message = error instanceof Error ? error.message : "Could not load the academy profile.";
+        if (isCancelled) return;
+        const message = toErrorMessage(error, "Could not load the academy profile.");
         logger.error("Failed to load academy profile", { error: message });
         setState({ status: "error", message });
       });
-  }, [subdomain]);
+    return () => {
+      isCancelled = true;
+    };
+  }, [subdomain, attempt]);
 
-  if (!subdomain || state.status === "loading") {
-    return <div className="min-h-full" />;
+  function retry(): void {
+    setState({ status: "loading" });
+    setAttempt((count) => count + 1);
   }
 
-  if (state.status === "error") {
+  function content(): ReactElement {
+    if (state.status === "loading") return <LoadingCards label="Loading academy profile…" />;
+    if (state.status === "error") return <ErrorBox message={state.message} onRetry={retry} />;
     return (
-      <div className="flex min-h-full items-center justify-center px-4">
-        <p className="text-white [text-shadow:0_1px_6px_rgba(0,0,0,0.6)]">{state.message}</p>
-      </div>
+      <TabContent
+        tab={activeTab}
+        subdomain={subdomain}
+        profile={state.profile}
+        onProfileChange={(profile) => setState({ status: "ready", profile })}
+      />
     );
   }
 
-  const { profile } = state;
-  const updateProfile = (updated: ManagerAcademyProfile): void => setState({ status: "ready", profile: updated });
-
   return (
-    <div className="mx-auto w-full max-w-[900px] px-4 py-6 sm:px-8">
-      <div className="overflow-hidden rounded-[22px] border border-mint bg-white/40 shadow-[0_24px_50px_-22px_rgba(0,0,0,0.15)] backdrop-blur-2xl">
-        <div className="border-b border-mint px-4 py-3">
-          <TabStrip tabs={PROFILE_TABS} active={activeTab} onChange={setActiveTab} label="Academy profile sections" />
-        </div>
-
-        <div className="p-6 sm:p-8">
-          {activeTab === "info" && <AcademyInfoTab subdomain={subdomain} profile={profile} onSaved={updateProfile} />}
-          {activeTab === "media" && (
-            <AcademyMediaTab subdomain={subdomain} profile={profile} onProfileChange={updateProfile} />
-          )}
-          {activeTab === "locations" && <AcademyLocationsTab subdomain={subdomain} profile={profile} />}
-          {activeTab === "join-form" && <JoinRequestFormTab subdomain={subdomain} />}
-        </div>
+    <div className={PAGE_CLASS}>
+      {/* The padding and matching negative margin keep the focus ring from being cut off by the scrolling box. */}
+      <div
+        role="group"
+        aria-label="Academy profile sections"
+        className="-m-1.5 flex gap-2 overflow-x-auto p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {PROFILE_TABS.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            aria-pressed={tab.id === activeTab}
+            onClick={() => setActiveTab(tab.id)}
+            className={pillClassName(tab.id === activeTab)}
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
+      {content()}
     </div>
   );
+}
+
+/**
+ * The Academy Profile page of the academy whose address this is.
+ *
+ * @returns The page, or nothing off an academy address (the route never shows it there).
+ */
+export function AcademyProfilePage(): ReactElement | null {
+  const subdomain = getAcademySubdomain();
+  return subdomain ? <AcademyProfile subdomain={subdomain} /> : null;
 }

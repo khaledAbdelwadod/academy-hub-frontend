@@ -26,7 +26,8 @@ import type { HomeRouteState, PageTitle, ShellContext } from "./shellContext";
 
 /**
  * The signed-in layout: backdrop (the grass on the card row, Members, Membership Requests, Newsletters,
- * Teams, Subscriptions, Events and the academies directory, the video on other pages), the pages' title bar, warning strip, and the routed screen in `<main>`.
+ * Teams, Subscriptions, Events, Academy Profile and the academies directory, the video on other pages), the
+ * pages' title bar, warning strip, and the routed screen in `<main>`.
  *
  * @returns The layout, or a redirect to the login page when nobody is signed in.
  */
@@ -112,7 +113,7 @@ export function AppShell(): ReactElement {
 
   // The card row's address (also the academy page shown there to a non-member, or when the membership check
   // fails), Members (with its pages), Membership Requests, Newsletters, Teams, Subscriptions and Events (with
-  // their pages) and the academies directory have the grass picture as their background and load no video
+  // their pages), Academy Profile and the academies directory have the grass picture as their background and load no video
   // (decisions 0023, 0024, 0032, 0035, 0040, 0049, 0051, 0054 and 0059). Every other signed-in page keeps the login video
   // behind it - the academy's own video on its subdomain, the generic pool on www - because its translucent
   // white panels are made for a video behind them.
@@ -123,6 +124,7 @@ export function AppShell(): ReactElement {
     PAGE_CARDS.teams.path,
     PAGE_CARDS.subscriptions.path,
     PAGE_CARDS.events.path,
+    PAGE_CARDS["academy-profile"].path,
     PAGE_CARDS.directory.path,
   ];
   const isGrassPage = grassPagePaths.some(

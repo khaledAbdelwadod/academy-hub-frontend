@@ -1,5 +1,5 @@
-/** Shared list/add/edit/remove UI for an academy's branches - used by both the manager's and
- * the superadmin's branch tools, which differ only in which CRUD functions they pass in.
+/** List/add/edit/remove UI for an academy's branches in the superadmin's academy form, which passes in
+ * the CRUD functions. (A manager edits locations on the Academy Profile page.)
  */
 
 import { useState } from "react";

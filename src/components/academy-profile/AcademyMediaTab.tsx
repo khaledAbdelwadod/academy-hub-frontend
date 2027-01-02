@@ -8,7 +8,8 @@ import {
   uploadMyAcademyLoginVideo,
   uploadMyAcademyLogo,
 } from "../../api/managerAcademyApi";
-import { AcademyFileField } from "../ui/AcademyFileField";
+import { CARD_GRID_CLASS } from "../ui/darkStyles";
+import { MediaFileCard } from "./MediaFileCard";
 
 interface AcademyMediaTabProps {
   subdomain: string;
@@ -17,27 +18,33 @@ interface AcademyMediaTabProps {
   onProfileChange: (profile: ManagerAcademyProfile) => void;
 }
 
+/**
+ * One card for each of the three files.
+ *
+ * @param props - The academy's subdomain and profile, and what takes the new details.
+ * @returns The tab's content.
+ */
 export function AcademyMediaTab({ subdomain, profile, onProfileChange }: AcademyMediaTabProps): ReactElement {
   return (
-    <div className="flex flex-col gap-6">
-      <AcademyFileField
+    <ul role="list" aria-label="Academy files" className={CARD_GRID_CLASS}>
+      <MediaFileCard
         label="Logo"
         currentUrl={profile.logo}
         accept="image/*"
         onUpload={(file) => uploadMyAcademyLogo(subdomain, file).then(onProfileChange)}
       />
-      <AcademyFileField
+      <MediaFileCard
         label="Legal document"
         currentUrl={profile.legal_document}
         accept="application/pdf,image/*"
         onUpload={(file) => uploadMyAcademyLegalDocument(subdomain, file).then(onProfileChange)}
       />
-      <AcademyFileField
+      <MediaFileCard
         label="Login page background video"
         currentUrl={profile.login_background_video}
         accept="video/mp4,video/webm,video/quicktime"
         onUpload={(file) => uploadMyAcademyLoginVideo(subdomain, file).then(onProfileChange)}
       />
-    </div>
+    </ul>
   );
 }

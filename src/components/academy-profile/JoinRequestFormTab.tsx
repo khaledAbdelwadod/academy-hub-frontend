@@ -1,92 +1,139 @@
-/** The Academy Profile "Join Request Form" tab: the questions a would-be member must answer, and the editor for them. */
+/** The Academy Profile "Join form" tab: the questions a would-be member must answer, edited here. */
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import type { ReactElement } from "react";
 
 import type { JoinRequestField } from "../../api/joinRequestApi";
-import { listJoinRequestFields } from "../../api/joinRequestApi";
-import { logger } from "../../utils/logger";
-import { JoinRequestFormBuilderModal } from "../admin/JoinRequestFormBuilderModal";
-import { SmallButton } from "../ui/SmallButton";
+import {
+  createJoinRequestField,
+  deleteJoinRequestField,
+  listJoinRequestFields,
+  updateJoinRequestField,
+} from "../../api/joinRequestApi";
+import { useListAction } from "../../hooks/useListAction";
+import { useReloadableList } from "../../hooks/useReloadableList";
+import { AddButton } from "../ui/AddButton";
+import { DARK_ERROR_CLASS, DARK_MUTED_TEXT_CLASS } from "../ui/darkGlass";
+import { GLASS_CARD_CLASS } from "../ui/darkStyles";
+import { ErrorBox, LoadingCards } from "../ui/DarkStatus";
+import { QuestionCard, questionButtonIds } from "./QuestionCard";
+import { QuestionDialog } from "./QuestionDialog";
 
-interface JoinRequestFormTabProps {
-  subdomain: string;
+const ADD_ID = "add-question";
+
+function fieldCountLabel(total: number): string {
+  return total > 0 ? `${total} field${total === 1 ? "" : "s"}` : "Off";
 }
 
-function FieldList({ fields }: { fields: JoinRequestField[] | null }): ReactElement {
-  if (fields === null) return <p className="mt-1 text-sm text-black/60">Loading…</p>;
-  if (fields.length === 0) {
-    return (
-      <p className="mt-1 text-sm text-black/60">
-        Define the questions someone must answer to request joining your academy. Leave it empty to show the
-        default &quot;contact us&quot; message instead.
-      </p>
-    );
-  }
-
+/** What the form is for, and what it never needs to ask. */
+function Explanation(): ReactElement {
   return (
-    <ul className="mt-3 flex flex-col gap-1.5">
-      {[...fields]
-        .sort((a, b) => a.order - b.order)
-        .map((field) => (
-          <li key={field.id} className="flex items-start gap-2 text-sm text-black/80">
-            <span className="mt-0.5 text-mint">•</span>
-            <span>
-              {field.label}
-              {!field.required && <span className="ml-1.5 text-xs text-black/40">(optional)</span>}
-            </span>
-          </li>
-        ))}
-    </ul>
+    <div className={`flex flex-col gap-2 text-sm ${GLASS_CARD_CLASS}`}>
+      <p className={DARK_MUTED_TEXT_CLASS}>
+        Anyone who isn&apos;t a member yet and visits your academy will see this form instead of the default
+        &quot;contact us&quot; message - as soon as it has at least one field.
+      </p>
+      <p className={DARK_MUTED_TEXT_CLASS}>
+        Name, email, phone, and date of birth are pulled automatically from the applicant&apos;s account - no need to
+        add fields for those, they&apos;ll already show up in Membership Requests.
+      </p>
+    </div>
   );
 }
 
-export function JoinRequestFormTab({ subdomain }: JoinRequestFormTabProps): ReactElement {
-  const [fields, setFields] = useState<JoinRequestField[] | null>(null);
-  const [showBuilder, setShowBuilder] = useState(false);
+/**
+ * The explanations, the count, "+ Question" and one card per question.
+ *
+ * @param props - The academy's subdomain.
+ * @returns The tab's content.
+ */
+export function JoinRequestFormTab({ subdomain }: { subdomain: string }): ReactElement {
+  const { state, reload, retry } = useReloadableList(listJoinRequestFields, subdomain, "Could not load the form.");
+  const { isBusy, error, run } = useListAction(reload);
+  const [isAdding, setIsAdding] = useState(false);
+  const fields = state.status === "ready" ? [...state.items].sort((a, b) => a.order - b.order) : [];
 
-  const reloadFields = useCallback(() => {
-    listJoinRequestFields(subdomain)
-      .then(setFields)
-      .catch((error: unknown) => {
-        logger.error("Failed to load join-request fields", { error: error instanceof Error ? error.message : error });
-      });
-  }, [subdomain]);
+  /** Swap places with the question above or below. */
+  function handleMove(index: number, direction: "up" | "down"): void {
+    const field = fields[index];
+    const neighbor = fields[direction === "up" ? index - 1 : index + 1];
+    if (!field || !neighbor) return;
 
-  useEffect(() => {
-    reloadFields();
-  }, [reloadFields]);
+    const ids = questionButtonIds(field.id);
+    run(
+      () =>
+        Promise.all([
+          updateJoinRequestField(subdomain, field.id, { order: neighbor.order }),
+          updateJoinRequestField(subdomain, neighbor.id, { order: field.order }),
+        ]),
+      "Could not reorder that field.",
+      direction === "up" ? [ids.up, ids.down] : [ids.down, ids.up],
+    );
+  }
+
+  function handleToggleRequired(field: JoinRequestField): void {
+    run(
+      () => updateJoinRequestField(subdomain, field.id, { required: !field.required }),
+      "Could not update that field.",
+      [questionButtonIds(field.id).required],
+    );
+  }
+
+  function handleRemove(field: JoinRequestField): void {
+    if (!window.confirm(`Remove "${field.label}" from the join-request form?`)) return;
+    run(() => deleteJoinRequestField(subdomain, field.id), "Could not remove that field.", [ADD_ID]);
+  }
+
+  /** Resolves once the list shows the new question, so the window closes onto it. */
+  function handleAdd(label: string, required: boolean): Promise<void> {
+    const order = fields.length > 0 ? Math.max(...fields.map((field) => field.order)) + 1 : 1;
+    return createJoinRequestField(subdomain, { label, required, order }).then(reload);
+  }
 
   return (
-    <div>
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-2xl font-extrabold text-black">Join Request Form</h2>
-        {fields !== null && (
-          <span
-            className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide ${
-              fields.length > 0 ? "bg-teal/15 text-teal" : "bg-gray-100 text-gray-500"
-            }`}
-          >
-            {fields.length > 0 ? `${fields.length} field${fields.length === 1 ? "" : "s"}` : "Off"}
-          </span>
-        )}
-      </div>
+    <div className="mx-auto flex w-full max-w-[900px] flex-col gap-4">
+      <Explanation />
 
-      <FieldList fields={fields} />
-
-      <SmallButton variant="primary" onClick={() => setShowBuilder(true)} className="mt-4">
-        Edit form
-      </SmallButton>
-
-      {showBuilder && (
-        <JoinRequestFormBuilderModal
-          subdomain={subdomain}
-          onClose={() => {
-            setShowBuilder(false);
-            reloadFields();
-          }}
-        />
+      {state.status === "loading" && <LoadingCards label="Loading the form…" />}
+      {state.status === "error" && <ErrorBox message={state.message} onRetry={retry} />}
+      {state.status === "ready" && (
+        <div className="flex items-center justify-between gap-3">
+          <p className="rounded-full bg-neutral-950/75 px-3 py-1 text-xs font-bold uppercase text-white">
+            <bdi>{fieldCountLabel(fields.length)}</bdi>
+          </p>
+          <AddButton id={ADD_ID} label="New question" onClick={() => setIsAdding(true)}>
+            Question
+          </AddButton>
+        </div>
       )}
+
+      {error && (
+        <p role="alert" className={DARK_ERROR_CLASS}>
+          {error}
+        </p>
+      )}
+
+      {state.status === "ready" && fields.length === 0 && (
+        <p className={`text-center ${GLASS_CARD_CLASS} py-8`}>No fields yet - add one to turn this form on.</p>
+      )}
+      {fields.length > 0 && (
+        <ul role="list" aria-label="Questions" aria-busy={isBusy} className="flex flex-col gap-3">
+          {fields.map((field, index) => (
+            <QuestionCard
+              key={field.id}
+              field={field}
+              isFirst={index === 0}
+              isLast={index === fields.length - 1}
+              isBusy={isBusy}
+              onMove={(direction) => handleMove(index, direction)}
+              onToggleRequired={() => handleToggleRequired(field)}
+              onRemove={() => handleRemove(field)}
+            />
+          ))}
+        </ul>
+      )}
+
+      {isAdding && <QuestionDialog onSave={handleAdd} onClose={() => setIsAdding(false)} />}
     </div>
   );
 }

@@ -64,6 +64,24 @@ export async function listJoinRequestFields(subdomain: string): Promise<JoinRequ
 }
 
 /**
+ * Count the form's fields: the list asked for one item, whose `count` is the total.
+ *
+ * @param subdomain - The academy's subdomain.
+ * @param signal - Signal to cancel the request.
+ * @returns The number of fields.
+ * @throws {JoinRequestError} If the request fails or the answer has no count.
+ */
+export async function countJoinRequestFields(subdomain: string, signal: AbortSignal): Promise<number> {
+  const url = `${API_BASE_URL}/api/academies/${subdomain}/join-request-fields/?limit=1`;
+  const response = await fetch(url, { credentials: "include", signal });
+  const data: unknown = response.ok ? await response.json() : null;
+  if (!data || typeof data !== "object" || !("count" in data) || typeof data.count !== "number") {
+    throw new JoinRequestError("Could not count the form's fields.");
+  }
+  return data.count;
+}
+
+/**
  * Add a new field to the academy's join-request form (manager-only).
  *
  * @param subdomain - The academy's subdomain.
