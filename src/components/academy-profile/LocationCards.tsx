@@ -29,7 +29,7 @@ export function MainLocationCard({ profile }: { profile: ManagerAcademyProfile }
         <h2 className={`text-xs font-bold uppercase tracking-wider ${DARK_MUTED_TEXT_CLASS}`}>Main location</h2>
         {profile.address ? (
           <>
-            <p dir="auto" className="text-lg font-bold">
+            <p dir="auto" className="user-text text-lg font-bold">
               {profile.address}
             </p>
             {profile.google_maps_url && <MapLink url={profile.google_maps_url} />}
@@ -78,7 +78,7 @@ export function BranchCard({ branch, menuId, onEdit, onRemove }: BranchCardProps
           </div>
         </div>
         {branch.address && (
-          <p dir="auto" className={`text-sm ${DARK_MUTED_TEXT_CLASS}`}>
+          <p dir="auto" className={`user-text text-sm${DARK_MUTED_TEXT_CLASS}`}>
             {branch.address}
           </p>
         )}

@@ -2,8 +2,8 @@
 
 import { DARK_FOCUS_RING_CLASS, DARK_INPUT_CLASS } from "../ui/darkGlass";
 
-/** The text box of a post: at least 156 px tall (about seven lines). */
-export const POST_TEXTAREA_CLASS = `min-h-39 w-full rounded-lg border px-3 py-2 text-sm ${DARK_INPUT_CLASS}`;
+/** The text box of a post: at least 156 px tall (about seven lines); each paragraph follows its own language. */
+export const POST_TEXTAREA_CLASS = `user-text min-h-39 w-full rounded-lg border px-3 py-2 text-sm ${DARK_INPUT_CLASS}`;
 
 /** The look of a 32 px high tool button on dark glass, without its width. */
 const TOOL_SURFACE_CLASS =

@@ -58,9 +58,11 @@ export function PaymentsModal({ subscription, paymentsPath, onClose, onChanged }
       <div className="flex flex-col gap-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-base font-extrabold text-black">{memberName}</p>
+            <p className="text-base font-extrabold text-black">
+              <bdi>{memberName}</bdi>
+            </p>
             <p className="text-sm text-black/70">
-              {title} · {describeBilling(current)}
+              <bdi>{title}</bdi> · {describeBilling(current)}
               {current.price !== null && ` · ${formatMoney(current.price, current.currency)}`}
             </p>
             <p className="mt-0.5 text-sm text-black">{describeStatus(current)}</p>

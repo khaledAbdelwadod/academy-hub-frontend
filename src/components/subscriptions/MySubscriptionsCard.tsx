@@ -31,7 +31,9 @@ function SubscriptionRow({ subdomain, data, subscription, onChanged }: Subscript
     <li className="flex flex-col gap-3 border-t border-white/10 py-4 first:border-t-0 first:pt-0 last:pb-0">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-base font-semibold">{subscriptionTitle(subscription)}</p>
+          <p className="text-base font-semibold">
+            <bdi>{subscriptionTitle(subscription)}</bdi>
+          </p>
           <p className={`text-sm ${DARK_MUTED_TEXT_CLASS}`}>
             {describeBilling(subscription)}
             {subscription.price !== null && ` · ${formatMoney(subscription.price, subscription.currency)}`}

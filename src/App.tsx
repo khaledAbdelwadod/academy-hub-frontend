@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 
 import { AcademiesRoute } from "./pages/AcademiesRoute";
 import { AcademyAboutRoute } from "./pages/AcademyAboutRoute";
@@ -25,10 +25,13 @@ import {
 import { EditTeamRoute, NewTeamRoute, TeamRoute, TeamsRoute } from "./pages/TeamsRoute";
 import { UsersRoute } from "./pages/UsersRoute";
 import { AuthProvider, useAuth } from "./state/AuthContext";
+import { returnPathFrom } from "./utils/returnPath";
 
+/** The sign-in page. Once somebody is signed in it opens the page they first asked for, else the card row. */
 function LoginRoute(): ReactElement {
   const { user } = useAuth();
-  return user ? <Navigate to="/myaccount/home" replace /> : <LoginPage />;
+  const { state } = useLocation();
+  return user ? <Navigate to={returnPathFrom(state)} replace /> : <LoginPage />;
 }
 
 function AppRoutes(): ReactElement {

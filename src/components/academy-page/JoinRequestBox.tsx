@@ -16,6 +16,9 @@ interface QuestionProps {
   form: JoinRequestForm;
 }
 
+/** The server refuses a longer answer. */
+const MAX_ANSWER_LENGTH = 1000;
+
 /** One question, with "Please answer" under it when it was required and left blank. */
 function Question({ field, form }: QuestionProps): ReactElement {
   const id = `jr-${field.id}`;
@@ -25,8 +28,10 @@ function Question({ field, form }: QuestionProps): ReactElement {
       <FormField
         id={id}
         theme="glass"
-        label={field.label}
+        label={<bdi>{field.label}</bdi>}
         optional={!field.required}
+        dir="auto"
+        maxLength={MAX_ANSWER_LENGTH}
         aria-required={field.required}
         aria-invalid={isMissing}
         aria-describedby={isMissing ? `${id}-error` : undefined}
@@ -35,7 +40,7 @@ function Question({ field, form }: QuestionProps): ReactElement {
       />
       {isMissing && (
         <p id={`${id}-error`} role="alert" className={DARK_ERROR_TEXT_CLASS}>
-          Please answer: {field.label}
+          Please answer: <bdi>{field.label}</bdi>
         </p>
       )}
     </div>

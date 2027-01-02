@@ -44,6 +44,7 @@ export function PostComposer({ subdomain, onPosted, className }: PostComposerPro
       <textarea
         ref={textareaRef}
         id={textId}
+        dir="auto"
         value={composer.body}
         onChange={(event) => composer.setBody(event.target.value)}
         placeholder="Share news with your academy…"

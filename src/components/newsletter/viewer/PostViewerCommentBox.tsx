@@ -65,6 +65,7 @@ export function PostViewerCommentBox({
           ref={inputRef}
           id={inputId}
           type="text"
+          dir="auto"
           value={draft}
           onChange={(event: ChangeEvent<HTMLInputElement>) => setDraft(event.target.value)}
           placeholder="Write a comment…"

@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 
-import type { Post, PostComment } from "../../../api/newsletterApi";
-import { createComment, deleteComment, listComments } from "../../../api/newsletterApi";
+import type { Post } from "../../../api/newsletterApi";
+import type { PostComment } from "../../../api/newsletterFeedbackApi";
+import { createComment, deleteComment, listComments } from "../../../api/newsletterFeedbackApi";
 import { toErrorMessage } from "../../../utils/errorMessage";
 import { logger } from "../../../utils/logger";
 

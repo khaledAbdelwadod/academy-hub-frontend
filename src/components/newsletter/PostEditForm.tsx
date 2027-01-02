@@ -39,6 +39,7 @@ export function PostEditForm({ post, canSetAudience, isBusy, onSave, onCancel }:
     <form onSubmit={handleSubmit} className="mt-3 flex flex-col gap-2">
       <textarea
         aria-label="Post text"
+        dir="auto"
         value={body}
         onChange={(event) => setBody(event.target.value)}
         className={POST_TEXTAREA_CLASS}

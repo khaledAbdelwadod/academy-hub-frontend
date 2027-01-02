@@ -44,7 +44,8 @@ export function TitleBar({ title, onBack, children }: TitleBarProps): ReactEleme
           Back
         </button>
       )}
-      <h1 title={title} className="col-start-2 truncate text-center text-base font-semibold sm:text-lg">
+      {/* `dir="auto"`: a title can be a name someone typed, such as a team's. */}
+      <h1 dir="auto" title={title} className="col-start-2 truncate text-center text-base font-semibold sm:text-lg">
         {title}
       </h1>
       <div className="col-start-3 justify-self-end">{children}</div>

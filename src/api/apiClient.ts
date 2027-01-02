@@ -12,10 +12,13 @@ type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 export class ApiError extends Error {
   /** The HTTP status the server refused with, or null when there was no such answer. */
   readonly status: number | null;
+  /** The refusal's parsed body, for a caller that needs to know which field was refused; null without one. */
+  readonly body: unknown;
 
-  constructor(message: string, status: number | null = null) {
+  constructor(message: string, status: number | null = null, body: unknown = null) {
     super(message);
     this.status = status;
+    this.body = body;
   }
 }
 
@@ -43,8 +46,7 @@ function firstMessage(value: unknown): string | null {
  * Pull a human-readable message out of a DRF error body: its `detail`, else the first
  * message of any field error.
  */
-async function readErrorDetail(response: Response, fallback: string): Promise<string> {
-  const body: unknown = await response.json().catch(() => null);
+function readErrorDetail(body: unknown, fallback: string): string {
   if (!body || typeof body !== "object") return fallback;
 
   const fields = body as Record<string, unknown>;
@@ -69,7 +71,7 @@ export function pathFromUrl(url: string): string {
 }
 
 interface RequestOptions {
-  /** JSON-serialisable request body. */
+  /** JSON-serialisable request body, or a `FormData` for an upload. */
   body?: unknown;
   /** Shown when the server gives no usable error message. */
   fallbackError: string;
@@ -91,19 +93,25 @@ export async function apiRequest(method: HttpMethod, path: string, options: Requ
   if (method !== "GET") {
     headers["X-CSRFToken"] = await fetchCsrfToken();
   }
-  if (options.body !== undefined) {
+  let body: BodyInit | null = null;
+  if (options.body instanceof FormData) {
+    // No Content-Type header: the browser sets the multipart one with its boundary.
+    body = options.body;
+  } else if (options.body !== undefined) {
     headers["Content-Type"] = "application/json";
+    body = JSON.stringify(options.body);
   }
 
   const response = await fetch(`${API_BASE_URL}${path}`, {
     method,
     credentials: "include",
     headers,
-    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    body,
     signal: options.signal ?? null,
   });
   if (!response.ok) {
-    throw new ApiError(await readErrorDetail(response, options.fallbackError), response.status);
+    const refusal: unknown = await response.json().catch(() => null);
+    throw new ApiError(readErrorDetail(refusal, options.fallbackError), response.status, refusal);
   }
   return response;
 }

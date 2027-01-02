@@ -20,6 +20,7 @@ export function EventFields({ form }: { form: EventForm }): ReactElement {
       <FormField
         id="event-title"
         label="Title"
+        dir="auto"
         placeholder="e.g. Saturday training"
         maxLength={200}
         required
@@ -36,7 +37,7 @@ export function EventFields({ form }: { form: EventForm }): ReactElement {
           rows={3}
           value={values.description}
           onChange={(event) => form.setValue("description", event.target.value)}
-          className={`w-full rounded-xl border px-3.5 py-3 text-sm ${DARK_INPUT_CLASS}`}
+          className={`user-text w-full rounded-xl border px-3.5 py-3 text-sm ${DARK_INPUT_CLASS}`}
         />
       </div>
       <FormField id="event-day" label="Day" type="date" required {...bind("day")} />
@@ -47,6 +48,7 @@ export function EventFields({ form }: { form: EventForm }): ReactElement {
       <FormField
         id="event-address"
         label="Location address"
+        dir="auto"
         optional
         placeholder="e.g. 12 Nile St, Cairo"
         maxLength={500}

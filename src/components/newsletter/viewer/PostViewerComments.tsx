@@ -3,7 +3,7 @@
 import { useId } from "react";
 import type { ReactElement, Ref } from "react";
 
-import type { PostComment } from "../../../api/newsletterApi";
+import type { PostComment } from "../../../api/newsletterFeedbackApi";
 import { formatPostDateTime } from "../../../utils/postFormatting";
 import { SmallButton } from "../../ui/SmallButton";
 import { PersonAvatar } from "../PersonAvatar";
@@ -39,8 +39,10 @@ function CommentItem({ comment, canDelete, isNew, onDelete }: CommentItemProps):
       />
       <div className="min-w-0 flex-1">
         <div className="rounded-2xl bg-mint/10 px-3 py-2 text-sm">
-          <p className="font-semibold text-black">{authorName}</p>
-          <p className="whitespace-pre-wrap text-black/80 [overflow-wrap:anywhere]">
+          <p className="font-semibold text-black">
+            <bdi>{authorName}</bdi>
+          </p>
+          <p className="user-text whitespace-pre-wrap text-black/80 [overflow-wrap:anywhere]">
             {comment.body}
           </p>
         </div>

@@ -23,7 +23,9 @@ function NameAndRoles({ user, roles }: { user: AuthUser; roles: string[] }): Rea
   return (
     <div className="flex flex-col items-center gap-2 text-center">
       <h2 className="text-[1.375rem] font-semibold leading-tight [overflow-wrap:anywhere]">
-        {user.first_name} {user.last_name}
+        <bdi>
+          {user.first_name} {user.last_name}
+        </bdi>
       </h2>
       {roles.length > 0 && (
         <span

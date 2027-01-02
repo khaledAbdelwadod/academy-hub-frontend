@@ -39,7 +39,7 @@ function Branches({ branches }: { branches: AcademyBranch[] }): ReactElement {
         {branches.map((branch) => (
           <li key={branch.id} className="flex flex-col">
             <bdi className="font-semibold">{branch.name}</bdi>
-            {branch.address && <bdi className="whitespace-pre-line text-white/70">{branch.address}</bdi>}
+            {branch.address && <bdi className="user-text whitespace-pre-line text-white/70">{branch.address}</bdi>}
             <MapLink url={branch.google_maps_url} label={`Map of ${branch.name}`} text="Map" />
           </li>
         ))}
@@ -55,13 +55,13 @@ function Details({ academy }: { academy: AcademyAbout }): ReactElement {
   return (
     <section aria-label="Information" className={`flex flex-col gap-3 [overflow-wrap:anywhere] ${BOX_CLASS}`}>
       {description && (
-        <p dir="auto" className="whitespace-pre-line">
+        <p dir="auto" className="user-text whitespace-pre-line">
           {description}
         </p>
       )}
       {(address || webAddress(mapUrl)) && (
         <div className="flex flex-col">
-          {address && <bdi className="whitespace-pre-line">{address}</bdi>}
+          {address && <bdi className="user-text whitespace-pre-line">{address}</bdi>}
           <MapLink url={mapUrl} label={`Map of ${academy.name}`} text="Open map" />
         </div>
       )}

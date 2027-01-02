@@ -1,5 +1,7 @@
 /** API layer for an academy's join-request form: the manager's field builder, and public submission. */
 
+import { listAllPages } from "./listAllPages";
+
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 if (!API_BASE_URL) {
@@ -53,14 +55,10 @@ async function readErrorDetail(response: Response, fallback: string): Promise<st
  * @throws {JoinRequestError} If the request fails.
  */
 export async function listJoinRequestFields(subdomain: string): Promise<JoinRequestField[]> {
-  const response = await fetch(`${API_BASE_URL}/api/academies/${subdomain}/join-request-fields/`, {
-    credentials: "include",
-  });
-  if (!response.ok) {
-    throw new JoinRequestError("Could not load the join-request form.");
-  }
-  const data = (await response.json()) as JoinRequestField[] | { results: JoinRequestField[] };
-  return Array.isArray(data) ? data : data.results;
+  return listAllPages<JoinRequestField>(
+    `/api/academies/${subdomain}/join-request-fields/`,
+    () => new JoinRequestError("Could not load the join-request form."),
+  );
 }
 
 /**

@@ -56,6 +56,7 @@ function TeamDetailsFields({ form, image }: { form: Form; image: string | null }
           id={FIELD_IDS.name}
           theme="glass"
           label="Team name"
+          dir="auto"
           value={form.name}
           onChange={(event) => form.setName(event.target.value)}
           maxLength={200}
@@ -91,7 +92,7 @@ function TeamDetailsFields({ form, image }: { form: Form; image: string | null }
           rows={3}
           value={form.description}
           onChange={(event) => form.setDescription(event.target.value)}
-          className={`w-full rounded-xl border px-3.5 py-3 text-sm ${DARK_INPUT_CLASS}`}
+          className={`user-text w-full rounded-xl border px-3.5 py-3 text-sm ${DARK_INPUT_CLASS}`}
         />
         <FieldError message={errors.description} />
       </div>

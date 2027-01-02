@@ -2,13 +2,14 @@
  * still-dark login/register/forgot pages opt into the original dark-glass styling, and the
  * Account window's panels into "glass". */
 
-import type { InputHTMLAttributes, ReactElement } from "react";
+import type { InputHTMLAttributes, ReactElement, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { DARK_INPUT_CLASS, DARK_LABEL_CLASS, DARK_MUTED_TEXT_CLASS } from "./darkGlass";
 
 interface FormFieldProps extends InputHTMLAttributes<HTMLInputElement> {
-  label: string;
+  /** Text, or text with its direction isolated (a question someone typed). */
+  label: ReactNode;
   optional?: boolean;
   theme?: "light" | "dark" | "glass";
   /** Hide the label visually but keep it for screen readers (the input stays labelled). */

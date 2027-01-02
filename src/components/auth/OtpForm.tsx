@@ -3,7 +3,6 @@
 import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
 
 import { resendRegistrationCode, verifyRegistration } from "../../api/authApi";
 import { useAuth } from "../../state/AuthContext";
@@ -23,7 +22,6 @@ export function OtpForm({ email, onBack }: OtpFormProps): ReactElement {
   const [verifyState, setVerifyState] = useState<VerifyState>({ status: "idle" });
   const [resendState, setResendState] = useState<ResendState>({ status: "idle" });
   const { signIn } = useAuth();
-  const navigate = useNavigate();
 
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
@@ -33,8 +31,8 @@ export function OtpForm({ email, onBack }: OtpFormProps): ReactElement {
     verifyRegistration(email, code)
       .then((user) => {
         logger.info("Registration verified", { userId: user.id });
+        // The sign-in route opens the asked page or the card row once somebody is signed in (`App.tsx`).
         signIn(user);
-        navigate("/myaccount/home", { replace: true });
       })
       .catch((error: unknown) => {
         const message = error instanceof Error ? error.message : t("errors.invalidOrExpiredCode");

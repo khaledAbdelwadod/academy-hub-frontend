@@ -55,7 +55,7 @@ export function AcademyTile({ academy, isEager }: AcademyTileProps): ReactElemen
           />
         )}
         <p className="text-lg font-semibold text-white [text-shadow:0_2px_10px_rgba(0,0,0,0.7)]">
-          {academy.name}
+          <bdi>{academy.name}</bdi>
         </p>
       </div>
     </button>

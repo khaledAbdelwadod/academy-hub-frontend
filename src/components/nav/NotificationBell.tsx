@@ -7,6 +7,7 @@ import type { AppNotification, NotificationKind, NotificationList } from "../../
 import { listNotifications, markAllNotificationsRead, markNotificationRead } from "../../api/notificationApi";
 import { formatDateTime } from "../../utils/calendarDates";
 import { logger } from "../../utils/logger";
+import { DARK_FOCUS_RING_CLASS, DARK_GLASS_CLASS, DARK_MUTED_TEXT_CLASS } from "../ui/darkGlass";
 import { ROUND_ICON_BUTTON_DARK_CLASS } from "../ui/roundIconButton";
 
 const POLL_INTERVAL_MS = 60_000;
@@ -47,14 +48,14 @@ function NotificationRow({
     <button
       type="button"
       onClick={onClick}
-      className="flex min-h-14 w-full items-start gap-3 border-b border-mint/30 px-4 py-3 text-start transition-colors last:border-b-0 hover:bg-mint/15"
+      className="flex min-h-14 w-full items-start gap-3 border-b border-white/10 px-4 py-3 text-start transition-colors last:border-b-0 hover:bg-white/10 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-white"
     >
       <span className={`mt-1.5 size-2 shrink-0 rounded-full ${notification.is_read ? "bg-transparent" : "bg-mint"}`} />
       <span className="flex min-w-0 flex-col gap-0.5">
-        <span className={`text-sm text-black ${notification.is_read ? "" : "font-semibold"}`}>
-          {actor} {KIND_TEXT[notification.kind]} “{notification.event_title}”
+        <span className={`text-sm [overflow-wrap:anywhere] ${notification.is_read ? "" : "font-semibold"}`}>
+          <bdi>{actor}</bdi> {KIND_TEXT[notification.kind]} “<bdi>{notification.event_title}</bdi>”
         </span>
-        <span className="text-xs text-black/55">{formatDateTime(notification.event_start)}</span>
+        <span className={`text-xs ${DARK_MUTED_TEXT_CLASS}`}>{formatDateTime(notification.event_start)}</span>
       </span>
     </button>
   );
@@ -167,24 +168,24 @@ export function NotificationBell({ subdomain, onOpenNotification }: Notification
           id={panelId}
           role="region"
           aria-label="Notifications"
-          className="absolute end-0 top-[calc(100%+8px)] z-20 w-[min(24rem,calc(100vw-1.5rem))] overflow-hidden rounded-xl border border-mint bg-white/95 shadow-[0_24px_50px_-22px_rgba(0,0,0,0.35)]"
+          className={`absolute end-0 top-[calc(100%+8px)] z-20 w-[min(24rem,calc(100vw-1.5rem))] overflow-hidden rounded-xl text-white shadow-[0_24px_50px_-22px_rgba(0,0,0,0.6)] ${DARK_GLASS_CLASS}`}
         >
-          <div className="flex items-center justify-between border-b border-mint px-4 py-1">
-            <span className="text-sm font-bold text-black">Notifications</span>
+          <div className="flex items-center justify-between border-b border-white/15 px-4 py-1">
+            <span className="text-sm font-bold">Notifications</span>
             {unreadCount > 0 && (
               <button
                 type="button"
                 onClick={handleMarkAllRead}
-                className="min-h-11 px-1 text-xs font-bold uppercase tracking-wide text-pine underline hover:text-mint"
+                className={`min-h-11 rounded-lg px-1 text-xs font-bold uppercase tracking-wide text-mint underline hover:text-white ${DARK_FOCUS_RING_CLASS}`}
               >
                 Mark all read
               </button>
             )}
           </div>
           <div className="max-h-96 overflow-y-auto">
-            {list === null && <p className="px-4 py-6 text-center text-sm text-black/50">Loading…</p>}
+            {list === null && <p className={`px-4 py-6 text-center text-sm ${DARK_MUTED_TEXT_CLASS}`}>Loading…</p>}
             {list?.results.length === 0 && (
-              <p className="px-4 py-6 text-center text-sm text-black/50">You&apos;re all caught up.</p>
+              <p className={`px-4 py-6 text-center text-sm ${DARK_MUTED_TEXT_CLASS}`}>You&apos;re all caught up.</p>
             )}
             {list?.results.map((notification) => (
               <NotificationRow

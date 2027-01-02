@@ -136,7 +136,9 @@ export function FeesPage(): ReactElement {
                   <td className="px-3 py-3 font-semibold">{subscription.academy.name}</td>
                   <td className="px-3 py-3">
                     <p className="font-semibold">
-                      {subscription.member.first_name} {subscription.member.last_name}
+                      <bdi>
+                        {subscription.member.first_name} {subscription.member.last_name}
+                      </bdi>
                     </p>
                     <p className="text-xs text-black/60 [overflow-wrap:anywhere]">{subscription.member.email}</p>
                   </td>

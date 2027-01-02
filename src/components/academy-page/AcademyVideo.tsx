@@ -8,6 +8,8 @@ import { logger } from "../../utils/logger";
 import { DARK_FOCUS_RING_CLASS } from "../ui/darkGlass";
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+/** Added to the address of a video that stays still, so that iOS paints its first frame, not a black box. */
+const FIRST_FRAME_FRAGMENT = "#t=0.001";
 
 /**
  * The video. It pauses while off screen and resumes when it is back, unless the person paused it. It starts
@@ -19,6 +21,9 @@ const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 export function AcademyVideo({ src }: { src: string }): ReactElement {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(() => !window.matchMedia(REDUCED_MOTION_QUERY).matches);
+
+  // Set once the video has had to stay still, and kept: changing the address again would reload the video.
+  const [needsFirstFrame, setNeedsFirstFrame] = useState(() => window.matchMedia(REDUCED_MOTION_QUERY).matches);
 
   // `isPlaying` is what the person (or the device) wants; being off screen does not change it.
   const isOnScreen = useIsOnScreen(videoRef);
@@ -35,13 +40,14 @@ export function AcademyVideo({ src }: { src: string }): ReactElement {
       if (error instanceof DOMException && error.name === "AbortError") return;
       logger.warn("The academy video did not start", { error: String(error) });
       setIsPlaying(false);
+      setNeedsFirstFrame(true);
     });
     // `src` too: a new address stops the video, so it must be started again.
   }, [isPlaying, isOnScreen, src]);
 
   return (
     <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-[22px] border border-white/15 bg-black">
-      <video ref={videoRef} src={src} muted loop playsInline preload="metadata" className="size-full object-cover" />
+      <video ref={videoRef} src={needsFirstFrame ? `${src}${FIRST_FRAME_FRAGMENT}` : src} muted loop playsInline preload="metadata" className="size-full object-cover" />
       <button
         type="button"
         aria-label={isPlaying ? "Pause video" : "Play video"}

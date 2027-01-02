@@ -1,14 +1,8 @@
 /** API layer for an academy manager/admin managing their academy's teams. */
 
 import type { TeamGender } from "../utils/gender";
-import { apiRequest, pathFromUrl } from "./apiClient";
+import { ApiError, apiRequest, pathFromUrl } from "./apiClient";
 import type { MemberStatus, ManagerMemberRow } from "./managerMembersApi";
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
-
-if (!API_BASE_URL) {
-  throw new Error("VITE_API_BASE_URL is not set");
-}
 
 /** A minimal member summary - used for a team's coach and roster display. */
 export interface TeamMemberSummary {
@@ -33,7 +27,6 @@ export interface Team {
   /** The team's own picture, or null when it has none. */
   image: string | null;
   coach: TeamCoach | null;
-  players: TeamMemberSummary[];
   player_count: number;
   created_at: string;
 }
@@ -84,23 +77,11 @@ const TEAM_FIELDS = ["name", "gender", "description", "coach_id", "player_ids", 
 
 export type TeamField = (typeof TEAM_FIELDS)[number];
 
-function readCookie(name: string): string | null {
-  const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
-  return match?.[1] ? decodeURIComponent(match[1]) : null;
-}
-
-async function fetchCsrfToken(): Promise<string> {
-  await fetch(`${API_BASE_URL}/api/auth/csrf/`, { credentials: "include" });
-  const token = readCookie("csrftoken");
-  if (!token) {
-    throw new TeamError("Could not reach Academy Hub. Check your connection and try again.");
-  }
-  return token;
-}
-
 /** The server's refusal as an error: its `detail`, else the first message of a team field. */
-async function readError(response: Response, fallback: string): Promise<TeamError> {
-  const body: unknown = await response.json().catch(() => null);
+function toTeamError(error: ApiError, fallback: string): TeamError {
+  // Without a status there was no answer to read (no CSRF token): the message already says so.
+  if (error.status === null) return new TeamError(error.message);
+  const { body } = error;
   if (body && typeof body === "object") {
     for (const key of ["detail", ...TEAM_FIELDS] as const) {
       const value = (body as Record<string, unknown>)[key];
@@ -109,6 +90,20 @@ async function readError(response: Response, fallback: string): Promise<TeamErro
     }
   }
   return new TeamError(fallback);
+}
+
+/** A write through the shared client, with its refusal turned into a `TeamError` that names the field. */
+async function writeTeam(
+  method: "POST" | "PATCH" | "DELETE",
+  path: string,
+  fallbackError: string,
+  body?: TeamInput | Partial<TeamInput> | FormData,
+): Promise<Response> {
+  try {
+    return await apiRequest(method, path, { fallbackError, body });
+  } catch (error) {
+    throw error instanceof ApiError ? toTeamError(error, fallbackError) : error;
+  }
 }
 
 /**
@@ -178,16 +173,8 @@ export async function getTeam(subdomain: string, teamId: number, signal: AbortSi
  * @throws {TeamError} If the request is invalid or fails.
  */
 export async function createTeam(subdomain: string, data: TeamInput): Promise<Team> {
-  const csrfToken = await fetchCsrfToken();
-  const response = await fetch(`${API_BASE_URL}/api/academies/${subdomain}/teams/`, {
-    method: "POST",
-    credentials: "include",
-    headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken },
-    body: JSON.stringify(data),
-  });
-  if (!response.ok) {
-    throw await readError(response, "Could not create that team.");
-  }
+  const path = `/api/academies/${subdomain}/teams/`;
+  const response = await writeTeam("POST", path, "Could not create that team.", data);
   return (await response.json()) as Team;
 }
 
@@ -201,16 +188,8 @@ export async function createTeam(subdomain: string, data: TeamInput): Promise<Te
  * @throws {TeamError} If the request is invalid or fails.
  */
 export async function updateTeam(subdomain: string, teamId: number, data: Partial<TeamInput>): Promise<Team> {
-  const csrfToken = await fetchCsrfToken();
-  const response = await fetch(`${API_BASE_URL}/api/academies/${subdomain}/teams/${teamId}/`, {
-    method: "PATCH",
-    credentials: "include",
-    headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken },
-    body: JSON.stringify(data),
-  });
-  if (!response.ok) {
-    throw await readError(response, "Could not save that team.");
-  }
+  const path = `/api/academies/${subdomain}/teams/${teamId}/`;
+  const response = await writeTeam("PATCH", path, "Could not save that team.", data);
   return (await response.json()) as Team;
 }
 
@@ -222,15 +201,7 @@ export async function updateTeam(subdomain: string, teamId: number, data: Partia
  * @throws {TeamError} If the request fails.
  */
 export async function deleteTeam(subdomain: string, teamId: number): Promise<void> {
-  const csrfToken = await fetchCsrfToken();
-  const response = await fetch(`${API_BASE_URL}/api/academies/${subdomain}/teams/${teamId}/`, {
-    method: "DELETE",
-    credentials: "include",
-    headers: { "X-CSRFToken": csrfToken },
-  });
-  if (!response.ok) {
-    throw await readError(response, "Could not delete that team.");
-  }
+  await writeTeam("DELETE", `/api/academies/${subdomain}/teams/${teamId}/`, "Could not delete that team.");
 }
 
 /**
@@ -242,19 +213,10 @@ export async function deleteTeam(subdomain: string, teamId: number): Promise<voi
  * @throws {TeamError} If the server refuses the picture or the request fails.
  */
 export async function uploadTeamImage(subdomain: string, teamId: number, file: File): Promise<void> {
-  const csrfToken = await fetchCsrfToken();
   const body = new FormData();
   body.append("image", file);
-  // No Content-Type header: the browser sets the multipart one with its boundary.
-  const response = await fetch(`${API_BASE_URL}/api/academies/${subdomain}/teams/${teamId}/image/`, {
-    method: "POST",
-    credentials: "include",
-    headers: { "X-CSRFToken": csrfToken },
-    body,
-  });
-  if (!response.ok) {
-    throw await readError(response, "Could not upload that picture.");
-  }
+  const path = `/api/academies/${subdomain}/teams/${teamId}/image/`;
+  await writeTeam("POST", path, "Could not upload that picture.", body);
 }
 
 /**

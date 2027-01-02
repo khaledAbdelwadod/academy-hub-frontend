@@ -6,6 +6,7 @@ import type { CalendarEvent } from "../../api/eventApi";
 import { formatEventWhen } from "../../utils/calendarDates";
 import { DARK_FOCUS_RING_CLASS, DARK_MUTED_TEXT_CLASS } from "../ui/darkGlass";
 import { GLASS_CARD_CLASS } from "../ui/darkStyles";
+import { NameList } from "../ui/NameList";
 
 function Section({ label, children }: { label: string; children: ReactNode }): ReactElement {
   return (
@@ -23,7 +24,7 @@ function LocationSection({ event }: { event: CalendarEvent }): ReactElement | nu
   return (
     <Section label="Location">
       {event.address && (
-        <p dir="auto" className="whitespace-pre-line">
+        <p dir="auto" className="user-text whitespace-pre-line">
           {event.address}
         </p>
       )}
@@ -41,10 +42,10 @@ function LocationSection({ event }: { event: CalendarEvent }): ReactElement | nu
   );
 }
 
-function audienceNames(event: CalendarEvent): string {
+function audienceNames(event: CalendarEvent): string[] {
   const teams = event.teams.map((team) => `${team.name} (team)`);
   const members = event.invitees.map((member) => `${member.first_name} ${member.last_name}`);
-  return [...teams, ...members].join(", ");
+  return [...teams, ...members];
 }
 
 export function EventDetails({ event }: { event: CalendarEvent }): ReactElement {
@@ -55,13 +56,15 @@ export function EventDetails({ event }: { event: CalendarEvent }): ReactElement 
       </h2>
       <p className="font-bold">{formatEventWhen(event.start, event.end)}</p>
       {event.description && (
-        <p dir="auto" className="whitespace-pre-line">
+        <p dir="auto" className="user-text whitespace-pre-line">
           {event.description}
         </p>
       )}
       <LocationSection event={event} />
       <Section label="Invited">
-        <p>{audienceNames(event)}</p>
+        <p>
+          <NameList names={audienceNames(event)} />
+        </p>
       </Section>
       <Section label="Organiser">
         <p>

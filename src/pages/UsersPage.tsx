@@ -260,7 +260,7 @@ export function UsersPage(): ReactElement {
                 state.page.results.map((row) => (
                   <tr key={row.id} className="divide-x divide-gray-300 border-b border-gray-300 text-black hover:bg-mint/10">
                     <td className="px-3 py-3 font-semibold text-black">
-                      {row.first_name} {row.middle_name} {row.last_name}
+                      <bdi>{row.first_name} {row.middle_name} {row.last_name}</bdi>
                     </td>
                     <td className="px-3 py-3 [overflow-wrap:anywhere]">{row.email}</td>
                     <td className="whitespace-nowrap px-3 py-3">{row.phone}</td>

@@ -37,7 +37,7 @@ export function DirectoryCard({ academy, isOwn }: DirectoryCardProps): ReactElem
       </span>
       {academy.login_background_video && <DirectoryVideo src={academy.login_background_video} />}
       {academy.description && (
-        <span dir="auto" className="whitespace-pre-line text-[15px] text-white/80 [overflow-wrap:anywhere]">
+        <span dir="auto" className="user-text whitespace-pre-line text-[15px] text-white/80 [overflow-wrap:anywhere]">
           {academy.description}
         </span>
       )}

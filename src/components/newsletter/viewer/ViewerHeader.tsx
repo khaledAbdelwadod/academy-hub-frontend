@@ -57,7 +57,8 @@ export function ViewerHeader({ post, onClose, className }: ViewerHeaderProps): R
           isEager
         />
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-black">
+          {/* `dir="auto"`, so a long name is cut at its end; it stays beside the picture on a right-to-left page. */}
+          <p dir="auto" className="truncate text-sm font-semibold text-black rtl:text-right">
             {post.author_first_name} {post.author_last_name}
           </p>
           <p className="text-xs text-black/40">

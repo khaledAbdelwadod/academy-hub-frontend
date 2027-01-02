@@ -19,6 +19,12 @@
   --color-pine: #03572c;
 }
 
+/* Text a person wrote (posts, comments, descriptions) follows its own language, one paragraph at a time, also
+   on a right-to-left page, so punctuation lands on the right side (decision 0060). Names use <bdi>. */
+@utility user-text {
+  unicode-bidi: plaintext;
+}
+
 @keyframes panel-in {
   from {
     opacity: 0;

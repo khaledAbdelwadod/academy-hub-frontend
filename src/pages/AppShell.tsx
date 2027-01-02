@@ -21,6 +21,7 @@ import { useLastPagePath } from "../hooks/useLastPagePath";
 import { useMySubscriptions } from "../hooks/useMySubscriptions";
 import { useAuth } from "../state/AuthContext";
 import { FROM_LIST_STATE } from "../utils/linkState";
+import type { ReturnPathState } from "../utils/returnPath";
 import { getAcademySubdomain } from "../utils/subdomain";
 import type { HomeRouteState, PageTitle, ShellContext } from "./shellContext";
 
@@ -39,6 +40,8 @@ export function AppShell(): ReactElement {
   const subdomain = getAcademySubdomain();
   const mainRef = useRef<HTMLElement>(null);
   const [pageTitle, setPageTitle] = useState<PageTitle | null>(null);
+  // True for a visitor who was not signed in when this layout opened, not for someone who signs out in it.
+  const [arrivedSignedOut] = useState(() => user === null);
   const isOnPage = location.pathname !== HOME_PATH;
   const goBackToCards = useBackToCards(isOnPage);
   const lastPagePath = useLastPagePath(location.pathname, HOME_PATH);
@@ -57,7 +60,12 @@ export function AppShell(): ReactElement {
   }, [isOnPage, isAcademyPage, location.pathname]);
 
   if (!user) {
-    return <Navigate to="/login" replace />;
+    // Signing in brings a visitor back to the page they asked for. After signing out nothing is remembered,
+    // so the next person to sign in starts on the card row.
+    const returnState: ReturnPathState | null = arrivedSignedOut
+      ? { from: `${location.pathname}${location.search}${location.hash}` }
+      : null;
+    return <Navigate to="/login" replace state={returnState} />;
   }
 
   // A blocked player only has the card row (account and Home): every page leads back to it.

@@ -5,6 +5,7 @@ import type { ReactElement } from "react";
 import type { EventRecipient, ResponseState } from "../../api/eventApi";
 import { DARK_MUTED_TEXT_CLASS } from "../ui/darkGlass";
 import { GLASS_CARD_CLASS } from "../ui/darkStyles";
+import { NameList } from "../ui/NameList";
 
 interface EventResponseRosterProps {
   recipients: EventRecipient[];
@@ -31,7 +32,11 @@ export function EventResponseRoster({ recipients }: EventResponseRosterProps): R
               <span className="font-bold">
                 {label} ({names.length})
               </span>
-              {names.length > 0 && <span className={DARK_MUTED_TEXT_CLASS}>: {names.join(", ")}</span>}
+              {names.length > 0 && (
+                <span className={DARK_MUTED_TEXT_CLASS}>
+                  : <NameList names={names} />
+                </span>
+              )}
             </p>
           );
         })}

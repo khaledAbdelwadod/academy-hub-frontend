@@ -1,5 +1,7 @@
 /** API layer for an academy manager managing their academy's branches (training locations). */
 
+import { listAllPages } from "./listAllPages";
+
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 if (!API_BASE_URL) {
@@ -59,16 +61,14 @@ async function readErrorDetail(response: Response, fallback: string): Promise<st
  * List an academy's branches, for that academy's manager.
  *
  * @param subdomain - The academy's subdomain.
- * @returns The academy's branches.
+ * @returns All of the academy's branches.
  * @throws {BranchError} If the request fails.
  */
 export async function listBranches(subdomain: string): Promise<Branch[]> {
-  const response = await fetch(`${API_BASE_URL}/api/academies/${subdomain}/branches/`, { credentials: "include" });
-  if (!response.ok) {
-    throw new BranchError("Could not load branches.");
-  }
-  const data = (await response.json()) as Branch[] | { results: Branch[] };
-  return Array.isArray(data) ? data : data.results;
+  return listAllPages<Branch>(
+    `/api/academies/${subdomain}/branches/`,
+    () => new BranchError("Could not load branches."),
+  );
 }
 
 /**

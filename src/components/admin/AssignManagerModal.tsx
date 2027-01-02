@@ -97,7 +97,9 @@ export function AssignManagerModal({ academy, onClose, onAssigned }: AssignManag
                 >
                   <span>
                     <span className="font-semibold text-black">
-                      {user.first_name} {user.last_name}
+                      <bdi>
+                        {user.first_name} {user.last_name}
+                      </bdi>
                     </span>{" "}
                     <span className="text-black/50">
                       {user.email} · {user.phone}

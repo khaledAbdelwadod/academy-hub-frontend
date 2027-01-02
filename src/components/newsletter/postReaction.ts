@@ -1,7 +1,7 @@
 /** Reacting to a post: sending the member's choice, and what it does to the post's reaction counts. */
 
 import type { Post, ReactionType } from "../../api/newsletterApi";
-import { removeReaction, setReaction } from "../../api/newsletterApi";
+import { removeReaction, setReaction } from "../../api/newsletterFeedbackApi";
 
 /**
  * Send the member's reaction to the server, then work out the post as it is afterwards. Picking the

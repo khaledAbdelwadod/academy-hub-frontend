@@ -21,7 +21,7 @@ interface PostBodyTextProps {
 export function PostBodyText({ body, className = "" }: PostBodyTextProps): ReactElement {
   return (
     <p
-      className={`whitespace-pre-wrap ${className}`}
+      className={`user-text whitespace-pre-wrap ${className}`}
       dangerouslySetInnerHTML={{ __html: formatPostBody(body) }}
     />
   );

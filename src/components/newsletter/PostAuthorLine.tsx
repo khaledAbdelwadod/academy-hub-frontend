@@ -32,7 +32,9 @@ export function PostAuthorLine({ post, isEager, children }: PostAuthorLineProps)
       />
       <div className="min-w-0">
         <p className="text-sm font-semibold text-white [overflow-wrap:anywhere]">
-          {post.author_first_name} {post.author_last_name}
+          <bdi>
+            {post.author_first_name} {post.author_last_name}
+          </bdi>
         </p>
         <p className={`flex flex-wrap items-center gap-x-2 gap-y-1 text-xs ${DARK_MUTED_TEXT_CLASS}`}>
           <time dateTime={post.created_at}>{formatPostDateTime(post.created_at)}</time>

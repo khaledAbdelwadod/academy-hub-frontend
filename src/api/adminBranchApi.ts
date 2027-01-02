@@ -2,6 +2,7 @@
 
 import type { Branch, BranchInput, BranchUpdateInput } from "./branchApi";
 import { BranchError } from "./branchApi";
+import { listAllPages } from "./listAllPages";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
@@ -37,18 +38,14 @@ async function readErrorDetail(response: Response, fallback: string): Promise<st
  * List an academy's branches, for the superadmin.
  *
  * @param academyId - The academy's id.
- * @returns The academy's branches.
+ * @returns All of the academy's branches.
  * @throws {BranchError} If the request fails.
  */
 export async function listAdminBranches(academyId: number): Promise<Branch[]> {
-  const response = await fetch(`${API_BASE_URL}/api/admin/academies/${academyId}/branches/`, {
-    credentials: "include",
-  });
-  if (!response.ok) {
-    throw new BranchError("Could not load branches.");
-  }
-  const data = (await response.json()) as Branch[] | { results: Branch[] };
-  return Array.isArray(data) ? data : data.results;
+  return listAllPages<Branch>(
+    `/api/admin/academies/${academyId}/branches/`,
+    () => new BranchError("Could not load branches."),
+  );
 }
 
 /**

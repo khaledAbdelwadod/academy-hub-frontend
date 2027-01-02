@@ -80,6 +80,7 @@ export function PlanForm({ subdomain, plan, defaultCurrency, onSaved, onCancel }
           name="name"
           theme="glass"
           label="Plan name"
+          dir="auto"
           placeholder="e.g. Monthly training"
           defaultValue={plan?.name}
           maxLength={200}
@@ -96,7 +97,7 @@ export function PlanForm({ subdomain, plan, defaultCurrency, onSaved, onCancel }
             dir="auto"
             rows={3}
             defaultValue={plan?.description}
-            className={`w-full rounded-xl border px-3.5 py-3 text-sm ${DARK_INPUT_CLASS}`}
+            className={`user-text w-full rounded-xl border px-3.5 py-3 text-sm ${DARK_INPUT_CLASS}`}
           />
         </div>
         <FormField
