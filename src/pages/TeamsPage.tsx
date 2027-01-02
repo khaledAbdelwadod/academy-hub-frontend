@@ -7,8 +7,7 @@ import { useNavigate } from "react-router-dom";
 import { CardList, EAGER_CARD_COUNT, SearchBox } from "../components/members";
 import { TeamCard } from "../components/teams/TeamCard";
 import { NEW_TEAM_PATH, type TeamLinkState } from "../components/teams/teamNavigation";
-import { DARK_FOCUS_RING_CLASS } from "../components/ui/darkGlass";
-import { LineIcon } from "../components/ui/LineIcon";
+import { AddButton } from "../components/ui/AddButton";
 import { useTeamList } from "../hooks/useTeamList";
 import { getAcademySubdomain } from "../utils/subdomain";
 
@@ -38,16 +37,7 @@ function Teams({ subdomain }: { subdomain: string }): ReactElement {
     <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-4 px-4 pb-6 pt-2 sm:px-8">
       <div className="flex gap-2">
         <SearchBox id="team-search" label="Search teams" term={term} onTermChange={setTerm} />
-        <button
-          type="button"
-          onClick={addTeam}
-          className={`flex h-12 shrink-0 items-center gap-1.5 rounded-full bg-mint pe-5 ps-4 text-base font-bold text-white hover:bg-mint/85 ${DARK_FOCUS_RING_CLASS}`}
-        >
-          <LineIcon className="size-5">
-            <path d="M12 5v14M5 12h14" />
-          </LineIcon>
-          Add Team
-        </button>
+        <AddButton onClick={addTeam}>Add Team</AddButton>
       </div>
 
       <CardList

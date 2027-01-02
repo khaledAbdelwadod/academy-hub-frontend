@@ -23,6 +23,7 @@ import { PageCard } from "./PageCard";
 import { HomeIcon, PageCardIcon } from "./pageCardIcons";
 import { PendingRequestsBox } from "./PendingRequestsBox";
 import type { RailAcademy } from "./railTypes";
+import { SubscriptionCountBoxes } from "./SubscriptionCountBoxes";
 import { TeamCountBox } from "./TeamCountBox";
 import { WwwHomeBody } from "./WwwHomeBody";
 
@@ -121,6 +122,7 @@ function pageWindow(id: PageCardId, scope: NavCardScope, onPosted: () => void): 
         <PendingRequestsBox subdomain={scope.subdomain} />
       )}
       {id === "teams" && scope.kind === "academy" && <TeamCountBox subdomain={scope.subdomain} />}
+      {id === "subscriptions" && scope.kind === "academy" && <SubscriptionCountBoxes subdomain={scope.subdomain} />}
     </PageCard>
   );
 }

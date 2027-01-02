@@ -1,5 +1,6 @@
 /** Turning a subscription's raw fields into the text people read (money, dates, billing, status). */
 
+import type { Payment } from "../api/paymentApi";
 import type { PlatformCycle, Subscription, SubscriptionStatus } from "../api/subscriptionApi";
 import { addInterval, parseDateKey, toDateKey } from "./calendarDates";
 
@@ -95,6 +96,32 @@ export function describeStatus(subscription: Subscription): string {
 /** The name people know a subscription by: "Platform fee" or the plan's name. */
 export function subscriptionTitle(subscription: Subscription): string {
   return subscription.kind === "platform" ? "Platform fee" : (subscription.plan?.name ?? "Plan");
+}
+
+/** "2 periods due" for a lapsed subscription that owes some, otherwise null. */
+export function periodsDueLabel(subscription: Subscription): string | null {
+  const { periods_due: due, status } = subscription;
+  if (!due || (status !== "unpaid" && status !== "expired")) return null;
+  return `${due} period${due === 1 ? "" : "s"} due`;
+}
+
+/** The days a payment covers, e.g. "1 Nov 2026 – 30 Nov 2026". */
+export function paymentPeriod(payment: Payment): string {
+  return payment.period_end
+    ? `${formatDay(payment.period_start)} – ${formatDay(payment.period_end)}`
+    : "One-time payment";
+}
+
+/** A recorded payment's amount, day, who recorded it and note, on one line. */
+export function paymentDetails(payment: Payment, currency: string): string {
+  return [
+    formatMoney(payment.amount, currency),
+    `paid ${formatDay(payment.paid_on)}`,
+    payment.recorded_by_name && `by ${payment.recorded_by_name}`,
+    payment.note,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 /** The sentence a banner shows for a subscription that needs attention. */

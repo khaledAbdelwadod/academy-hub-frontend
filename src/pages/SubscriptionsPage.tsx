@@ -1,50 +1,104 @@
-/** An academy manager/admin's "Subscriptions" tab: design plans, assign them to members, and track who has paid. */
+/** An academy manager/admin's Subscriptions page: design plans, assign them to members, and track who has paid. */
 
 import { useState } from "react";
 import type { ReactElement } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 
+import type { Subscription } from "../api/subscriptionApi";
+import { pillClassName } from "../components/members/RoleFilter";
+import { PAGE_CLASS } from "../components/subscriptions/darkStyles";
 import { PlansTab } from "../components/subscriptions/PlansTab";
 import { SubscribersTab } from "../components/subscriptions/SubscribersTab";
-import { TabStrip } from "../components/ui/TabStrip";
+import {
+  ASSIGN_PATH,
+  editPlanPath,
+  FROM_LIST_STATE,
+  NEW_PLAN_PATH,
+  paymentsPagePath,
+  readListView,
+  rememberSubscription,
+} from "../components/subscriptions/subscriptionNavigation";
+import type { SubscriptionsTab } from "../components/subscriptions/subscriptionNavigation";
 import { usePlans } from "../hooks/usePlans";
+import { useAuth } from "../state/AuthContext";
 import { getAcademySubdomain } from "../utils/subdomain";
-
-type SubscriptionsTab = "subscribers" | "plans";
 
 const TABS: ReadonlyArray<{ id: SubscriptionsTab; label: string }> = [
   { id: "subscribers", label: "Subscribers" },
   { id: "plans", label: "Plans" },
 ];
 
-export function SubscriptionsPage(): ReactElement {
-  const subdomain = getAcademySubdomain();
-  if (!subdomain) {
-    return <div className="min-h-full" />;
-  }
-  return <SubscriptionsContent subdomain={subdomain} />;
-}
-
-function SubscriptionsContent({ subdomain }: { subdomain: string }): ReactElement {
+/** The page for one academy. */
+function Subscriptions({ subdomain }: { subdomain: string }): ReactElement {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { user } = useAuth();
   const { state: plansState, reload: reloadPlans } = usePlans(subdomain);
-  const [chosenTab, setChosenTab] = useState<SubscriptionsTab | null>(null);
-  // Until the manager picks a tab: Subscribers, or Plans when there's nothing to assign yet.
+  const [view, setView] = useState(() => readListView(location.state));
+  // Until the manager picks a section: Subscribers, or Plans when there's nothing to assign yet.
   const noPlansYet = plansState.status === "ready" && plansState.plans.length === 0;
-  const activeTab = chosenTab ?? (noPlansYet ? "plans" : "subscribers");
-  const plans = plansState.status === "ready" ? plansState.plans : [];
+  const activeTab = view.tab ?? (noPlansYet ? "plans" : "subscribers");
+
+  /** Remember where the list is on its own history entry, then open the page, so Back returns here. */
+  function openPage(path: string): void {
+    void navigate(location.pathname, { replace: true, state: { view: { ...view, tab: activeTab } } });
+    void navigate(path, { state: FROM_LIST_STATE });
+  }
+
+  function openPayments(subscription: Subscription): void {
+    if (!user) return;
+    rememberSubscription(user.id, subscription);
+    openPage(paymentsPagePath(subscription.id));
+  }
 
   return (
-    <div className="mx-auto flex h-full w-full max-w-[900px] flex-col px-4 py-6 sm:px-8">
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[22px] border border-mint bg-white/40 shadow-[0_24px_50px_-22px_rgba(0,0,0,0.15)] backdrop-blur-2xl">
-        <div className="shrink-0 border-b border-mint px-4 py-3">
-          <TabStrip tabs={TABS} active={activeTab} onChange={setChosenTab} label="Subscriptions sections" />
-        </div>
-
-        {activeTab === "subscribers" ? (
-          <SubscribersTab subdomain={subdomain} plans={plans} onPlansChanged={reloadPlans} />
-        ) : (
-          <PlansTab subdomain={subdomain} plansState={plansState} onChanged={reloadPlans} />
-        )}
+    <div className={PAGE_CLASS}>
+      <div role="group" aria-label="Subscriptions sections" className="-m-1.5 flex gap-2 overflow-x-auto p-1.5">
+        {TABS.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            aria-pressed={tab.id === activeTab}
+            onClick={() => setView((current) => ({ ...current, tab: tab.id }))}
+            className={pillClassName(tab.id === activeTab)}
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
+
+      {activeTab === "subscribers" ? (
+        <SubscribersTab
+          subdomain={subdomain}
+          plansState={plansState}
+          term={view.term}
+          plan={view.plan}
+          status={view.status}
+          onTermChange={(term) => setView((current) => ({ ...current, term }))}
+          onFiltersChange={(plan, status) => setView((current) => ({ ...current, plan, status }))}
+          onPlansChanged={reloadPlans}
+          onAssign={() => openPage(ASSIGN_PATH)}
+          onPayments={openPayments}
+        />
+      ) : (
+        <PlansTab
+          subdomain={subdomain}
+          plansState={plansState}
+          onChanged={reloadPlans}
+          onNewPlan={() => openPage(NEW_PLAN_PATH)}
+          onEditPlan={(planId) => openPage(editPlanPath(planId))}
+        />
+      )}
     </div>
   );
+}
+
+/**
+ * The Subscriptions page of the academy whose address this is.
+ *
+ * @returns The page, or nothing off an academy address (the route never shows it there).
+ */
+export function SubscriptionsPage(): ReactElement | null {
+  const subdomain = getAcademySubdomain();
+  return subdomain ? <Subscriptions subdomain={subdomain} /> : null;
 }

@@ -3,14 +3,11 @@
 import type { ReactElement } from "react";
 
 import type { Subscription } from "../../api/subscriptionApi";
-import { describeStatus } from "../../utils/subscriptionFormat";
+import { describeStatus, periodsDueLabel } from "../../utils/subscriptionFormat";
 import { SubscriptionStatusBadge } from "./SubscriptionStatusBadge";
 
 export function SubscriptionStatusCell({ subscription }: { subscription: Subscription }): ReactElement {
-  const dueLabel =
-    subscription.periods_due && (subscription.status === "unpaid" || subscription.status === "expired")
-      ? `${subscription.periods_due} period${subscription.periods_due === 1 ? "" : "s"} due`
-      : null;
+  const dueLabel = periodsDueLabel(subscription);
 
   return (
     <div className="flex flex-col items-start gap-1">

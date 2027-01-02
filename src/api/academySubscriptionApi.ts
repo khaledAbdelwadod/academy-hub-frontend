@@ -41,11 +41,13 @@ export interface SubscriberList {
   results: Subscription[];
 }
 
-/** Filters for the subscribers table; empty values are left out of the request. */
+/** Filters for the subscribers list; empty values are left out of the request. */
 export interface SubscriberFilters {
   status: string;
   plan: string;
   q: string;
+  /** Page size; the server's default when left out. */
+  limit?: string;
 }
 
 export interface AssignPlanInput {
@@ -124,11 +126,12 @@ export function buildSubscribersPath(subdomain: string, filters: SubscriberFilte
  * Load a page of plan subscriptions.
  *
  * @param target - A path from `buildSubscribersPath`, or a full `next`/`previous` URL from a previous page.
+ * @param signal - Cancels the request, for an answer that is no longer wanted.
  * @throws {ApiError} If the request fails.
  */
-export async function listSubscribers(target: string): Promise<SubscriberList> {
+export async function listSubscribers(target: string, signal?: AbortSignal): Promise<SubscriberList> {
   const path = target.startsWith("http") ? pathFromUrl(target) : target;
-  const response = await apiRequest("GET", path, { fallbackError: "Could not load subscribers." });
+  const response = await apiRequest("GET", path, { fallbackError: "Could not load subscribers.", signal });
   return (await response.json()) as SubscriberList;
 }
 

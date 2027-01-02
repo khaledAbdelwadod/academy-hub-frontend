@@ -55,6 +55,8 @@ export function academyPagePath(subdomain: string): string {
 const SUB_PAGE_TITLES: Readonly<Record<string, string>> = {
   "/academy-members/add": "Add member",
   "/teams/new": "Add team",
+  "/subscriptions/plans/new": "New plan",
+  "/subscriptions/assign": "Assign members",
 };
 
 /**

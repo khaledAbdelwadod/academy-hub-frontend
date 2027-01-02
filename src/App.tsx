@@ -15,7 +15,13 @@ import { LoginPage } from "./pages/LoginPage";
 import { MembershipRequestsRoute } from "./pages/MembershipRequestsRoute";
 import { MembershipsRoute } from "./pages/MembershipsRoute";
 import { NewslettersRoute } from "./pages/NewslettersRoute";
-import { SubscriptionsRoute } from "./pages/SubscriptionsRoute";
+import {
+  AssignMembersRoute,
+  EditPlanRoute,
+  NewPlanRoute,
+  PaymentsRoute,
+  SubscriptionsRoute,
+} from "./pages/SubscriptionsRoute";
 import { EditTeamRoute, NewTeamRoute, TeamRoute, TeamsRoute } from "./pages/TeamsRoute";
 import { UsersRoute } from "./pages/UsersRoute";
 import { AuthProvider, useAuth } from "./state/AuthContext";
@@ -57,6 +63,10 @@ function AppRoutes(): ReactElement {
         <Route path="/teams/:teamId" element={<TeamRoute />} />
         <Route path="/teams/:teamId/edit" element={<EditTeamRoute />} />
         <Route path="/subscriptions" element={<SubscriptionsRoute />} />
+        <Route path="/subscriptions/plans/new" element={<NewPlanRoute />} />
+        <Route path="/subscriptions/plans/:planId/edit" element={<EditPlanRoute />} />
+        <Route path="/subscriptions/assign" element={<AssignMembersRoute />} />
+        <Route path="/subscriptions/:subscriptionId/payments" element={<PaymentsRoute />} />
         <Route path="/events" element={<EventsRoute />} />
       </Route>
       <Route path="*" element={<Navigate to={user ? "/myaccount/home" : "/login"} replace />} />

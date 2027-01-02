@@ -155,14 +155,22 @@ function useLoadMore<Item extends { id: number }, Filter extends string>(
  * @param source - Where the list comes from.
  * @param subdomain - The academy's subdomain.
  * @param term - What is in the search box, as typed.
+ * @param initialFilter - The filter to start with, for a page that comes back with one already chosen.
  * @returns The list state, the chosen filter and the actions to filter, load more, refresh and retry.
  */
 export function usePagedList<Item extends { id: number }, Filter extends string = never>(
   source: PagedListSource<Item, Filter>,
   subdomain: string,
   term: string,
+  initialFilter: Filter | "" = "",
 ): PagedList<Item, Filter> {
-  const [request, setRequest] = useState<ListRequest<Filter>>({ q: "", filter: "", limit: PAGE_SIZE, version: 0 });
+  // The first request already carries a search and filter the page starts with, so it is asked for only once.
+  const [request, setRequest] = useState<ListRequest<Filter>>(() => ({
+    q: term.trim(),
+    filter: initialFilter,
+    limit: PAGE_SIZE,
+    version: 0,
+  }));
   const [state, setState] = useState<PagedListState<Item, Filter>>({ status: "loading" });
   const q = term.trim();
 
